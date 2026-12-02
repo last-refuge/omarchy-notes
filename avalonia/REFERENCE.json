@@ -1,0 +1,8 @@
+{
+  "rust_revision": "248c22716dd0cf6fdf0940e8fc0b68b254821aa9",
+  "rust_version": "1.1.0",
+  "dotnet_sdk": "10.0.404",
+  "avalonia": "11.3.23",
+  "reference_policy": "Frozen existing application; all implementation files live below avalonia/.",
+  "parity_policy": "Implementation is not feature identical until every feature has matching verified behavior."
+}

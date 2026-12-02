@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/ExchangeChecks/ExchangeChecks.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj" />
+    <Project Path="src/OmarchyNotes.Core/OmarchyNotes.Core.csproj" />
+    <Project Path="src/OmarchyNotes.Exchange/OmarchyNotes.Exchange.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OmarchyNotes.App.Tests/OmarchyNotes.App.Tests.csproj" />
+    <Project Path="tests/OmarchyNotes.Core.Tests/OmarchyNotes.Core.Tests.csproj" />
+    <Project Path="tests/OmarchyNotes.Editor.Tests/OmarchyNotes.Editor.Tests.csproj" />
+  </Folder>
+</Solution>

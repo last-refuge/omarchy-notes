@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export DOTNET_CLI_HOME="$project_dir/.cache/dotnet-home"
+export NUGET_HTTP_CACHE_PATH="$project_dir/.cache/nuget-http"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1
+export DOTNET_NOLOGO=1
+if [[ -n "${DOTNET_SDK_PATH:-}" ]]; then
+  sdk="$DOTNET_SDK_PATH"
+elif [[ -x "$HOME/.dotnet/dotnet" ]] && "$HOME/.dotnet/dotnet" --list-sdks | rg -q '^10\.'; then
+  sdk="$HOME/.dotnet/dotnet"
+else
+  sdk="$(command -v dotnet)"
+fi
+cd "$project_dir"
+exec "$sdk" "$@"

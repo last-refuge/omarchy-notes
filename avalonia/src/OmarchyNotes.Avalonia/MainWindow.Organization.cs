@@ -1,0 +1,169 @@
+using global::Avalonia;
+using global::Avalonia.Controls;
+using global::Avalonia.Input;
+using global::Avalonia.Layout;
+using global::Avalonia.Media;
+using OmarchyNotes.Core;
+
+namespace OmarchyNotes.Avalonia;
+
+public sealed partial class MainWindow
+{
+    private Dictionary<string, Folder> foldersById = [];
+    private string? lastTrashed;
+    private async Task SelectScope(string selectedScope, string? selectedFolder = null)
+    {
+        if (!await SaveAll()) return;
+        if (selectedScope == "trash") await Task.Run(() => store.PurgeExpired());
+        scope = selectedScope; folder = selectedFolder; pageSize = 200;
+        await RefreshNotes();
+    }
+    private async Task RefreshFolders()
+    {
+        if (quick) return;
+        var all = await Task.Run(store.ListFolders); foldersById = all.ToDictionary(f => f.Id);
+        folders.Children.Clear();
+        folders.Children.Add(Label("LIBRARY", 11));
+        folders.Children.Add(Button("▤  All notes", () => Run(() => SelectScope("all")), "all-notes"));
+        folders.Children.Add(Button("☆  Favorites", () => Run(() => SelectScope("favorites")), "favorites"));
+        folders.Children.Add(Button("▧  Recently Deleted", () => Run(() => SelectScope("trash")), "recently-deleted"));
+        folders.Children.Add(new Separator { Margin = new(4, 16) });
+        var row = Row(); row.Children.Add(Label("FOLDERS", 11)); row.Children.Add(Button("+", () => Run(FolderDialog), "new-folder")); folders.Children.Add(row);
+        folders.Children.Add(Button("▱  Notes", () => Run(() => SelectScope("folder")), "unfiled-notes"));
+        var visited = new HashSet<string>();
+        void Add(string? parent, int depth)
+        {
+            foreach (var item in all.Where(f => f.ParentId == parent).OrderBy(f => f.SortKey).ThenBy(f => f.Name))
+            {
+                if (!visited.Add(item.Id) || depth > 64) continue;
+                var hasChildren = all.Any(f => f.ParentId == item.Id);
+                var collapsed = preferences.CollapsedFolders.Contains(item.Id);
+                var itemRow = Row(); itemRow.Margin = new(depth * 13, 0, 0, 0);
+                if (hasChildren) itemRow.Children.Add(Button(collapsed ? "›" : "⌄", () =>
+                {
+                    if (!preferences.CollapsedFolders.Add(item.Id)) preferences.CollapsedFolders.Remove(item.Id);
+                    SavePreferences(); Run(RefreshFolders);
+                }, "collapse-folder-" + item.Id));
+                var open = Button("▱  " + item.Name, () => Run(() => SelectScope("folder", item.Id)), "folder-" + item.Id);
+                var menu = new ContextMenu();
+                var rename = new MenuItem { Header = "Rename folder…" }; rename.Click += (_, _) => Run(() => RenameFolder(item));
+                var move = new MenuItem { Header = "Move folder…" }; move.Click += (_, _) => Run(() => MoveFolderDialog(item));
+                var delete = new MenuItem { Header = "Delete folder…" }; delete.Click += (_, _) => Run(() => DeleteFolderDialog(item));
+                var create = new MenuItem { Header = "New subfolder…" }; create.Click += (_, _) => Run(() => CreateSubfolder(item.Id));
+                menu.ItemsSource = new[] { create, rename, move, delete }; open.ContextMenu = menu; itemRow.Children.Add(open); folders.Children.Add(itemRow);
+                if (!collapsed) Add(item.Id, depth + 1);
+            }
+        }
+        Add(null, 0);
+    }
+    private Task FolderDialog() => CreateSubfolder(folder);
+    private async Task CreateSubfolder(string? parent)
+    {
+        var name = await Prompt("New folder", "Folder name");
+        if (name == null) return;
+        var created = await Task.Run(() => store.CreateFolder(name, parent));
+        await RefreshFolders(); await SelectScope("folder", created.Id);
+    }
+    private async Task RenameFolder(Folder item)
+    {
+        var name = await Prompt("Rename folder", "Folder name", item.Name);
+        if (name == null) return;
+        await Task.Run(() => store.RenameFolder(item.Id, name)); await RefreshFolders(); await RefreshNotes();
+    }
+    private async Task MoveFolderDialog(Folder item)
+    {
+        var destination = await ChooseFolder("Move folder: " + item.Name, item.Id);
+        if (destination.cancelled) return;
+        await Task.Run(() => store.MoveFolder(item.Id, destination.id)); await RefreshFolders();
+    }
+    private async Task MoveNoteDialog()
+    {
+        if (active?.Note is not { } note || !await SaveAll()) return;
+        var destination = await ChooseFolder("Move note to folder");
+        if (destination.cancelled) return;
+        await Task.Run(() => store.MoveNote(note.Id, destination.id));
+        active.Note = await Task.Run(() => store.GetNote(note.Id)); await RefreshFolders(); await RefreshNotes();
+    }
+    private async Task DeleteFolderDialog(Folder item)
+    {
+        if (!await SaveAll()) return;
+        if (await Choice("Delete folder?", $"Move notes in “{item.Name}” and its subfolders to Recently Deleted. Restoring notes does not recreate the deleted folders.", ["Cancel", "Delete folder"]) != "Delete folder") return;
+        await Task.Run(() => store.DeleteFolder(item.Id));
+        foreach (var session in sessions.Values) session.Editor.ReleaseResources();
+        sessions.Clear(); dormantViews.Clear(); active = null; folder = null; scope = "all";
+        await RefreshFolders(); await RefreshNotes();
+        status.Text = "Folder removed. Its notes are in Recently Deleted.";
+    }
+    private async Task<(bool cancelled, string? id)> ChooseFolder(string title, string? exclude = null)
+    {
+        var all = await Task.Run(store.ListFolders);
+        bool Allowed(Folder f)
+        {
+            var seen = new HashSet<string>(); string? cursor = f.Id;
+            while (cursor != null)
+            {
+                if (cursor == exclude || !seen.Add(cursor)) return false;
+                cursor = all.FirstOrDefault(x => x.Id == cursor)?.ParentId;
+            }
+            return true;
+        }
+        var available = all.Where(Allowed).ToArray();
+        var picker = new ComboBox { ItemsSource = new[] { "Notes (unfiled)" }.Concat(available.Select(f => FolderPath(f.Id))), SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var dialog = MakeDialog(title); var content = new StackPanel { Spacing = 16, Margin = new(24) }; content.Children.Add(Label(title, 22, true)); content.Children.Add(picker);
+        var buttons = Row(); buttons.Children.Add(Button("Cancel", () => dialog.Close((true, (string?)null))));
+        buttons.Children.Add(Button("Move here", () => dialog.Close((false, picker.SelectedIndex <= 0 ? null : available[picker.SelectedIndex - 1].Id)))); content.Children.Add(buttons); dialog.Content = content;
+        return await dialog.ShowDialog<(bool cancelled, string? id)>(this);
+    }
+    private string FolderPath(string id)
+    {
+        var names = new List<string>(); var seen = new HashSet<string>(); string? cursor = id;
+        while (cursor != null && seen.Add(cursor) && foldersById.TryGetValue(cursor, out var f)) { names.Insert(0, f.Name); cursor = f.ParentId; }
+        return string.Join(" / ", names);
+    }
+    private async Task DeleteNote(Note note)
+    {
+        if (!await SaveAll()) return;
+        await Task.Run(() => store.Trash(note.Id)); lastTrashed = note.Id;
+        if (sessions.Remove(note.Id, out var removed)) removed.Editor.ReleaseResources(); dormantViews.Remove(note.Id); active = null; await RefreshNotes();
+        status.Text = "Moved to Recently Deleted. Ctrl Z in the note list undoes deletion.";
+    }
+    private async Task TrashPreview(Note note)
+    {
+        active = null;
+        var panel = new StackPanel { Margin = new(24), Spacing = 18 };
+        panel.Children.Add(Label("Recently Deleted", 28, true));
+        panel.Children.Add(Label("Deleted notes can be restored for 30 days. Restoring a note does not recreate deleted folders."));
+        panel.Children.Add(Label(note.Title, 22, true));
+        var preview = MakeEditor(note.Body); preview.IsEnabled = false; panel.Children.Add(preview);
+        var actions = Row();
+        actions.Children.Add(Button("Restore note", () => Run(async () => { await Task.Run(() => store.Restore(note.Id)); scope = "all"; await RefreshNotes(); await OpenNote(note.Id); }), "restore-note"));
+        actions.Children.Add(Button("Delete permanently…", () => Run(async () =>
+        {
+            if (await Choice("Delete permanently?", "This note cannot be recovered after permanent deletion.", ["Cancel", "Delete permanently"]) != "Delete permanently") return;
+            await Task.Run(() => store.Purge(note.Id)); editorHost.Content = null; await RefreshNotes();
+        }), "purge-note"));
+        actions.Children.Add(Button("Empty Recently Deleted…", () => Run(async () =>
+        {
+            if (await Choice("Empty Recently Deleted?", "All deleted notes will be permanently removed.", ["Cancel", "Empty Recently Deleted"]) != "Empty Recently Deleted") return;
+            await Task.Run(store.EmptyTrash); editorHost.Content = null; await RefreshNotes();
+        }), "empty-trash"));
+        panel.Children.Add(actions); editorHost.Content = new ScrollViewer { Content = panel };
+    }
+    private Window MakeDialog(string title) => new() { Title = title, Width = 560, Height = 280, MinWidth = 420, SizeToContent = SizeToContent.Height, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = palette.Editor, Foreground = palette.Text, FontFamily = FontFamily, RequestedThemeVariant = RequestedThemeVariant };
+    private async Task<string?> Prompt(string title, string label, string value = "")
+    {
+        var window = MakeDialog(title); var field = new TextBox { Text = value, Watermark = label };
+        var panel = new StackPanel { Margin = new(24), Spacing = 14 }; panel.Children.Add(Label(title, 24, true)); panel.Children.Add(Label(label)); panel.Children.Add(field);
+        var row = Row(); row.Children.Add(Button("Cancel", () => window.Close())); row.Children.Add(Button("Continue", () => window.Close(field.Text ?? ""))); panel.Children.Add(row); window.Content = panel;
+        field.KeyDown += (_, e) => { if (e.Key == Key.Enter) { window.Close(field.Text ?? ""); e.Handled = true; } };
+        window.Opened += (_, _) => { field.Focus(); field.SelectAll(); };
+        return await window.ShowDialog<string?>(this);
+    }
+    private async Task<string?> Choice(string title, string detail, string[] choices)
+    {
+        var window = MakeDialog(title); var panel = new StackPanel { Margin = new(24), Spacing = 18 };
+        panel.Children.Add(Label(title, 23, true)); panel.Children.Add(Label(detail));
+        var buttons = new WrapPanel(); foreach (var choice in choices) buttons.Children.Add(Button(choice, () => window.Close(choice))); panel.Children.Add(buttons); window.Content = panel;
+        return await window.ShowDialog<string?>(this);
+    }
+}

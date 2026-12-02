@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../OmarchyNotes.Core/OmarchyNotes.Core.csproj" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.9" />
+    <PackageReference Include="HarfBuzzSharp" Version="8.3.1.1" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.1" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <Content Include="../OmarchyNotes.Avalonia/Assets/Fonts/NotoSans-Regular.ttf" Link="Fonts/NotoSans-Regular.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../OmarchyNotes.Avalonia/Assets/Fonts/NotoSerif-Bold.ttf" Link="Fonts/NotoSerif-Bold.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../OmarchyNotes.Avalonia/Assets/Fonts/OFL.txt" Link="Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

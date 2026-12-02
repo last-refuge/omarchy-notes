@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Omarchy Notes (Avalonia)
+Comment=Local notes — C# and Avalonia comparison implementation
+Exec=omarchy-notes-avalonia
+Icon=org.omarchy.Notes.Avalonia
+Terminal=false
+Categories=Office;Utility;TextEditor;
+StartupWMClass=org.omarchy.Notes.Avalonia
+Actions=QuickNote;
+
+[Desktop Action QuickNote]
+Name=Quick Note (Avalonia)
+Exec=omarchy-notes-avalonia --quick-note
