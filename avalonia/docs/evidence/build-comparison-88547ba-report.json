@@ -1,0 +1,1707 @@
+{
+  "version": 2,
+  "rust_revision": "248c22716dd0cf6fdf0940e8fc0b68b254821aa9",
+  "rust_source_archive_sha256": "9e093b1423910211de41dccc650ee34b9405eb93ccb95eb1e9aaa83a6a91fecd",
+  "csharp_revision": "88547ba31282ea5ff257dd3771c5ddf814b42c71",
+  "csharp_source_archive_sha256": "699fac9524d30fc5529e44664f38754d19251facbb71b7a0a4e15b72600bef5c",
+  "harness_sha256": "ff5b1d14c1cc9a706fd29c04f68a1bca250c4eb8de38a31138e4e73124c8346e",
+  "csharp_source_inventory_sha256": "c48354ab796ea2f136210e8c02da0e1627768d06ccf9c496c43aab7f445cea1e",
+  "host": {
+    "platform": "Linux-7.3.6-1-omarchy-x86_64-with-glibc2.44",
+    "kernel": "7.3.6-1-omarchy",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) Ultra X7 358H",
+    "cpu_count": 16,
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "ram_memtotal": "MemTotal:       65320864 kB",
+    "cgroup_cpu_max": null,
+    "cgroup_memory_max": null
+  },
+  "job_bound": 4,
+  "incremental_edit": "semantic",
+  "native_pkg_config_versions": {
+    "sqlite3": "3.54.1",
+    "fribidi": "1.0.18",
+    "fontconfig": "2.18.4",
+    "freetype2": "26.7.20",
+    "wayland-client": "1.26.0",
+    "xkbcommon": "1.13.2",
+    "vulkan": "1.4.363"
+  },
+  "toolchains": {
+    "dotnet": ".NET SDK:\n Version:           10.0.404\n Commit:            2ab2854867\n Workload version:  10.0.400-manifests.ad9f6d83\n MSBuild version:   18.9.15+2ab285486\n\nRuntime Environment:\n OS Name:     omarchy\n OS Version:  4.6.0rc2\n OS Platform: Linux\n RID:         linux-x64\n Base Path:   $HOME/.dotnet/sdk/10.0.404/\n\n.NET workloads installed:\nThere are no installed workloads to display.\nConfigured to use workload sets when installing new manifests.\nNo workload sets are installed. Run \"dotnet workload restore\" to install a workload set.\n\nHost:\n  Version:      10.0.15\n  Architecture: x64\n  Commit:       8e0f8ed231\n\n.NET SDKs installed:\n  10.0.404 [$HOME/.dotnet/sdk]\n\n.NET runtimes installed:\n  Microsoft.AspNetCore.App 10.0.15 [$HOME/.dotnet/shared/Microsoft.AspNetCore.App]\n  Microsoft.NETCore.App 10.0.15 [$HOME/.dotnet/shared/Microsoft.NETCore.App]\n\nOther architectures found:\n  None\n\nEnvironment variables:\n  Not set\n\nglobal.json file:\n  $CHECKOUT/avalonia/benchmarks/runs/full-3x4/csharp-source/global.json\n\nLearn more:\n  https://aka.ms/dotnet/info\n\nDownload .NET:\n  https://aka.ms/dotnet/download",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1",
+    "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)"
+  },
+  "renderers": {
+    "csharp_declared": {
+      "Avalonia": "12.2.1",
+      "SkiaSharp": "3.119.4",
+      "HarfBuzzSharp": "8.3.1.1"
+    },
+    "rust_locked": [
+      {
+        "name": "cosmic-text",
+        "version": "0.19.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "gpui",
+        "version": "0.2.2",
+        "source": "git+https://github.com/zed-industries/zed?rev=a84689073d296dfd39987bc7dd478e43ef76d83a#a84689073d296dfd39987bc7dd478e43ef76d83a"
+      },
+      {
+        "name": "gpui_wgpu",
+        "version": "0.1.0",
+        "source": "git+https://github.com/zed-industries/zed?rev=a84689073d296dfd39987bc7dd478e43ef76d83a#a84689073d296dfd39987bc7dd478e43ef76d83a"
+      },
+      {
+        "name": "wgpu",
+        "version": "29.0.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "wgpu-hal",
+        "version": "29.0.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      }
+    ]
+  },
+  "definitions": {
+    "dependency_cold": "Empty per-trial CARGO_HOME / NUGET_PACKAGES / NUGET_HTTP_CACHE_PATH and DOTNET_CLI_HOME; NuGet HTTP caching and fallback disabled. Includes network dependency restore, excludes installed compiler/SDK download.",
+    "dependency_scope": "Cargo fetch covers the frozen workspace target lock graph, including possible dev/optional entries; dotnet restore covers the selected app project closure. Network restore timings do not represent equal dependency graphs or intrinsic language costs.",
+    "build_cold_target": "First release build after dependency restore; no prior compiled outputs in this trial.",
+    "build_noop": "Repeat the identical release build without source edits or deleting outputs.",
+    "build_incremental": "Change one compiled diagnostic label (or explicit comment-only mode) in the isolated app entry source; verify only that isolated source changed and rebuild with dependency/compiled caches retained. Rust release defaults are retained, not a forced CARGO_INCREMENTAL policy.",
+    "build_warm_clean": "After the stack's standard clean command, rebuild release outputs using populated dependency caches. The command may retain generated/restore metadata; clean is not recursive deletion of all caches.",
+    "memory": "Maximum individual process RSS in KiB reported by Linux wait4 for the command/descendants; not simultaneous aggregate build-tree RSS, a sum of concurrent processes, or retained GUI memory.",
+    "artifacts": "Rust release executable vs C# framework-dependent release build directory, including copied dependencies/native runtimes/fonts; shared .NET runtime is not bundled. Separate PDB/debug files can be excluded, but Rust embedded DWARF remains included. Not an equal packaging claim.",
+    "precompiled_dependencies": "C# restores precompiled Avalonia/Skia/HarfBuzz managed/native packages and uses system SQLite/FriBidi; Rust compiles GPUI/WGPU dependencies and bundled SQLite from source. These ecosystem/distribution differences are not intrinsic language costs.",
+    "build_servers": "Dotnet build servers/shared compiler and Avalonia telemetry collector are disabled; Rust cache wrappers are disabled. Four jobs is a build scheduler bound, not a hard four-CPU affinity limit.",
+    "system_cache": "OS page cache, DNS/TLS/server caches and machine temperature are uncontrolled; no privileged cache dropping. All measured phases are serial; language order alternates by trial.",
+    "renderer": "Build measurements only; no UI responsiveness/IME/AT-SPI/rendering comparison inferred."
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "language": "rust",
+      "environment_policy": {
+        "CARGO_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-home",
+        "CARGO_TARGET_DIR": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-target",
+        "NUGET_PACKAGES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/nuget-packages",
+        "NUGET_HTTP_CACHE_PATH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/nuget-http-cache",
+        "NUGET_SCRATCH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/nuget-scratch",
+        "DOTNET_CLI_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/dotnet-home",
+        "CARGO_BUILD_JOBS": "4",
+        "GIT_CEILING_DIRECTORIES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4"
+      },
+      "phases": {
+        "dependency_restore_cold": {
+          "command": [
+            "cargo",
+            "fetch",
+            "--locked",
+            "--target",
+            "x86_64-unknown-linux-gnu"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/source",
+          "started_utc": "2026-12-02T20:22:03.000691+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 59.861814085015794,
+            "user_seconds": 40.104339,
+            "system_seconds": 1.7431709999999998,
+            "max_rss_kib": 476064,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/dependency_restore_cold/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/dependency_restore_cold/stderr.log"
+        },
+        "build_cold_target": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/source",
+          "started_utc": "2026-12-02T20:23:02.863216+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 225.9117556999845,
+            "user_seconds": 859.600777,
+            "system_seconds": 43.325775,
+            "max_rss_kib": 1261560,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_cold_target/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_cold_target/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284603280,
+            "bytes_without_separate_debug_files": 284603280
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284603280,
+            "mtime_ns": 1796243208683566239,
+            "sha256": "1d20ca3b81186b2f4a9017077d204ffca8d6fcc741fdfcdf9ee011bf4cc70abc"
+          }
+        },
+        "build_noop": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/source",
+          "started_utc": "2026-12-02T20:26:49.308816+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.29506039698026143,
+            "user_seconds": 0.21098799999999998,
+            "system_seconds": 0.084482,
+            "max_rss_kib": 333720,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_noop/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_noop/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284603280,
+            "bytes_without_separate_debug_files": 284603280
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284603280,
+            "mtime_ns": 1796243208683566239,
+            "sha256": "1d20ca3b81186b2f4a9017077d204ffca8d6fcc741fdfcdf9ee011bf4cc70abc"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284603280,
+            "mtime_ns": 1796243208683566239,
+            "sha256": "1d20ca3b81186b2f4a9017077d204ffca8d6fcc741fdfcdf9ee011bf4cc70abc"
+          }
+        },
+        "build_incremental": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/source",
+          "started_utc": "2026-12-02T20:26:50.067509+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 1.0065495900053065,
+            "user_seconds": 1.629381,
+            "system_seconds": 1.981558,
+            "max_rss_kib": 1262276,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_incremental/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_incremental/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284603344,
+            "bytes_without_separate_debug_files": 284603344
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284603280,
+            "mtime_ns": 1796243208683566239,
+            "sha256": "1d20ca3b81186b2f4a9017077d204ffca8d6fcc741fdfcdf9ee011bf4cc70abc"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284603344,
+            "mtime_ns": 1796243210994560690,
+            "sha256": "925156ce3f4a62f13a5610e1eed376cf6bcf14baaad3ac0a5f76566a9ddd01c3"
+          }
+        },
+        "clean": {
+          "command": [
+            "cargo",
+            "clean",
+            "--release"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/source",
+          "started_utc": "2026-12-02T20:26:51.449269+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.1981074160139542,
+            "user_seconds": 0.008921,
+            "system_seconds": 0.18456399999999998,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/clean/stderr.log",
+          "primary_after": null,
+          "retained_output_directory": {
+            "files": 0,
+            "bytes": 0,
+            "bytes_without_separate_debug_files": 0
+          }
+        },
+        "build_warm_clean": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/source",
+          "started_utc": "2026-12-02T20:26:51.648080+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 231.14193788697594,
+            "user_seconds": 880.278436,
+            "system_seconds": 44.915148,
+            "max_rss_kib": 1262444,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_warm_clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/build_warm_clean/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284603272,
+            "bytes_without_separate_debug_files": 284603272
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284603272,
+            "mtime_ns": 1796243442718015562,
+            "sha256": "4d304ca951b51cdb6880f261952bde82d0db6587241968b7a2a0dd1053b3688f"
+          }
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "language": "csharp",
+      "environment_policy": {
+        "CARGO_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/cargo-home",
+        "CARGO_TARGET_DIR": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/cargo-target",
+        "NUGET_PACKAGES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/nuget-packages",
+        "NUGET_HTTP_CACHE_PATH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/nuget-http-cache",
+        "NUGET_SCRATCH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/nuget-scratch",
+        "DOTNET_CLI_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/dotnet-home",
+        "CARGO_BUILD_JOBS": "4",
+        "GIT_CEILING_DIRECTORIES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4"
+      },
+      "phases": {
+        "dependency_restore_cold": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "restore",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "--locked-mode",
+            "--no-http-cache",
+            "--configfile",
+            "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/NuGet.cold.Config",
+            "--disable-build-servers",
+            "-m:1",
+            "-nr:false",
+            "-p:NuGetAudit=false",
+            "-p:RestoreFallbackFolders=",
+            "-p:RestoreAdditionalProjectFallbackFolders="
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source",
+          "started_utc": "2026-12-02T20:30:43.041385+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 5.74337899000966,
+            "user_seconds": 6.762437,
+            "system_seconds": 1.589772,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/dependency_restore_cold/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/dependency_restore_cold/stderr.log",
+          "verified_package_folders": {
+            "src/OmarchyNotes.Exchange/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/nuget-packages"
+            ],
+            "src/OmarchyNotes.Core/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/nuget-packages"
+            ],
+            "src/OmarchyNotes.Avalonia/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/nuget-packages"
+            ]
+          }
+        },
+        "build_cold_target": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source",
+          "started_utc": "2026-12-02T20:30:48.786300+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 4.731726083991816,
+            "user_seconds": 8.233828,
+            "system_seconds": 0.749208,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_cold_target/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_cold_target/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243453436449100,
+            "sha256": "f3fc65b86689438a01ef4f865fba6b07797ac5db697024fa91191365dea25387"
+          }
+        },
+        "build_noop": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source",
+          "started_utc": "2026-12-02T20:30:53.527796+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.8853384329995606,
+            "user_seconds": 0.595521,
+            "system_seconds": 0.08608199999999999,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_noop/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_noop/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243453436449100,
+            "sha256": "f3fc65b86689438a01ef4f865fba6b07797ac5db697024fa91191365dea25387"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243453436449100,
+            "sha256": "f3fc65b86689438a01ef4f865fba6b07797ac5db697024fa91191365dea25387"
+          }
+        },
+        "build_incremental": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source",
+          "started_utc": "2026-12-02T20:30:54.448380+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 2.4593603469838854,
+            "user_seconds": 4.399841,
+            "system_seconds": 0.464848,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_incremental/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_incremental/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243453436449100,
+            "sha256": "f3fc65b86689438a01ef4f865fba6b07797ac5db697024fa91191365dea25387"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243456868831100,
+            "sha256": "675dbfcd36ea77d7346debb193127167b75f96371abc15c2f1a407af86919e2f"
+          }
+        },
+        "clean": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "clean",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--disable-build-servers",
+            "-m:1",
+            "-nr:false"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source",
+          "started_utc": "2026-12-02T20:30:56.915682+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.47754918699502014,
+            "user_seconds": 0.42908199999999996,
+            "system_seconds": 0.051906,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/clean/stderr.log",
+          "primary_after": null,
+          "retained_output_directory": {
+            "files": 0,
+            "bytes": 0,
+            "bytes_without_separate_debug_files": 0
+          }
+        },
+        "build_warm_clean": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source",
+          "started_utc": "2026-12-02T20:30:57.394323+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 5.166807952016825,
+            "user_seconds": 9.602277,
+            "system_seconds": 0.745497,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_warm_clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/build_warm_clean/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-1-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243462473400700,
+            "sha256": "675dbfcd36ea77d7346debb193127167b75f96371abc15c2f1a407af86919e2f"
+          }
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "language": "csharp",
+      "environment_policy": {
+        "CARGO_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/cargo-home",
+        "CARGO_TARGET_DIR": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/cargo-target",
+        "NUGET_PACKAGES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/nuget-packages",
+        "NUGET_HTTP_CACHE_PATH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/nuget-http-cache",
+        "NUGET_SCRATCH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/nuget-scratch",
+        "DOTNET_CLI_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/dotnet-home",
+        "CARGO_BUILD_JOBS": "4",
+        "GIT_CEILING_DIRECTORIES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4"
+      },
+      "phases": {
+        "dependency_restore_cold": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "restore",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "--locked-mode",
+            "--no-http-cache",
+            "--configfile",
+            "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/NuGet.cold.Config",
+            "--disable-build-servers",
+            "-m:1",
+            "-nr:false",
+            "-p:NuGetAudit=false",
+            "-p:RestoreFallbackFolders=",
+            "-p:RestoreAdditionalProjectFallbackFolders="
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source",
+          "started_utc": "2026-12-02T20:31:02.575987+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 5.872719485021662,
+            "user_seconds": 7.254814,
+            "system_seconds": 1.612906,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/dependency_restore_cold/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/dependency_restore_cold/stderr.log",
+          "verified_package_folders": {
+            "src/OmarchyNotes.Exchange/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/nuget-packages"
+            ],
+            "src/OmarchyNotes.Core/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/nuget-packages"
+            ],
+            "src/OmarchyNotes.Avalonia/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/nuget-packages"
+            ]
+          }
+        },
+        "build_cold_target": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source",
+          "started_utc": "2026-12-02T20:31:08.450757+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 4.897183260996826,
+            "user_seconds": 8.30644,
+            "system_seconds": 0.729802,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_cold_target/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_cold_target/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243473229041400,
+            "sha256": "e348bebbf8bdf4d5ee465807c83952e233525dd3fbbe0ea40550f2140e276d4e"
+          }
+        },
+        "build_noop": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source",
+          "started_utc": "2026-12-02T20:31:13.355909+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.8239493319997564,
+            "user_seconds": 0.5576289999999999,
+            "system_seconds": 0.087294,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_noop/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_noop/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243473229041400,
+            "sha256": "e348bebbf8bdf4d5ee465807c83952e233525dd3fbbe0ea40550f2140e276d4e"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243473229041400,
+            "sha256": "e348bebbf8bdf4d5ee465807c83952e233525dd3fbbe0ea40550f2140e276d4e"
+          }
+        },
+        "build_incremental": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source",
+          "started_utc": "2026-12-02T20:31:14.214963+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 2.372483121987898,
+            "user_seconds": 4.112103,
+            "system_seconds": 0.46499999999999997,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_incremental/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_incremental/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243473229041400,
+            "sha256": "e348bebbf8bdf4d5ee465807c83952e233525dd3fbbe0ea40550f2140e276d4e"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243476545541000,
+            "sha256": "d9a0a6ed2e74888f3d921f136344d57535838cb3b562aa2bbafad5bfc00dd034"
+          }
+        },
+        "clean": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "clean",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--disable-build-servers",
+            "-m:1",
+            "-nr:false"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source",
+          "started_utc": "2026-12-02T20:31:16.595251+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.4769871980242897,
+            "user_seconds": 0.424865,
+            "system_seconds": 0.051011999999999995,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/clean/stderr.log",
+          "primary_after": null,
+          "retained_output_directory": {
+            "files": 0,
+            "bytes": 0,
+            "bytes_without_separate_debug_files": 0
+          }
+        },
+        "build_warm_clean": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source",
+          "started_utc": "2026-12-02T20:31:17.073639+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 5.120531372987898,
+            "user_seconds": 10.126449,
+            "system_seconds": 0.749016,
+            "max_rss_kib": 334856,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_warm_clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/build_warm_clean/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796243482080727800,
+            "sha256": "d9a0a6ed2e74888f3d921f136344d57535838cb3b562aa2bbafad5bfc00dd034"
+          }
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "language": "rust",
+      "environment_policy": {
+        "CARGO_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-home",
+        "CARGO_TARGET_DIR": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-target",
+        "NUGET_PACKAGES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/nuget-packages",
+        "NUGET_HTTP_CACHE_PATH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/nuget-http-cache",
+        "NUGET_SCRATCH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/nuget-scratch",
+        "DOTNET_CLI_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/dotnet-home",
+        "CARGO_BUILD_JOBS": "4",
+        "GIT_CEILING_DIRECTORIES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4"
+      },
+      "phases": {
+        "dependency_restore_cold": {
+          "command": [
+            "cargo",
+            "fetch",
+            "--locked",
+            "--target",
+            "x86_64-unknown-linux-gnu"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/source",
+          "started_utc": "2026-12-02T20:31:22.221793+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 64.14016487298068,
+            "user_seconds": 41.064304,
+            "system_seconds": 1.9496259999999999,
+            "max_rss_kib": 476228,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/dependency_restore_cold/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/dependency_restore_cold/stderr.log"
+        },
+        "build_cold_target": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/source",
+          "started_utc": "2026-12-02T20:32:26.362820+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 227.93711564899422,
+            "user_seconds": 867.834734,
+            "system_seconds": 43.546475,
+            "max_rss_kib": 1260528,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_cold_target/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_cold_target/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284601464,
+            "bytes_without_separate_debug_files": 284601464
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284601464,
+            "mtime_ns": 1796243774195262994,
+            "sha256": "d523c8d683ede12e71fbc1905bc2ed329bf5e330feda630bf758d69d1a91470d"
+          }
+        },
+        "build_noop": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/source",
+          "started_utc": "2026-12-02T20:36:14.738399+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.25165700900834054,
+            "user_seconds": 0.17908,
+            "system_seconds": 0.071295,
+            "max_rss_kib": 336720,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_noop/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_noop/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284601464,
+            "bytes_without_separate_debug_files": 284601464
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284601464,
+            "mtime_ns": 1796243774195262994,
+            "sha256": "d523c8d683ede12e71fbc1905bc2ed329bf5e330feda630bf758d69d1a91470d"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284601464,
+            "mtime_ns": 1796243774195262994,
+            "sha256": "d523c8d683ede12e71fbc1905bc2ed329bf5e330feda630bf758d69d1a91470d"
+          }
+        },
+        "build_incremental": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/source",
+          "started_utc": "2026-12-02T20:36:15.444073+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 1.0614309280063026,
+            "user_seconds": 1.626317,
+            "system_seconds": 1.658106,
+            "max_rss_kib": 1261996,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_incremental/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_incremental/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284601464,
+            "bytes_without_separate_debug_files": 284601464
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284601464,
+            "mtime_ns": 1796243774195262994,
+            "sha256": "d523c8d683ede12e71fbc1905bc2ed329bf5e330feda630bf758d69d1a91470d"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284601464,
+            "mtime_ns": 1796243776412258034,
+            "sha256": "974f3a3193babf4bf03f1383900b9243fcd253ed1a8ca2ee9df8ace5593345bb"
+          }
+        },
+        "clean": {
+          "command": [
+            "cargo",
+            "clean",
+            "--release"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/source",
+          "started_utc": "2026-12-02T20:36:16.896234+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.20696363001479767,
+            "user_seconds": 0.01146,
+            "system_seconds": 0.178729,
+            "max_rss_kib": 336808,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/clean/stderr.log",
+          "primary_after": null,
+          "retained_output_directory": {
+            "files": 0,
+            "bytes": 0,
+            "bytes_without_separate_debug_files": 0
+          }
+        },
+        "build_warm_clean": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/source",
+          "started_utc": "2026-12-02T20:36:17.103973+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 230.26506304100621,
+            "user_seconds": 877.08334,
+            "system_seconds": 44.643325,
+            "max_rss_kib": 1260340,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_warm_clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/build_warm_clean/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284601536,
+            "bytes_without_separate_debug_files": 284601536
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-2-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284601536,
+            "mtime_ns": 1796244007279745245,
+            "sha256": "f5b50408347032958938258e92532aa2c83df0a34d04aec7e8ef342941ada676"
+          }
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "language": "rust",
+      "environment_policy": {
+        "CARGO_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-home",
+        "CARGO_TARGET_DIR": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-target",
+        "NUGET_PACKAGES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/nuget-packages",
+        "NUGET_HTTP_CACHE_PATH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/nuget-http-cache",
+        "NUGET_SCRATCH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/nuget-scratch",
+        "DOTNET_CLI_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/dotnet-home",
+        "CARGO_BUILD_JOBS": "4",
+        "GIT_CEILING_DIRECTORIES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4"
+      },
+      "phases": {
+        "dependency_restore_cold": {
+          "command": [
+            "cargo",
+            "fetch",
+            "--locked",
+            "--target",
+            "x86_64-unknown-linux-gnu"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/source",
+          "started_utc": "2026-12-02T20:40:07.600675+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 72.76362018901273,
+            "user_seconds": 41.033181,
+            "system_seconds": 1.88486,
+            "max_rss_kib": 474316,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/dependency_restore_cold/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/dependency_restore_cold/stderr.log"
+        },
+        "build_cold_target": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/source",
+          "started_utc": "2026-12-02T20:41:20.365130+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 228.48323694602004,
+            "user_seconds": 869.683569,
+            "system_seconds": 43.849811,
+            "max_rss_kib": 1259936,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_cold_target/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_cold_target/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284600456,
+            "bytes_without_separate_debug_files": 284600456
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284600456,
+            "mtime_ns": 1796244308753083520,
+            "sha256": "4c8e0bcc615e2650f2c0478a15299cb76eb8dfb5af5257144903f6284713f101"
+          }
+        },
+        "build_noop": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/source",
+          "started_utc": "2026-12-02T20:45:09.281512+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.2532548820017837,
+            "user_seconds": 0.18071099999999998,
+            "system_seconds": 0.064848,
+            "max_rss_kib": 336808,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_noop/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_noop/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284600456,
+            "bytes_without_separate_debug_files": 284600456
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284600456,
+            "mtime_ns": 1796244308753083520,
+            "sha256": "4c8e0bcc615e2650f2c0478a15299cb76eb8dfb5af5257144903f6284713f101"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284600456,
+            "mtime_ns": 1796244308753083520,
+            "sha256": "4c8e0bcc615e2650f2c0478a15299cb76eb8dfb5af5257144903f6284713f101"
+          }
+        },
+        "build_incremental": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/source",
+          "started_utc": "2026-12-02T20:45:09.990344+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 1.0660057440109085,
+            "user_seconds": 1.583981,
+            "system_seconds": 1.488983,
+            "max_rss_kib": 1259064,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_incremental/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_incremental/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284600440,
+            "bytes_without_separate_debug_files": 284600440
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284600456,
+            "mtime_ns": 1796244308753083520,
+            "sha256": "4c8e0bcc615e2650f2c0478a15299cb76eb8dfb5af5257144903f6284713f101"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284600440,
+            "mtime_ns": 1796244310941078740,
+            "sha256": "e3b45fa3ba700e99d73b069e0312642dcd47a711b826c29b940cb29408ac047b"
+          }
+        },
+        "clean": {
+          "command": [
+            "cargo",
+            "clean",
+            "--release"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/source",
+          "started_utc": "2026-12-02T20:45:11.436324+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.2979092969908379,
+            "user_seconds": 0.014768,
+            "system_seconds": 0.275126,
+            "max_rss_kib": 336828,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/clean/stderr.log",
+          "primary_after": null,
+          "retained_output_directory": {
+            "files": 0,
+            "bytes": 0,
+            "bytes_without_separate_debug_files": 0
+          }
+        },
+        "build_warm_clean": {
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--offline",
+            "-p",
+            "omarchy-notes-preview",
+            "--bin",
+            "omarchy-notes-rust"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/source",
+          "started_utc": "2026-12-02T20:45:11.735194+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 231.36385474301642,
+            "user_seconds": 879.470581,
+            "system_seconds": 45.103345,
+            "max_rss_kib": 1260092,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_warm_clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/build_warm_clean/stderr.log",
+          "artifact": {
+            "files": 1,
+            "bytes": 284600656,
+            "bytes_without_separate_debug_files": 284600656
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-rust/cargo-target/release/omarchy-notes-rust",
+            "bytes": 284600656,
+            "mtime_ns": 1796244543025573046,
+            "sha256": "39ad532601f4b2e3c5737705e4e038d8f1fd6c043f2a3bf46d5cd2b4e33189cd"
+          }
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "language": "csharp",
+      "environment_policy": {
+        "CARGO_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/cargo-home",
+        "CARGO_TARGET_DIR": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/cargo-target",
+        "NUGET_PACKAGES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/nuget-packages",
+        "NUGET_HTTP_CACHE_PATH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/nuget-http-cache",
+        "NUGET_SCRATCH": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/nuget-scratch",
+        "DOTNET_CLI_HOME": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/dotnet-home",
+        "CARGO_BUILD_JOBS": "4",
+        "GIT_CEILING_DIRECTORIES": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4"
+      },
+      "phases": {
+        "dependency_restore_cold": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "restore",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "--locked-mode",
+            "--no-http-cache",
+            "--configfile",
+            "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/NuGet.cold.Config",
+            "--disable-build-servers",
+            "-m:1",
+            "-nr:false",
+            "-p:NuGetAudit=false",
+            "-p:RestoreFallbackFolders=",
+            "-p:RestoreAdditionalProjectFallbackFolders="
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source",
+          "started_utc": "2026-12-02T20:49:03.323422+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 6.007664342992939,
+            "user_seconds": 6.94644,
+            "system_seconds": 1.781228,
+            "max_rss_kib": 336828,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/dependency_restore_cold/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/dependency_restore_cold/stderr.log",
+          "verified_package_folders": {
+            "src/OmarchyNotes.Exchange/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/nuget-packages"
+            ],
+            "src/OmarchyNotes.Core/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/nuget-packages"
+            ],
+            "src/OmarchyNotes.Avalonia/obj/project.assets.json": [
+              "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/nuget-packages"
+            ]
+          }
+        },
+        "build_cold_target": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source",
+          "started_utc": "2026-12-02T20:49:09.332733+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 4.989485147001687,
+            "user_seconds": 9.842051,
+            "system_seconds": 0.72891,
+            "max_rss_kib": 336828,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_cold_target/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_cold_target/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796244554199841000,
+            "sha256": "6ffa9539439f886360f91e476ba76581c93b752ba100038cf73b5f28e7ea9240"
+          }
+        },
+        "build_noop": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source",
+          "started_utc": "2026-12-02T20:49:14.329595+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.9006757419847418,
+            "user_seconds": 0.6325609999999999,
+            "system_seconds": 0.08509,
+            "max_rss_kib": 336828,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_noop/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_noop/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796244554199841000,
+            "sha256": "6ffa9539439f886360f91e476ba76581c93b752ba100038cf73b5f28e7ea9240"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796244554199841000,
+            "sha256": "6ffa9539439f886360f91e476ba76581c93b752ba100038cf73b5f28e7ea9240"
+          }
+        },
+        "build_incremental": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source",
+          "started_utc": "2026-12-02T20:49:15.265627+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 2.273920603998704,
+            "user_seconds": 4.006702,
+            "system_seconds": 0.408644,
+            "max_rss_kib": 336828,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_incremental/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_incremental/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796244554199841000,
+            "sha256": "6ffa9539439f886360f91e476ba76581c93b752ba100038cf73b5f28e7ea9240"
+          },
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796244557497111200,
+            "sha256": "44dfee0e7aa4171c7147e13519d85c506a1dfed136a466e259afc016ca4143a6"
+          }
+        },
+        "clean": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "clean",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--disable-build-servers",
+            "-m:1",
+            "-nr:false"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source",
+          "started_utc": "2026-12-02T20:49:17.548622+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 0.4556664479896426,
+            "user_seconds": 0.404564,
+            "system_seconds": 0.050156,
+            "max_rss_kib": 336828,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/clean/stderr.log",
+          "primary_after": null,
+          "retained_output_directory": {
+            "files": 0,
+            "bytes": 0,
+            "bytes_without_separate_debug_files": 0
+          }
+        },
+        "build_warm_clean": {
+          "command": [
+            "$HOME/.dotnet/dotnet",
+            "build",
+            "src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-m:4",
+            "-nr:false",
+            "-p:UseSharedCompilation=false",
+            "-p:NuGetAudit=false",
+            "-p:EnableSourceControlManagerQueries=false",
+            "-p:SourceRevisionId=88547ba31282ea5ff257dd3771c5ddf814b42c71"
+          ],
+          "cwd": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source",
+          "started_utc": "2026-12-02T20:49:18.005950+00:00",
+          "process_exit_code": 0,
+          "metrics": {
+            "wall_seconds": 5.174682718992699,
+            "user_seconds": 10.424057,
+            "system_seconds": 0.778918,
+            "max_rss_kib": 336828,
+            "exit_code": 0,
+            "method": "Linux wait4 rusage; monotonic wall clock"
+          },
+          "stdout": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_warm_clean/stdout.log",
+          "stderr": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/build_warm_clean/stderr.log",
+          "artifact": {
+            "files": 81,
+            "bytes": 594539993,
+            "bytes_without_separate_debug_files": 276074717
+          },
+          "primary_before": null,
+          "primary_after": {
+            "path": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/trial-3-csharp/source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll",
+            "bytes": 3797504,
+            "mtime_ns": 1796244563084415100,
+            "sha256": "44dfee0e7aa4171c7147e13519d85c506a1dfed136a466e259afc016ca4143a6"
+          }
+        }
+      }
+    }
+  ],
+  "status": "complete",
+  "original_after": {
+    "$CHECKOUT/Cargo.toml": {
+      "exists": true,
+      "bytes": 1222,
+      "mtime_ns": 1793230364085449580,
+      "mode": 33188,
+      "sha256": "43400ae55862deb3a2c01fddcfc6b2c543838d15418694600d1fca13eec04d24"
+    },
+    "$CHECKOUT/Cargo.lock": {
+      "exists": true,
+      "bytes": 195253,
+      "mtime_ns": 1793230364482528256,
+      "mode": 33188,
+      "sha256": "4d4d7196e0104942fa4d3cc80c066061b9980920832df03a23d23f53e4441e57"
+    },
+    "$CHECKOUT/rust-toolchain.toml": {
+      "exists": true,
+      "bytes": 86,
+      "mtime_ns": 1791856812493176590,
+      "mode": 33188,
+      "sha256": "2ad6f15416572b4836585087f1d4abc53b8fa2dbd616f8dacfaa587ed6714228"
+    },
+    "$CHECKOUT/target": {
+      "exists": false
+    },
+    "/usr/bin/omarchy-notes-rust": {
+      "exists": true,
+      "bytes": 41854032,
+      "mtime_ns": 1793231969000000000,
+      "mode": 33261,
+      "sha256": "7ccc40b5786e58689562870b842c5ae418f0d50e6a2ddc4f0e7b8f6efa6c2c0a"
+    },
+    "/usr/share/doc/omarchy-notes/SOURCE_REVISION": {
+      "exists": true,
+      "bytes": 41,
+      "mtime_ns": 1793231969000000000,
+      "mode": 33188
+    },
+    "$CHECKOUT/avalonia/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll": {
+      "exists": true,
+      "bytes": 3797504,
+      "mtime_ns": 1796242719757474600,
+      "mode": 33188,
+      "sha256": "a3da7600c279ca291a45057d3fea12081a7ac4e46aadf4cfcc8a7f5d1e89416c"
+    },
+    "$HOME/.local/share/omarchy-notes-gpui/library.sqlite3": {
+      "exists": true,
+      "bytes": 159744,
+      "mtime_ns": 1796068907122550016,
+      "mode": 33188
+    },
+    "$HOME/.local/share/omarchy-notes-gpui/library.sqlite3-wal": {
+      "exists": true,
+      "bytes": 3539112,
+      "mtime_ns": 1796072432937171195,
+      "mode": 33188
+    },
+    "$HOME/.local/share/omarchy-notes-gpui/library.sqlite3-shm": {
+      "exists": true,
+      "bytes": 32768,
+      "mtime_ns": 1796072423952178195,
+      "mode": 33188
+    },
+    "$HOME/.config/omarchy-notes-gpui/preferences.json": {
+      "exists": true,
+      "bytes": 218,
+      "mtime_ns": 1793219756950201038,
+      "mode": 33152
+    },
+    "$HOME/.config/omarchy-notes-gpui/settings.ini": {
+      "exists": false
+    },
+    "$HOME/.local/share/omarchy-notes/library.sqlite3": {
+      "exists": true,
+      "bytes": 102400,
+      "mtime_ns": 1791919057751596230,
+      "mode": 33188
+    },
+    "$HOME/.local/share/omarchy-notes/library.sqlite3-wal": {
+      "exists": false
+    },
+    "$HOME/.local/share/omarchy-notes/library.sqlite3-shm": {
+      "exists": false
+    },
+    "$HOME/.config/omarchy-notes/preferences.json": {
+      "exists": false
+    },
+    "$HOME/.config/omarchy-notes/settings.ini": {
+      "exists": true,
+      "bytes": 55,
+      "mtime_ns": 1791751608559104673,
+      "mode": 33188
+    },
+    "$HOME/.local/share/omarchy-notes-avalonia/library.sqlite3": {
+      "exists": false
+    },
+    "$HOME/.local/share/omarchy-notes-avalonia/library.sqlite3-wal": {
+      "exists": false
+    },
+    "$HOME/.local/share/omarchy-notes-avalonia/library.sqlite3-shm": {
+      "exists": false
+    },
+    "$HOME/.config/omarchy-notes-avalonia/preferences.json": {
+      "exists": false
+    },
+    "$HOME/.config/omarchy-notes-avalonia/settings.ini": {
+      "exists": false
+    },
+    "rust_tracked_source_inventory": {
+      "files": 204,
+      "sha256": "3d77ee81d621cb9a80352cc337bf9c28a408fb64f8f302a12ebb7dbedb35c444"
+    }
+  },
+  "original_metadata_unchanged": true,
+  "publication": {
+    "raw_local_report_sha256": "d2de2573bc4b9f652cf402dbfdd29a5bd3f7a54063a03f2b1f5ff64c0015fc86",
+    "raw_local_report": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/report.json",
+    "path_normalization": "Only checkout/home path strings were replaced with $CHECKOUT/$HOME tokens. Numeric measurements and phase records are unchanged.",
+    "rss_limit": "Constant C# wait4 max_rss_kib values are consistent with the archive-holding controller launch/fork RSS floor. Do not interpret them as an independent compiler peak or aggregate build-tree memory."
+  },
+  "collection_warnings": [
+    {
+      "metric": "max_rss_kib",
+      "comparability": "not_comparable",
+      "message": "The archive-holding Python controller may impose a pre-exec/fork RSS floor. All C# phases reported exactly 334,856 KiB. Retain raw values, but do not infer an independent compiler peak, aggregate build-tree memory, memory ratios or a stack memory advantage. Wall/user/system timings and output measurements are separate."
+    }
+  ]
+}

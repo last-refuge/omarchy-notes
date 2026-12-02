@@ -1,0 +1,965 @@
+{
+  "status": "complete",
+  "rust_revision": "248c22716dd0cf6fdf0940e8fc0b68b254821aa9",
+  "csharp_revision": "88547ba31282ea5ff257dd3771c5ddf814b42c71",
+  "original_metadata_unchanged": true,
+  "definitions": {
+    "dependency_cold": "Empty per-trial CARGO_HOME / NUGET_PACKAGES / NUGET_HTTP_CACHE_PATH and DOTNET_CLI_HOME; NuGet HTTP caching and fallback disabled. Includes network dependency restore, excludes installed compiler/SDK download.",
+    "dependency_scope": "Cargo fetch covers the frozen workspace target lock graph, including possible dev/optional entries; dotnet restore covers the selected app project closure. Network restore timings do not represent equal dependency graphs or intrinsic language costs.",
+    "build_cold_target": "First release build after dependency restore; no prior compiled outputs in this trial.",
+    "build_noop": "Repeat the identical release build without source edits or deleting outputs.",
+    "build_incremental": "Change one compiled diagnostic label (or explicit comment-only mode) in the isolated app entry source; verify only that isolated source changed and rebuild with dependency/compiled caches retained. Rust release defaults are retained, not a forced CARGO_INCREMENTAL policy.",
+    "build_warm_clean": "After the stack's standard clean command, rebuild release outputs using populated dependency caches. The command may retain generated/restore metadata; clean is not recursive deletion of all caches.",
+    "memory": "Maximum individual process RSS in KiB reported by Linux wait4 for the command/descendants; not simultaneous aggregate build-tree RSS, a sum of concurrent processes, or retained GUI memory.",
+    "artifacts": "Rust release executable vs C# framework-dependent release build directory, including copied dependencies/native runtimes/fonts; shared .NET runtime is not bundled. Separate PDB/debug files can be excluded, but Rust embedded DWARF remains included. Not an equal packaging claim.",
+    "precompiled_dependencies": "C# restores precompiled Avalonia/Skia/HarfBuzz managed/native packages and uses system SQLite/FriBidi; Rust compiles GPUI/WGPU dependencies and bundled SQLite from source. These ecosystem/distribution differences are not intrinsic language costs.",
+    "build_servers": "Dotnet build servers/shared compiler and Avalonia telemetry collector are disabled; Rust cache wrappers are disabled. Four jobs is a build scheduler bound, not a hard four-CPU affinity limit.",
+    "system_cache": "OS page cache, DNS/TLS/server caches and machine temperature are uncontrolled; no privileged cache dropping. All measured phases are serial; language order alternates by trial.",
+    "renderer": "Build measurements only; no UI responsiveness/IME/AT-SPI/rendering comparison inferred."
+  },
+  "samples": {
+    "rust": {
+      "dependency_restore_cold": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            59.861814085015794,
+            64.14016487298068,
+            72.76362018901273
+          ],
+          "mean": 65.58853304900306,
+          "median": 64.14016487298068,
+          "minimum": 59.861814085015794,
+          "maximum": 72.76362018901273,
+          "sample_stdev": 6.571718037641979,
+          "coefficient_of_variation_percent": 10.01961430168298
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            40.104339,
+            41.064304,
+            41.033181
+          ],
+          "mean": 40.733941333333334,
+          "median": 41.033181,
+          "minimum": 40.104339,
+          "maximum": 41.064304,
+          "sample_stdev": 0.5454736326224495,
+          "coefficient_of_variation_percent": 1.339113316236056
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            1.7431709999999998,
+            1.9496259999999999,
+            1.88486
+          ],
+          "mean": 1.859219,
+          "median": 1.88486,
+          "minimum": 1.7431709999999998,
+          "maximum": 1.9496259999999999,
+          "sample_stdev": 0.10558888396512206,
+          "coefficient_of_variation_percent": 5.679206374564915
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            476064,
+            476228,
+            474316
+          ],
+          "mean": 475536,
+          "median": 476064,
+          "minimum": 474316,
+          "maximum": 476228,
+          "sample_stdev": 1059.7282670571735,
+          "coefficient_of_variation_percent": 0.2228492200500432
+        }
+      },
+      "build_cold_target": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            225.9117556999845,
+            227.93711564899422,
+            228.48323694602004
+          ],
+          "mean": 227.44403609833293,
+          "median": 227.93711564899422,
+          "minimum": 225.9117556999845,
+          "maximum": 228.48323694602004,
+          "sample_stdev": 1.3547968601005815,
+          "coefficient_of_variation_percent": 0.5956616332269316
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            859.600777,
+            867.834734,
+            869.683569
+          ],
+          "mean": 865.70636,
+          "median": 867.834734,
+          "minimum": 859.600777,
+          "maximum": 869.683569,
+          "sample_stdev": 5.367788701292482,
+          "coefficient_of_variation_percent": 0.6200472757636297
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            43.325775,
+            43.546475,
+            43.849811
+          ],
+          "mean": 43.57402033333334,
+          "median": 43.546475,
+          "minimum": 43.325775,
+          "maximum": 43.849811,
+          "sample_stdev": 0.26310167495729475,
+          "coefficient_of_variation_percent": 0.6038039936288062
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            1261560,
+            1260528,
+            1259936
+          ],
+          "mean": 1260674.6666666667,
+          "median": 1260528,
+          "minimum": 1259936,
+          "maximum": 1261560,
+          "sample_stdev": 821.874280734793,
+          "coefficient_of_variation_percent": 0.06519320983167687
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            284603280,
+            284601464,
+            284600456
+          ],
+          "mean": 284601733.3333333,
+          "median": 284601464,
+          "minimum": 284600456,
+          "maximum": 284603280,
+          "sample_stdev": 1431.1356795682698,
+          "coefficient_of_variation_percent": 0.0005028555739300732
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            284603280,
+            284601464,
+            284600456
+          ],
+          "mean": 284601733.3333333,
+          "median": 284601464,
+          "minimum": 284600456,
+          "maximum": 284603280,
+          "sample_stdev": 1431.1356795682698,
+          "coefficient_of_variation_percent": 0.0005028555739300732
+        }
+      },
+      "build_noop": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            0.29506039698026143,
+            0.25165700900834054,
+            0.2532548820017837
+          ],
+          "mean": 0.26665742933012854,
+          "median": 0.2532548820017837,
+          "minimum": 0.25165700900834054,
+          "maximum": 0.29506039698026143,
+          "sample_stdev": 0.024610662892873583,
+          "coefficient_of_variation_percent": 9.229318288524025
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            0.21098799999999998,
+            0.17908,
+            0.18071099999999998
+          ],
+          "mean": 0.19025966666666666,
+          "median": 0.18071099999999998,
+          "minimum": 0.17908,
+          "maximum": 0.21098799999999998,
+          "sample_stdev": 0.017969777192089312,
+          "coefficient_of_variation_percent": 9.444869481229677
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            0.084482,
+            0.071295,
+            0.064848
+          ],
+          "mean": 0.07354166666666667,
+          "median": 0.071295,
+          "minimum": 0.064848,
+          "maximum": 0.084482,
+          "sample_stdev": 0.010007952954192647,
+          "coefficient_of_variation_percent": 13.608547926380938
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            333720,
+            336720,
+            336808
+          ],
+          "mean": 335749.3333333333,
+          "median": 336720,
+          "minimum": 333720,
+          "maximum": 336808,
+          "sample_stdev": 1758.0049298376082,
+          "coefficient_of_variation_percent": 0.523606379909697
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            284603280,
+            284601464,
+            284600456
+          ],
+          "mean": 284601733.3333333,
+          "median": 284601464,
+          "minimum": 284600456,
+          "maximum": 284603280,
+          "sample_stdev": 1431.1356795682698,
+          "coefficient_of_variation_percent": 0.0005028555739300732
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            284603280,
+            284601464,
+            284600456
+          ],
+          "mean": 284601733.3333333,
+          "median": 284601464,
+          "minimum": 284600456,
+          "maximum": 284603280,
+          "sample_stdev": 1431.1356795682698,
+          "coefficient_of_variation_percent": 0.0005028555739300732
+        }
+      },
+      "build_incremental": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            1.0065495900053065,
+            1.0614309280063026,
+            1.0660057440109085
+          ],
+          "mean": 1.0446620873408392,
+          "median": 1.0614309280063026,
+          "minimum": 1.0065495900053065,
+          "maximum": 1.0660057440109085,
+          "sample_stdev": 0.03308555689771957,
+          "coefficient_of_variation_percent": 3.1671061196389365
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            1.629381,
+            1.626317,
+            1.583981
+          ],
+          "mean": 1.6132263333333334,
+          "median": 1.626317,
+          "minimum": 1.583981,
+          "maximum": 1.629381,
+          "sample_stdev": 0.025373493360854562,
+          "coefficient_of_variation_percent": 1.5728415062768353
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            1.981558,
+            1.658106,
+            1.488983
+          ],
+          "mean": 1.709549,
+          "median": 1.658106,
+          "minimum": 1.488983,
+          "maximum": 1.981558,
+          "sample_stdev": 0.2502844768318642,
+          "coefficient_of_variation_percent": 14.640380406286349
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            1262276,
+            1261996,
+            1259064
+          ],
+          "mean": 1261112,
+          "median": 1261996,
+          "minimum": 1259064,
+          "maximum": 1262276,
+          "sample_stdev": 1779.1368693835784,
+          "coefficient_of_variation_percent": 0.14107683293661297
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            284603344,
+            284601464,
+            284600440
+          ],
+          "mean": 284601749.3333333,
+          "median": 284601464,
+          "minimum": 284600440,
+          "maximum": 284603344,
+          "sample_stdev": 1472.8765506088191,
+          "coefficient_of_variation_percent": 0.0005175219597416269
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            284603344,
+            284601464,
+            284600440
+          ],
+          "mean": 284601749.3333333,
+          "median": 284601464,
+          "minimum": 284600440,
+          "maximum": 284603344,
+          "sample_stdev": 1472.8765506088191,
+          "coefficient_of_variation_percent": 0.0005175219597416269
+        }
+      },
+      "clean": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            0.1981074160139542,
+            0.20696363001479767,
+            0.2979092969908379
+          ],
+          "mean": 0.23432678100652993,
+          "median": 0.20696363001479767,
+          "minimum": 0.1981074160139542,
+          "maximum": 0.2979092969908379,
+          "sample_stdev": 0.0552418354671373,
+          "coefficient_of_variation_percent": 23.574699925399432
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            0.008921,
+            0.01146,
+            0.014768
+          ],
+          "mean": 0.011716333333333334,
+          "median": 0.01146,
+          "minimum": 0.008921,
+          "maximum": 0.014768,
+          "sample_stdev": 0.0029319161538716165,
+          "coefficient_of_variation_percent": 25.024178388047595
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            0.18456399999999998,
+            0.178729,
+            0.275126
+          ],
+          "mean": 0.21280633333333332,
+          "median": 0.18456399999999998,
+          "minimum": 0.178729,
+          "maximum": 0.275126,
+          "sample_stdev": 0.054049213188846076,
+          "coefficient_of_variation_percent": 25.398310446045347
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            334856,
+            336808,
+            336828
+          ],
+          "mean": 336164,
+          "median": 336808,
+          "minimum": 334856,
+          "maximum": 336828,
+          "sample_stdev": 1132.8053672189235,
+          "coefficient_of_variation_percent": 0.3369799762077211
+        }
+      },
+      "build_warm_clean": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            231.14193788697594,
+            230.26506304100621,
+            231.36385474301642
+          ],
+          "mean": 230.92361855699951,
+          "median": 231.14193788697594,
+          "minimum": 230.26506304100621,
+          "maximum": 231.36385474301642,
+          "sample_stdev": 0.5810191894271933,
+          "coefficient_of_variation_percent": 0.2516066537749056
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            880.278436,
+            877.08334,
+            879.470581
+          ],
+          "mean": 878.944119,
+          "median": 879.470581,
+          "minimum": 877.08334,
+          "maximum": 880.278436,
+          "sample_stdev": 1.6613341898567717,
+          "coefficient_of_variation_percent": 0.18901476828207456
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            44.915148,
+            44.643325,
+            45.103345
+          ],
+          "mean": 44.88727266666667,
+          "median": 44.915148,
+          "minimum": 44.643325,
+          "maximum": 45.103345,
+          "sample_stdev": 0.23127337883192153,
+          "coefficient_of_variation_percent": 0.515231523530868
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            1262444,
+            1260340,
+            1260092
+          ],
+          "mean": 1260958.6666666667,
+          "median": 1260340,
+          "minimum": 1260092,
+          "maximum": 1262444,
+          "sample_stdev": 1292.2992429516212,
+          "coefficient_of_variation_percent": 0.10248545627334503
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            284603272,
+            284601536,
+            284600656
+          ],
+          "mean": 284601821.3333333,
+          "median": 284601536,
+          "minimum": 284600656,
+          "maximum": 284603272,
+          "sample_stdev": 1331.1368574768462,
+          "coefficient_of_variation_percent": 0.0004677190227527683
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            284603272,
+            284601536,
+            284600656
+          ],
+          "mean": 284601821.3333333,
+          "median": 284601536,
+          "minimum": 284600656,
+          "maximum": 284603272,
+          "sample_stdev": 1331.1368574768462,
+          "coefficient_of_variation_percent": 0.0004677190227527683
+        }
+      }
+    },
+    "csharp": {
+      "dependency_restore_cold": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            5.74337899000966,
+            5.872719485021662,
+            6.007664342992939
+          ],
+          "mean": 5.874587606008087,
+          "median": 5.872719485021662,
+          "minimum": 5.74337899000966,
+          "maximum": 6.007664342992939,
+          "sample_stdev": 0.13215257983629777,
+          "coefficient_of_variation_percent": 2.2495635217209466
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            6.762437,
+            7.254814,
+            6.94644
+          ],
+          "mean": 6.987897,
+          "median": 6.94644,
+          "minimum": 6.762437,
+          "maximum": 7.254814,
+          "sample_stdev": 0.24879266401765116,
+          "coefficient_of_variation_percent": 3.560336736755724
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            1.589772,
+            1.612906,
+            1.781228
+          ],
+          "mean": 1.661302,
+          "median": 1.612906,
+          "minimum": 1.589772,
+          "maximum": 1.781228,
+          "sample_stdev": 0.10450109853968048,
+          "coefficient_of_variation_percent": 6.290313172420214
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            334856,
+            334856,
+            336828
+          ],
+          "mean": 335513.3333333333,
+          "median": 334856,
+          "minimum": 334856,
+          "maximum": 336828,
+          "sample_stdev": 1138.534730841942,
+          "coefficient_of_variation_percent": 0.33934112827367285
+        }
+      },
+      "build_cold_target": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            4.731726083991816,
+            4.897183260996826,
+            4.989485147001687
+          ],
+          "mean": 4.872798163996777,
+          "median": 4.897183260996826,
+          "minimum": 4.731726083991816,
+          "maximum": 4.989485147001687,
+          "sample_stdev": 0.13059827088330092,
+          "coefficient_of_variation_percent": 2.6801494026212924
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            8.233828,
+            8.30644,
+            9.842051
+          ],
+          "mean": 8.794106333333334,
+          "median": 8.30644,
+          "minimum": 8.233828,
+          "maximum": 9.842051,
+          "sample_stdev": 0.90827261542575,
+          "coefficient_of_variation_percent": 10.328196874115767
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            0.749208,
+            0.729802,
+            0.72891
+          ],
+          "mean": 0.7359733333333333,
+          "median": 0.729802,
+          "minimum": 0.72891,
+          "maximum": 0.749208,
+          "sample_stdev": 0.011470231790741362,
+          "coefficient_of_variation_percent": 1.5585118741722568
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            334856,
+            334856,
+            336828
+          ],
+          "mean": 335513.3333333333,
+          "median": 334856,
+          "minimum": 334856,
+          "maximum": 336828,
+          "sample_stdev": 1138.534730841942,
+          "coefficient_of_variation_percent": 0.33934112827367285
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            594539993,
+            594539993,
+            594539993
+          ],
+          "mean": 594539993,
+          "median": 594539993,
+          "minimum": 594539993,
+          "maximum": 594539993,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            276074717,
+            276074717,
+            276074717
+          ],
+          "mean": 276074717,
+          "median": 276074717,
+          "minimum": 276074717,
+          "maximum": 276074717,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        }
+      },
+      "build_noop": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            0.8853384329995606,
+            0.8239493319997564,
+            0.9006757419847418
+          ],
+          "mean": 0.869987835661353,
+          "median": 0.8853384329995606,
+          "minimum": 0.8239493319997564,
+          "maximum": 0.9006757419847418,
+          "sample_stdev": 0.040601306952804575,
+          "coefficient_of_variation_percent": 4.666882143465835
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            0.595521,
+            0.5576289999999999,
+            0.6325609999999999
+          ],
+          "mean": 0.5952369999999999,
+          "median": 0.595521,
+          "minimum": 0.5576289999999999,
+          "maximum": 0.6325609999999999,
+          "sample_stdev": 0.037466807283247396,
+          "coefficient_of_variation_percent": 6.294435205346341
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            0.08608199999999999,
+            0.087294,
+            0.08509
+          ],
+          "mean": 0.08615533333333333,
+          "median": 0.08608199999999999,
+          "minimum": 0.08509,
+          "maximum": 0.087294,
+          "sample_stdev": 0.0011038284890929981,
+          "coefficient_of_variation_percent": 1.2812073801888815
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            334856,
+            334856,
+            336828
+          ],
+          "mean": 335513.3333333333,
+          "median": 334856,
+          "minimum": 334856,
+          "maximum": 336828,
+          "sample_stdev": 1138.534730841942,
+          "coefficient_of_variation_percent": 0.33934112827367285
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            594539993,
+            594539993,
+            594539993
+          ],
+          "mean": 594539993,
+          "median": 594539993,
+          "minimum": 594539993,
+          "maximum": 594539993,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            276074717,
+            276074717,
+            276074717
+          ],
+          "mean": 276074717,
+          "median": 276074717,
+          "minimum": 276074717,
+          "maximum": 276074717,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        }
+      },
+      "build_incremental": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            2.4593603469838854,
+            2.372483121987898,
+            2.273920603998704
+          ],
+          "mean": 2.3685880243234956,
+          "median": 2.372483121987898,
+          "minimum": 2.273920603998704,
+          "maximum": 2.4593603469838854,
+          "sample_stdev": 0.092781212586191,
+          "coefficient_of_variation_percent": 3.917152819882669
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            4.399841,
+            4.112103,
+            4.006702
+          ],
+          "mean": 4.172882,
+          "median": 4.112103,
+          "minimum": 4.006702,
+          "maximum": 4.399841,
+          "sample_stdev": 0.20349479959202912,
+          "coefficient_of_variation_percent": 4.87660086223452
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            0.464848,
+            0.46499999999999997,
+            0.408644
+          ],
+          "mean": 0.446164,
+          "median": 0.464848,
+          "minimum": 0.408644,
+          "maximum": 0.46499999999999997,
+          "sample_stdev": 0.03249336202980539,
+          "coefficient_of_variation_percent": 7.282829190567906
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            334856,
+            334856,
+            336828
+          ],
+          "mean": 335513.3333333333,
+          "median": 334856,
+          "minimum": 334856,
+          "maximum": 336828,
+          "sample_stdev": 1138.534730841942,
+          "coefficient_of_variation_percent": 0.33934112827367285
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            594539993,
+            594539993,
+            594539993
+          ],
+          "mean": 594539993,
+          "median": 594539993,
+          "minimum": 594539993,
+          "maximum": 594539993,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            276074717,
+            276074717,
+            276074717
+          ],
+          "mean": 276074717,
+          "median": 276074717,
+          "minimum": 276074717,
+          "maximum": 276074717,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        }
+      },
+      "clean": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            0.47754918699502014,
+            0.4769871980242897,
+            0.4556664479896426
+          ],
+          "mean": 0.47006761100298416,
+          "median": 0.4769871980242897,
+          "minimum": 0.4556664479896426,
+          "maximum": 0.47754918699502014,
+          "sample_stdev": 0.012474938076136196,
+          "coefficient_of_variation_percent": 2.6538603775568363
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            0.42908199999999996,
+            0.424865,
+            0.404564
+          ],
+          "mean": 0.41950366666666666,
+          "median": 0.424865,
+          "minimum": 0.404564,
+          "maximum": 0.42908199999999996,
+          "sample_stdev": 0.013108813917869657,
+          "coefficient_of_variation_percent": 3.1248389369349154
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            0.051906,
+            0.051011999999999995,
+            0.050156
+          ],
+          "mean": 0.05102466666666666,
+          "median": 0.051011999999999995,
+          "minimum": 0.050156,
+          "maximum": 0.051906,
+          "sample_stdev": 0.0008750687592031468,
+          "coefficient_of_variation_percent": 1.714991623404001
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            334856,
+            334856,
+            336828
+          ],
+          "mean": 335513.3333333333,
+          "median": 334856,
+          "minimum": 334856,
+          "maximum": 336828,
+          "sample_stdev": 1138.534730841942,
+          "coefficient_of_variation_percent": 0.33934112827367285
+        }
+      },
+      "build_warm_clean": {
+        "wall_seconds": {
+          "n": 3,
+          "values": [
+            5.166807952016825,
+            5.120531372987898,
+            5.174682718992699
+          ],
+          "mean": 5.154007347999141,
+          "median": 5.166807952016825,
+          "minimum": 5.120531372987898,
+          "maximum": 5.174682718992699,
+          "sample_stdev": 0.02925719853208918,
+          "coefficient_of_variation_percent": 0.5676592320623532
+        },
+        "user_seconds": {
+          "n": 3,
+          "values": [
+            9.602277,
+            10.126449,
+            10.424057
+          ],
+          "mean": 10.050927666666666,
+          "median": 10.126449,
+          "minimum": 9.602277,
+          "maximum": 10.424057,
+          "sample_stdev": 0.4160627307766615,
+          "coefficient_of_variation_percent": 4.139545568082338
+        },
+        "system_seconds": {
+          "n": 3,
+          "values": [
+            0.745497,
+            0.749016,
+            0.778918
+          ],
+          "mean": 0.7578103333333334,
+          "median": 0.749016,
+          "minimum": 0.745497,
+          "maximum": 0.778918,
+          "sample_stdev": 0.01836425970011679,
+          "coefficient_of_variation_percent": 2.423331919919732
+        },
+        "max_rss_kib": {
+          "n": 3,
+          "values": [
+            334856,
+            334856,
+            336828
+          ],
+          "mean": 335513.3333333333,
+          "median": 334856,
+          "minimum": 334856,
+          "maximum": 336828,
+          "sample_stdev": 1138.534730841942,
+          "coefficient_of_variation_percent": 0.33934112827367285
+        },
+        "artifact_bytes": {
+          "n": 3,
+          "values": [
+            594539993,
+            594539993,
+            594539993
+          ],
+          "mean": 594539993,
+          "median": 594539993,
+          "minimum": 594539993,
+          "maximum": 594539993,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        },
+        "artifact_bytes_without_separate_debug_files": {
+          "n": 3,
+          "values": [
+            276074717,
+            276074717,
+            276074717
+          ],
+          "mean": 276074717,
+          "median": 276074717,
+          "minimum": 276074717,
+          "maximum": 276074717,
+          "sample_stdev": 0.0,
+          "coefficient_of_variation_percent": 0.0
+        }
+      }
+    }
+  },
+  "median_wall_ratio_rust_over_csharp": {
+    "build_cold_target": 46.54453458264035,
+    "build_noop": 0.28605431839635204,
+    "build_incremental": 0.44739240425741456,
+    "build_warm_clean": 44.735925939873844
+  },
+  "publication": {
+    "raw_local_report_sha256": "d2de2573bc4b9f652cf402dbfdd29a5bd3f7a54063a03f2b1f5ff64c0015fc86",
+    "raw_local_report": "$CHECKOUT/avalonia/benchmarks/runs/full-3x4/report.json",
+    "path_normalization": "Only checkout/home path strings were replaced with $CHECKOUT/$HOME tokens. Numeric measurements and phase records are unchanged.",
+    "rss_limit": "Constant C# wait4 max_rss_kib values are consistent with the archive-holding controller launch/fork RSS floor. Do not interpret them as an independent compiler peak or aggregate build-tree memory."
+  },
+  "collection_warnings": [
+    {
+      "metric": "max_rss_kib",
+      "comparability": "not_comparable",
+      "message": "The archive-holding Python controller may impose a pre-exec/fork RSS floor. All C# phases reported exactly 334,856 KiB. Retain raw values, but do not infer an independent compiler peak, aggregate build-tree memory, memory ratios or a stack memory advantage. Wall/user/system timings and output measurements are separate."
+    }
+  ]
+}

@@ -21,6 +21,15 @@ alternates between trials. Linux wait4 records monotonic wall/user/system second
 individual process resident KiB, not simultaneous aggregate build-tree memory.
 Logs and completed phase results survive failures; cancellation
 stops only the benchmark's own process group.
+
+**Memory limitation:** the controller holds source-archive bytes in memory.
+Linux child `wait4` maximum RSS can therefore include a pre-exec/fork launch
+floor. In the completed three-trial run every C# phase, including no-op/clean,
+reported the same 334,856 KiB. Treat this run's RSS values as **non-comparable**;
+they do not establish the compiler's independent peak and must not be used for
+memory ratios or a stack-memory advantage. Raw values are retained. A future
+memory study needs a separately validated lightweight measurement launcher;
+wall/user/system timing and output accounting are distinct from that issue.
 No-op and semantic edit phases retain primary artifact hashes/mtimes. Original
 source/output hashes and live-profile metadata are compared before/after; live
 notebook contents are never read. NuGet assets files must confirm that no global

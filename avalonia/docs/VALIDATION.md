@@ -8,9 +8,8 @@ launchers and packages are excluded from these tests.
 ## Functional checks
 
 Final locked restore and Release test run pass with **83 tests, zero failures,
-zero skipped**: Core 25, Editor 31, App 27. The final restore fetched vulnerability
-metadata successfully; earlier sandbox-denied NU1900 logs are retained as earlier
-runs. There are no C# compiler warnings in the final suite.
+zero skipped**: Core 25, Editor 31, App 27. The final locked restore emits no NuGet audit warning; earlier sandbox-denied
+NU1900 logs are retained as earlier runs. There are no C# compiler warnings in the final suite.
 
 Versions: .NET SDK 10.0.404, Avalonia 12.2.1, SkiaSharp 3.119.4,
 HarfBuzzSharp 8.3.1.1 and Markdig 1.6.0. PDF bidi layout uses installed native

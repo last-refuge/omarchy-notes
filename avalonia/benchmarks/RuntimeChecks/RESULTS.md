@@ -71,3 +71,11 @@ is an export defect, not a missing-glyph claim; it was handed to the Exchange
 owner for correction and another visual review. PDFs are untagged; syntax,
 font embedding and visible text do not establish PDF accessibility or reliable
 complex-script extraction.
+
+
+The subsequent corrected exporter uses FriBidi paragraph embedding/bracket levels
+and per-wrapped-line visual maps while preserving logical text for shaping.
+The corrected A4/Letter fixture passes qpdf, retains all 93 cell markers and the
+final paragraph, and the reviewed pages show correct multiword RTL ordering.
+See [VALIDATION.md](../../docs/VALIDATION.md) for final status and extraction /
+PDF-accessibility limits. The original failing fixture remains historical evidence.
