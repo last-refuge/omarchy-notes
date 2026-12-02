@@ -32,7 +32,7 @@ public sealed class VisualFixtureTests
             window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             var output = Environment.GetEnvironmentVariable("NOTES_SCREENSHOT_DIR");
             using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
-            if (output != null) { Directory.CreateDirectory(output); frame.Save(Path.Combine(output, "avalonia-sample-" + name + ".png")); }
+            if (output != null) { Directory.CreateDirectory(output); frame.Save(Path.Combine(output, "avalonia-sample-" + name + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default); }
             Assert.Equal(frozen, store.GetNote(note.Id)!.Body.ToJsonString());
             window.Close();
         }

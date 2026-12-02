@@ -72,6 +72,17 @@ var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(output, "portable-li
 Check(((JsonArray)manifest["notes"]!).Count == before + 205, "Library export truncated at 200 notes");
 Check(store.GetNote(media.Id)!.Body["futureProperty"]!["opaque"]!.GetValue<int>() == 42, "Export changed source unknown data"); Console.WriteLine("Checking next exchange workflow"); completed.Add("Paged whole-library export, media copies, collision refusal and unchanged source");
 var pdfDoc = DocumentExchange.FromMarkdown("# Unicode PDF\n\nCafé e\u0301 — 世界 — العربية עברית — 🙂\n\n**Bold** _italic_ <u>underline</u> <mark>highlight</mark>\n\n| Cell A | Cell B |\n|---|---|\n| Grid text | 世界 |\n\n" + string.Join("\n\n", Enumerable.Range(0, 110).Select(i => $"Paragraph {i}: pagination preserves every final line.")));
+static string VisualOrder(string value)
+{
+    var bidi = new PdfBidi(value); var runes = value.EnumerateRunes().ToArray();
+    return string.Concat(bidi.VisualOrder(Enumerable.Range(0, runes.Length).Select(i => (i, 1)).ToArray()).Select(i => runes[i].ToString()));
+}
+Check(VisualOrder("abc אבג 123 def") == "abc 123 גבא def", "Mixed-direction PDF run ordering separated RTL words from their numeric context");
+Check(VisualOrder("abc (אבג 123 דהו) xyz") == "abc (והד 123 גבא) xyz", "PDF paired-bracket direction resolution changed mixed text");
+var wrappedBidi = new PdfBidi("abc אבג דהו xyz");
+Check(wrappedBidi.VisualOrder(new[] { (4, 3), (7, 1), (8, 3) }).SequenceEqual(new[] { 2, 1, 0 }), "Wrapped PDF line lost its paragraph embedding context or nonzero offset");
+var hebrewBidi = new PdfBidi("אחד שתיים שלוש");
+Check(hebrewBidi.RightToLeft && hebrewBidi.VisualOrder(new[] { (0, 3), (3, 1), (4, 5), (9, 1), (10, 4) }).SequenceEqual(new[] { 4, 3, 2, 1, 0 }), "RTL PDF word groups are not ordered visually");
 Console.WriteLine("Generating Unicode PDF"); DocumentExchange.ExportPdf(pdfDoc, Path.Combine(output, "unicode-a4.pdf"), "Unicode PDF", "a4");
 Console.WriteLine("Generating media PDF"); DocumentExchange.ExportNote(store, media, Path.Combine(output, "media.pdf"), "pdf");
 DocumentExchange.ExportNote(store, media, Path.Combine(output, "media-letter.pdf"), "pdf", "letter");

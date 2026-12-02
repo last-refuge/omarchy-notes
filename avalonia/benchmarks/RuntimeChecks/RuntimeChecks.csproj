@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <ProjectReference Include="../../src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj" />
+  </ItemGroup>
+</Project>

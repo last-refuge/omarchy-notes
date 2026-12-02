@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/ExchangeChecks/ExchangeChecks.csproj" />
+    <Project Path="benchmarks/RuntimeChecks/RuntimeChecks.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj" />

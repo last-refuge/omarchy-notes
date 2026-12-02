@@ -49,6 +49,7 @@ internal sealed class EditorImageCache : IDisposable
         if (_entries.Count >= MaximumEntries) { ToolTip.SetTip(image, "Preview cache limit reached; open the original image to view it."); return; }
         var entry = new Entry { LastUsed = ++_clock }; entry.Waiting.Add(new(image)); _entries.Add(hash, entry);
         var cancellation = _lifetime.Token;
+        var dispatcher = image.Dispatcher;
         _ = Task.Run(async () =>
         {
             Bitmap? bitmap = null; string? error = null; var entered = false;
@@ -79,7 +80,7 @@ internal sealed class EditorImageCache : IDisposable
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
             { error = exception.Message; }
             finally { if (entered) _workers.Release(); }
-            Dispatcher.UIThread.Post(() =>
+            dispatcher.Post(() =>
             {
                 if (_disposed || !_entries.TryGetValue(hash, out var current) || !ReferenceEquals(current, entry)) { bitmap?.Dispose(); return; }
                 if (!_used.Contains(hash)) { _entries.Remove(hash); bitmap?.Dispose(); entry.Waiting.Clear(); return; }

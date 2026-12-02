@@ -29,8 +29,8 @@ internal sealed class PdfWriter : IDisposable
         }
         public void Dispose() { Font.Dispose(); face.Dispose(); blob.Dispose(); Typeface.Dispose(); }
     }
-    sealed record Piece(Face Face, string Text, JsonObject Style, float Width, bool Rtl);
-    sealed record Line(List<Piece> Pieces, float Width);
+    sealed record Piece(Face Face, string Text, JsonObject Style, float Width, byte Level, int Start, int Length) { public bool Rtl => (Level & 1) != 0; }
+    sealed record Line(List<Piece> Pieces, float Width, bool RightToLeft);
     readonly Dictionary<string, Face> fonts = [];
     readonly Dictionary<(string Style, string Cluster), Face> matches = [];
     readonly SKDocument document;
@@ -66,7 +66,6 @@ internal sealed class PdfWriter : IDisposable
         DrawPieces(page, Margin, pageHeight - 24, 9); document.EndPage();
     }
     void Ensure(float height) { if (y + height > pageHeight - Margin) { EndPage(); NewPage(); } }
-    static bool RightToLeft(Rune rune) => rune.Value is >= 0x0590 and <= 0x08ff or >= 0xfb1d and <= 0xfdff or >= 0xfe70 and <= 0xfeff;
     Face Font(string text, JsonObject style)
     {
         OperationCancellation.Check();
@@ -97,49 +96,83 @@ internal sealed class PdfWriter : IDisposable
         if (fonts.Count >= 128) { selected.Dispose(); throw new InvalidDataException("PDF exceeds 128 distinct font faces."); }
         var created = new Face(selected); fonts.Add(key, created); matches[matchKey] = created; return created;
     }
-    List<Piece> Shape(string text, JsonObject style, float size)
+    List<Piece> Shape(string text, JsonObject style, float size, PdfBidi? paragraph = null, int textOffset = 0)
     {
-        var result = new List<Piece>(); var current = new StringBuilder(); Face? selected = null; var rtl = false;
+        paragraph ??= new PdfBidi(text);
+        var result = new List<Piece>(); var current = new StringBuilder(); Face? selected = null; byte level = 0; var runStart = 0; var runLength = 0;
         void Flush()
         {
             if (current.Length == 0 || selected is null) return;
-            var value = current.ToString(); using var buffer = new HBBuffer(); buffer.AddUtf16(value); buffer.GuessSegmentProperties(); buffer.Direction = rtl ? Direction.RightToLeft : Direction.LeftToRight;
+            var value = current.ToString(); using var buffer = new HBBuffer(); buffer.AddUtf16(value); buffer.GuessSegmentProperties(); buffer.Direction = (level & 1) != 0 ? Direction.RightToLeft : Direction.LeftToRight;
             selected.Font.SetScale((int)Math.Round(size * 64), (int)Math.Round(size * 64)); selected.Font.Shape(buffer);
             if (buffer.GlyphInfos.Any(g => g.Codepoint == 0) && value.EnumerateRunes().Any(r => !Rune.IsWhiteSpace(r) && r.Value is not 0x200d and not 0xfe0f)) throw new InvalidDataException("A PDF font cannot represent some text. Install appropriate Noto CJK/emoji/script fonts; the existing output is preserved.");
-            var width = buffer.GlyphPositions.Sum(p => p.XAdvance / 64f); result.Add(new Piece(selected, value, style, width, rtl)); current.Clear();
+            var width = buffer.GlyphPositions.Sum(p => p.XAdvance / 64f); result.Add(new Piece(selected, value, style, width, level, runStart, runLength)); current.Clear(); runLength = 0;
         }
         var elements = StringInfo.GetTextElementEnumerator(text);
         while (elements.MoveNext())
         {
             OperationCancellation.Check();
-            var element = elements.GetTextElement(); var face = Font(element, style); var rune = element.EnumerateRunes().First();
-            var direction = Rune.IsWhiteSpace(rune) || Rune.IsPunctuation(rune) ? rtl : RightToLeft(rune);
-            if (selected is not null && (face != selected || direction != rtl)) Flush(); selected = face; rtl = direction; current.Append(element);
+            var element = elements.GetTextElement(); var face = Font(element, style);
+            var offset = textOffset + elements.ElementIndex; var nextLevel = paragraph.LevelAt(offset);
+            if (selected is not null && (face != selected || nextLevel != level)) Flush();
+            if (current.Length == 0) runStart = paragraph.ScalarAt(offset);
+            selected = face; level = nextLevel; runLength += element.EnumerateRunes().Count(); current.Append(element);
         }
         Flush(); return result;
     }
     List<Line> Layout(IEnumerable<JsonObject> spans, float width, float size)
     {
-        var lines = new List<Line>(); var pieces = new List<Piece>(); float used = 0;
-        void Flush() { lines.Add(new Line(pieces, used)); pieces = []; used = 0; }
-        foreach (var span in spans)
+        var source = spans.Select(span => (Style: span, Text: span["text"] is not null ? DocumentExchange.S(span, "text") : DocumentExchange.S(span, "alt", DocumentExchange.S(span, "name", span["image"] is not null ? "[Image]" : "[Attached file]")))).ToArray();
+        var text = string.Concat(source.Select(s => s.Text));
+        var lines = new List<Line>(); var paragraphStart = 0;
+        // Resolve each hard paragraph across all styles before measuring/wrapping.
+        // Thus an LTR label followed by several RTL words is one bidi paragraph.
+        foreach (System.Text.RegularExpressions.Match separator in System.Text.RegularExpressions.Regex.Matches(text + "\n", @"\r\n|\r|\n"))
         {
             OperationCancellation.Check();
-            var text = span["text"] is not null ? DocumentExchange.S(span, "text") : DocumentExchange.S(span, "alt", DocumentExchange.S(span, "name", span["image"] is not null ? "[Image]" : "[Attached file]"));
-            foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(text, @"\r\n|\r|\n|[^\S\r\n]+|[^\s]+"))
+            var end = Math.Min(separator.Index, text.Length);
+            if (end < paragraphStart) continue;
+            var paragraph = new PdfBidi(text[paragraphStart..end]);
+            var pieces = new List<Piece>(); float used = 0;
+            void Flush()
             {
-                var token = match.Value; if (token is "\n" or "\r" or "\r\n") { Flush(); continue; }
-                var shaped = Shape(token, span, size); var measured = shaped.Sum(p => p.Width);
-                if (used + measured > width && pieces.Count != 0) Flush();
-                if (measured <= width) { pieces.AddRange(shaped); used += measured; }
-                else
-                {
-                    var elements = StringInfo.GetTextElementEnumerator(token);
-                    while (elements.MoveNext()) { var part = Shape(elements.GetTextElement(), span, size); var advance = part.Sum(p => p.Width); if (used + advance > width && pieces.Count != 0) Flush(); pieces.AddRange(part); used += advance; }
-                }
+                var order = paragraph.VisualOrder(pieces.Select(p => (p.Start, p.Length)).ToArray());
+                lines.Add(new Line(order.Select(i => pieces[i]).ToList(), used, paragraph.RightToLeft));
+                pieces = []; used = 0;
             }
+            var spanStart = 0;
+            foreach (var span in source)
+            {
+                var from = Math.Max(spanStart, paragraphStart); var to = Math.Min(spanStart + span.Text.Length, end);
+                if (from < to)
+                {
+                    var fragment = text[from..to];
+                    foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(fragment, @"\s+|[^\s]+"))
+                    {
+                        OperationCancellation.Check();
+                        var token = match.Value; var offset = from - paragraphStart + match.Index;
+                        var shaped = Shape(token, span.Style, size, paragraph, offset); var measured = shaped.Sum(p => p.Width);
+                        if (used + measured > width && pieces.Count != 0) Flush();
+                        if (measured <= width) { pieces.AddRange(shaped); used += measured; }
+                        else
+                        {
+                            var elements = StringInfo.GetTextElementEnumerator(token);
+                            while (elements.MoveNext())
+                            {
+                                OperationCancellation.Check();
+                                var part = Shape(elements.GetTextElement(), span.Style, size, paragraph, offset + elements.ElementIndex);
+                                var advance = part.Sum(p => p.Width); if (used + advance > width && pieces.Count != 0) Flush();
+                                pieces.AddRange(part); used += advance;
+                            }
+                        }
+                    }
+                }
+                spanStart += span.Text.Length;
+            }
+            if (pieces.Count != 0 || lines.Count == 0 || end == paragraphStart) Flush();
+            paragraphStart = separator.Index + separator.Length;
         }
-        if (pieces.Count != 0 || lines.Count == 0) Flush(); return lines;
+        return lines;
     }
     void DrawPieces(IEnumerable<Piece> pieces, float x, float baseline, float size)
     {
@@ -150,7 +183,7 @@ internal sealed class PdfWriter : IDisposable
             piece.Face.Font.SetScale((int)Math.Round(size * 64), (int)Math.Round(size * 64)); piece.Face.Font.Shape(buffer);
             var infos = buffer.GlyphInfos; var positions = buffer.GlyphPositions; using var font = new SKFont(piece.Face.Typeface, size); using var builder = new SKTextBlobBuilder();
             if (DocumentExchange.ObjectsMarks(piece.Style).Contains("italic") && piece.Face.Typeface.FontStyle.Slant == SKFontStyleSlant.Upright) font.SkewX = -.2f;
-            var run = builder.AllocatePositionedRun(font, infos.Length); var glyphs = run.GetGlyphSpan(); var offsets = run.GetPositionSpan(); float advance = 0;
+            var run = builder.AllocatePositionedRun(font, infos.Length); var glyphs = run.Glyphs; var offsets = run.Positions; float advance = 0;
             for (var i = 0; i < infos.Length; i++) { if ((i & 255) == 0) OperationCancellation.Check(); glyphs[i] = (ushort)infos[i].Codepoint; offsets[i] = new SKPoint(advance + positions[i].XOffset / 64f, -positions[i].YOffset / 64f); advance += positions[i].XAdvance / 64f; }
             var marks = DocumentExchange.ObjectsMarks(piece.Style).ToHashSet();
             if (marks.Contains("highlight")) { paint.Color = new SKColor(255, 238, 153); canvas.DrawRect(x, baseline - size, piece.Width, size * 1.3f, paint); }
@@ -168,8 +201,7 @@ internal sealed class PdfWriter : IDisposable
             OperationCancellation.Check();
             var height = size * 1.55f; Ensure(height);
             if (quote) { paint.Color = new SKColor(170, 132, 65); canvas.DrawRect(Margin + indent - 12, y - 2, 2, height, paint); }
-            var rtl = line.Pieces.FirstOrDefault(p => p.Text.EnumerateRunes().Any(Rune.IsLetter))?.Rtl == true;
-            DrawPieces(rtl ? line.Pieces.AsEnumerable().Reverse() : line.Pieces, rtl ? pageWidth - Margin - line.Width : Margin + indent, y + size, size); y += height;
+            DrawPieces(line.Pieces, line.RightToLeft ? pageWidth - Margin - line.Width : Margin + indent, y + size, size); y += height;
         }
     }
     void Block(JsonObject block)
@@ -226,7 +258,11 @@ internal sealed class PdfWriter : IDisposable
                 if (cell.Row == 0) { paint.Color = new SKColor(245, 245, 245); paint.Style = SKPaintStyle.Fill; canvas.DrawRect(fragment, paint); }
                 paint.Color = new SKColor(155, 155, 155); paint.Style = SKPaintStyle.Stroke; paint.StrokeWidth = .5f; canvas.DrawRect(fragment, paint); paint.Style = SKPaintStyle.Fill;
                 canvas.Save(); canvas.ClipRect(fragment);
-                for (var line = from - top; line < Math.Min(cell.Lines.Count, to - top); line++) DrawPieces(cell.Lines[line].Pieces, left + 2, y + (top + line - offset) * unit + size + 1, size);
+                for (var line = from - top; line < Math.Min(cell.Lines.Count, to - top); line++)
+                {
+                    var content = cell.Lines[line];
+                    DrawPieces(content.Pieces, content.RightToLeft ? right - 2 - content.Width : left + 2, y + (top + line - offset) * unit + size + 1, size);
+                }
                 canvas.Restore();
             }
             y += take * unit; offset += take; if (offset < starts[^1]) { EndPage(); NewPage(); }

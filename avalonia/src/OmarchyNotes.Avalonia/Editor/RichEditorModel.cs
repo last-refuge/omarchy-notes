@@ -17,6 +17,7 @@ public sealed partial class RichEditorModel
     public const long MaxHistoryBytes = 32 * 1024 * 1024;
     public const int MaxHistorySteps = 100;
     private JsonObject _document;
+    private readonly Dictionary<string, JsonObject> _leafIndex = new(StringComparer.Ordinal);
     private JsonObject _typing = new() { ["text"] = "" };
     private readonly List<HistoryEntry> _undo = [], _redo = [];
     private long _historyBytes;
@@ -52,12 +53,14 @@ public sealed partial class RichEditorModel
     public RichEditorModel(JsonObject? document = null)
     {
         _document = Clone(document ?? Create()); Validate(_document); EnsureLeaf();
+        Reindex();
         var first = new EditorPosition(String(Leaves(_document).First(), "id"), 0); Selection = new(first, first);
         _typing = StyleAt(first);
     }
     public void Load(JsonObject document)
     {
         var copy = Clone(document); Validate(copy); _document = copy; EnsureLeaf();
+        Reindex();
         _undo.Clear(); _redo.Clear(); _historyBytes = 0; _limited = false; _typing = new() { ["text"] = "" };
         var first = new EditorPosition(String(Leaves(_document).First(), "id"), 0); Selection = new(first, first);
         _typing = StyleAt(first);
@@ -69,7 +72,18 @@ public sealed partial class RichEditorModel
             if (!LeafBlocksFrom(cell).Any()) (cell["blocks"] as JsonArray ?? throw new InvalidDataException("Missing cell blocks.")).Add(Paragraph());
         if (!Leaves(_document).Any()) Blocks(_document).Add(Paragraph());
     }
-    public JsonObject Block(string id) => Leaves(_document).FirstOrDefault(b => String(b, "id") == id) ?? throw new InvalidOperationException("The selected block is no longer available.");
+    private void Reindex()
+    {
+        _leafIndex.Clear();
+        foreach (var block in Leaves(_document)) _leafIndex.Add(String(block, "id"), block);
+    }
+    public JsonObject Block(string id)
+    {
+        if (_leafIndex.TryGetValue(id, out var block)) return block;
+        // A transaction may introduce a new leaf before its commit rebuilds the index.
+        Reindex();
+        return _leafIndex.TryGetValue(id, out block) ? block : throw new InvalidOperationException("The selected block is no longer available.");
+    }
     public int Global(EditorPosition position)
     {
         var offset = 0;
@@ -140,6 +154,7 @@ public sealed partial class RichEditorModel
     private void Restore(HistoryEntry value)
     {
         _document = JsonNode.Parse(value.Body)!.AsObject(); Selection = value.Selection; _typing = JsonNode.Parse(value.Typing)!.AsObject();
+        Reindex();
         BreakTyping(); Revision++; RefreshFind(); SelectionChanged?.Invoke(this, EventArgs.Empty); Changed?.Invoke(this, EventArgs.Empty);
     }
     private void Clear(List<HistoryEntry> list) { foreach (var entry in list) _historyBytes -= entry.Bytes; list.Clear(); }
@@ -157,6 +172,7 @@ public sealed partial class RichEditorModel
     {
         Normalize(_document);
         Validate(_document);
+        Reindex();
         if (Encoding.UTF8.GetString(before.Body) == _document.ToJsonString()) return;
         Clear(_redo);
         if (!coalesce || _undo.Count == 0) Push(_undo, before);
@@ -166,7 +182,7 @@ public sealed partial class RichEditorModel
     {
         var before = Snapshot();
         try { action(); Commit(before, coalesce); }
-        catch { _document = JsonNode.Parse(before.Body)!.AsObject(); Selection = before.Selection; _typing = JsonNode.Parse(before.Typing)!.AsObject(); throw; }
+        catch { _document = JsonNode.Parse(before.Body)!.AsObject(); Reindex(); Selection = before.Selection; _typing = JsonNode.Parse(before.Typing)!.AsObject(); throw; }
     }
     public void BreakTyping() { _lastTypedAt = long.MinValue; _lastTypedEnd = -1; _markerUndo = false; }
     public void Undo()
@@ -212,6 +228,7 @@ public sealed partial class RichEditorModel
             block["spans"] = spans; container.Insert(index + i, block); final = block;
         }
         Caret(new(String(final!, "id"), parts.Length == 1 ? a.Offset + text.Length : parts[^1].Length));
+        _leafIndex.Clear(); // Same stable ID may now refer to a replacement JSON object.
     }
     public void InsertText(string text, long? timestamp = null, bool autoformat = true)
     {
@@ -244,7 +261,7 @@ public sealed partial class RichEditorModel
         var single = prefix == oldEnd && !insertion.Contains('\n') && !insertion.Contains('\r') && StringInfo.ParseCombiningCharacters(insertion).Length == 1;
         var coalesce = single && _lastTypedEnd == globalStart && now >= _lastTypedAt && now - _lastTypedAt < 650;
         try { Selection = new(new(blockId, prefix), new(blockId, oldEnd)); ReplaceCore(insertion); Commit(before, coalesce); }
-        catch { _document = JsonNode.Parse(before.Body)!.AsObject(); Selection = before.Selection; _typing = JsonNode.Parse(before.Typing)!.AsObject(); throw; }
+        catch { _document = JsonNode.Parse(before.Body)!.AsObject(); Reindex(); Selection = before.Selection; _typing = JsonNode.Parse(before.Typing)!.AsObject(); throw; }
         _lastTypedAt = single ? now : long.MinValue; _lastTypedEnd = single ? Global(Selection.Head) : -1;
         if (single && insertion == " ") Autoformat();
     }
@@ -365,7 +382,12 @@ public sealed partial class RichEditorModel
     }
     public void RemoveLink()
     {
-        Transaction(() => { var block = CurrentBlock; var at = Selection.Head.Offset; var offset = 0; foreach (var span in (block["spans"] as JsonArray ?? []).OfType<JsonObject>()) { var end = offset + SpanText(span).Length; if (at >= offset && at <= end) span.Remove("href"); offset = end; } }); BreakTyping();
+        Transaction(() =>
+        {
+            var block = CurrentBlock; var spans = (JsonArray)(block["spans"]?.DeepClone() ?? new JsonArray()); var at = Selection.Head.Offset; var offset = 0;
+            foreach (var span in spans.OfType<JsonObject>()) { var end = offset + SpanText(span).Length; if (at >= offset && at <= end) span.Remove("href"); offset = end; }
+            block["spans"] = spans;
+        }); BreakTyping();
     }
     public static bool IsSafeLink(string href)
     {

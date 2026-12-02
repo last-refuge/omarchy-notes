@@ -13,12 +13,14 @@ public static class Profiles
     private static string Base(string variable, string suffix) => Environment.GetEnvironmentVariable(variable) is { Length: > 0 } path ? path : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), suffix);
     public static string SafeLibrary(string raw)
     {
-        var path = Path.GetFullPath(raw).TrimEnd(Path.DirectorySeparatorChar);
-        var rust = Path.Combine(Base("XDG_DATA_HOME", ".local/share"), "omarchy-notes-gpui");
-        if (path == Path.GetFullPath(rust))
-            throw new InvalidOperationException("Use a verified copy of the Rust library for comparison. Its live profile cannot be opened by this implementation.");
-        for (var cursor = new DirectoryInfo(path); cursor != null; cursor = cursor.Parent)
-            if (cursor.LinkTarget != null) throw new InvalidOperationException("Use a real library directory rather than a symbolic link.");
+        var path = OmarchyNotes.Core.LibraryStore.CanonicalLibraryPath(raw);
+        var home=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        foreach(string basePath in new[]{Base("XDG_DATA_HOME",".local/share"),Path.Combine(home,".local/share")})
+        foreach(string name in new[]{"omarchy-notes-gpui","omarchy-notes"})
+        {
+            string existing=OmarchyNotes.Core.LibraryStore.CanonicalLibraryPath(Path.Combine(basePath,name));
+            if(path==existing||path.StartsWith(existing+Path.DirectorySeparatorChar,StringComparison.Ordinal))throw new InvalidOperationException("Use a verified copy of the Rust/Qt library. Its live profile cannot be opened by this implementation.");
+        }
         return path;
     }
 }

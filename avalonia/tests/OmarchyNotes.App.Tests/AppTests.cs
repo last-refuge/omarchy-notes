@@ -68,7 +68,7 @@ public sealed class AppTests
         var screenshot = Environment.GetEnvironmentVariable("NOTES_SCREENSHOT_DIR");
         if (screenshot != null)
         {
-            Directory.CreateDirectory(screenshot); window.UpdateLayout(); global::Avalonia.Threading.Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); window.CaptureRenderedFrame()?.Save(Path.Combine(screenshot, "avalonia-writing-dark.png"));
+            Directory.CreateDirectory(screenshot); window.UpdateLayout(); global::Avalonia.Threading.Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); window.CaptureRenderedFrame()?.Save(Path.Combine(screenshot, "avalonia-writing-dark.png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
         window.Close();
     }

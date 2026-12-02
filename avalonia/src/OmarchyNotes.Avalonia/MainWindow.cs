@@ -3,6 +3,8 @@ using global::Avalonia.Automation;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
 using global::Avalonia.Controls.Templates;
+using global::Avalonia.Data;
+using global::Avalonia.Styling;
 using global::Avalonia.Input;
 using global::Avalonia.Interactivity;
 using global::Avalonia.Layout;
@@ -26,6 +28,9 @@ public sealed partial class MainWindow : Window
     private readonly Dictionary<string, JsonObject> dormantViews = [];
     private long editorClock;
     public int RetainedEditorCount => sessions.Count;
+    public string? ActiveNoteId => active?.Note?.Id;
+    public bool HasComposition => sessions.Values.Append(active).Any(s => s?.Editor.IsComposing == true);
+    public void ReportStatus(string message) => status.Text = message;
     private Session? active;
     private TextBox search = null!;
     private ListBox notes = null!;
@@ -40,7 +45,7 @@ public sealed partial class MainWindow : Window
     private readonly SemaphoreSlim saveGate = new(1, 1);
     private readonly TaskCompletionSource<bool> initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public Task Ready => initialized.Task;
-    private int queryVersion, pageSize = 200;
+    private int queryVersion, navigationVersion, pageSize = 200;
     private readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(650) };
     private readonly DispatcherTimer searchTimer = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private sealed class Session(Note? note, RichNoteEditor editor)
@@ -58,7 +63,7 @@ public sealed partial class MainWindow : Window
         palette = Palette.Load(appearanceOverride ?? preferences.Appearance);
         Title = quick ? "Quick Note — Omarchy Notes (Avalonia)" : "Omarchy Notes (Avalonia)";
         Width = quick ? 680 : 1440; Height = quick ? 660 : 960; MinWidth = 420; MinHeight = 420;
-        SystemDecorations = SystemDecorations.None;
+        WindowDecorations = global::Avalonia.Controls.WindowDecorations.None;
         AutomationProperties.SetAutomationId(this, quick ? "quick-note-window" : "notes-window");
         FontFamily = new FontFamily("avares://omarchy-notes-avalonia/Assets/Fonts#Noto Sans");
         FontSize = 14;
@@ -99,14 +104,18 @@ public sealed partial class MainWindow : Window
         Grid.SetColumn(windowButtons, quick ? 1 : 2); title.Children.Add(windowButtons);
         if (!quick)
         {
-            search = new TextBox { Watermark = "Search notes                   Ctrl K", Name = "SearchNotes", MaxWidth = 560, Height = 36, Margin = new(12, 8), VerticalContentAlignment = VerticalAlignment.Center };
+            search = new TextBox { PlaceholderText = "Search notes                   Ctrl K", Name = "SearchNotes", MaxWidth = 560, Height = 36, Margin = new(12, 8), VerticalContentAlignment = VerticalAlignment.Center };
             AutomationProperties.SetAutomationId(search, "search-notes"); AutomationProperties.SetName(search, "Search notes");
             search.TextChanged += (_, _) => { pageSize = 200; searchTimer.Stop(); searchTimer.Start(); };
             Grid.SetColumn(search, 1); title.Children.Add(search);
         }
         root.Children.Add(title);
         status = Label("Saved on this device", 12); status.Foreground = palette.Muted; status.Margin = new(22, 8);
-        Grid.SetRow(status, 2); root.Children.Add(status);
+        var footer = new DockPanel();
+        undoDeletion = Button("Undo deletion", () => Run(UndoLastDeletion), "undo-deletion");
+        undoDeletion.IsVisible = HasDeletionUndo; undoDeletion.Margin = new(6, 0, 16, 0);
+        DockPanel.SetDock(undoDeletion, Dock.Right); footer.Children.Add(undoDeletion); footer.Children.Add(status);
+        Grid.SetRow(footer, 2); root.Children.Add(footer);
         workspace = new Grid { ColumnDefinitions = new(quick ? "*" : $"{preferences.SidebarWidth},5,{preferences.ListWidth},5,*") };
         Grid.SetRow(workspace, 1); root.Children.Add(workspace);
         editorHost = new ContentControl();
@@ -127,7 +136,7 @@ public sealed partial class MainWindow : Window
         bar.Children.Add(Button("⋯", () => Run(EditorTools), "format-tools"));
         if (!quick)
         {
-            var noteBar = Row(); noteBar.Margin = new(14, 8);
+            var noteBar = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new(14, 8) };
             noteBar.Children.Add(Button("PDF", () => Run(() => ExportSelected("pdf")), "export-pdf"));
             noteBar.Children.Add(Button("Move", () => Run(MoveNoteDialog), "move-note"));
             noteBar.Children.Add(Button("Pin", () => Run(TogglePin), "pin-note"));
@@ -161,6 +170,7 @@ public sealed partial class MainWindow : Window
             var more = Button("Show more", () => { pageSize += 200; Run(RefreshNotes); }, "more-results");
             DockPanel.SetDock(more, Dock.Bottom); listDock.Children.Add(more);
             notes = new ListBox { Background = palette.List, BorderThickness = new(0), Margin = new(10, 0) };
+            notes.Styles.Add(new Style(x => x.OfType<ListBoxItem>()) { Setters = { new Setter(AutomationProperties.NameProperty, new Binding("Title")) } });
             notes.ItemTemplate = new FuncDataTemplate<Note>((note, _) =>
             {
                 if (note == null) return new TextBlock();
@@ -170,7 +180,7 @@ public sealed partial class MainWindow : Window
                 return item;
             });
             notes.SelectionChanged += async (_, _) => { if (!refreshing && notes.SelectedItem is Note n) await OpenNote(n.Id); };
-            notes.KeyDown += async (_, e) => { if (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Control) && lastTrashed != null) { e.Handled = true; var restoreId = lastTrashed; lastTrashed = null; await Task.Run(() => store.Restore(restoreId)); await RefreshNotes(); await OpenNote(restoreId); return; } if (e.Key == Key.Delete && notes.SelectedItem is Note n) { e.Handled = true; await DeleteNote(n); } };
+            notes.KeyDown += async (_, e) => { if (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Control) && HasDeletionUndo) { e.Handled = true; Run(UndoLastDeletion); return; } if (e.Key == Key.Delete && notes.SelectedItem is Note n) { e.Handled = true; await DeleteNote(n); } };
             listDock.Children.Add(notes); listPane = new Border { Background = palette.List, Child = listDock }; Grid.SetColumn(listPane, 2); workspace.Children.Add(listPane);
             var divider2 = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Background = palette.Border }; Grid.SetColumn(divider2, 3); workspace.Children.Add(divider2);
             divider2.AddHandler(PointerReleasedEvent, (_, _) => { preferences.ListWidth = (int)Math.Clamp(workspace.ColumnDefinitions[2].ActualWidth, 300, 440); SavePreferences(); }, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -208,43 +218,62 @@ public sealed partial class MainWindow : Window
     {
         var editor = new RichNoteEditor { Document = RichDocument.Clone(document), WritingFontSize = preferences.NoteSize, Foreground = palette.Text, Background = palette.Editor, Margin = new(24, 18), AssetPath = store.AssetPath, AttachmentPath = store.AttachmentPath, QuotesEnabled = store.Schema >= 3 };
         editor.WritingFontFamily = new FontFamily(preferences.NoteFont switch { "sans" => "avares://omarchy-notes-avalonia/Assets/Fonts#Noto Sans", "mono" => "monospace", _ => "avares://omarchy-notes-avalonia/Assets/Fonts#Noto Serif" });
+        editor.Tag = this;
+        MainWindow Owner() => editor.Tag as MainWindow ?? this;
         editor.DocumentChanged += (_, _) =>
         {
-            var session = sessions.Values.FirstOrDefault(s => s.Editor == editor) ?? (active?.Editor == editor ? active : null);
+            var owner = Owner();
+            var session = owner.sessions.Values.FirstOrDefault(s => s.Editor == editor) ?? (owner.active?.Editor == editor ? owner.active : null);
             if (session == null) return;
             session.Generation++; session.Dirty = true; session.Error = null;
-            status.Text = "Unsaved changes"; saveTimer.Stop(); saveTimer.Start();
+            owner.status.Text = "Unsaved changes"; owner.saveTimer.Stop(); owner.saveTimer.Start();
         };
         editor.LibraryIdentity = store.Root;
-        editor.ImportHtml = html => { var import = OmarchyNotes.Exchange.DocumentExchange.FromHtmlReviewed(html); if (import.Warnings.Count > 0) status.Text = string.Join("; ", import.Warnings); return import.Body; };
+        editor.ImportHtml = html => { var import = OmarchyNotes.Exchange.DocumentExchange.FromHtmlReviewed(html); if (import.Warnings.Count > 0) Owner().status.Text = string.Join("; ", import.Warnings); return import.Body; };
         editor.ExportHtml = doc => OmarchyNotes.Exchange.DocumentExchange.ToHtml(doc);
         editor.PrepareCopiedFragment = doc => Task.Run(() => ClipboardTransfer.Encode(store, doc));
         editor.PreparePastedFragment = async (doc, source) =>
         {
-            if (doc["schema"]?.GetValue<int>() == 2 && store.Schema < 3 && !await EnableQuotations(this)) throw new InvalidOperationException("Enable quotations before pasting this fragment.");
-            var session = sessions.Values.FirstOrDefault(s => s.Editor == editor) ?? active;
+            var owner = Owner();
+            if (doc["schema"]?.GetValue<int>() == 2 && store.Schema < 3 && !await owner.EnableQuotations(owner)) throw new InvalidOperationException("Enable quotations before pasting this fragment.");
+            var session = owner.sessions.Values.FirstOrDefault(s => s.Editor == editor) ?? owner.active;
             if (session?.Editor != editor) throw new InvalidOperationException("Choose this note before pasting.");
             var imported = await Task.Run(() => ClipboardTransfer.Import(store, doc, session.Note?.Id));
-            if (imported.CreatedNote != null) { session.Note = imported.CreatedNote; sessions[imported.CreatedNote.Id] = session; }
+            if (imported.CreatedNote != null) { session.Note = imported.CreatedNote; owner.sessions[imported.CreatedNote.Id] = session; }
             return imported.Document;
         };
-        editor.QuoteUpgradeRequested += () => Run(async () => { if (await EnableQuotations(this) && active?.Editor == editor) editor.SetBlockKind("quote"); });
-        editor.TableToolsRequested += () => Run(TableTools);
-        editor.LinkAddressRequested += () => Run(LinkDialog);
-        editor.LinkRequested += () => Run(NoteLinkDialog);
-        editor.FormatToolsRequested += () => Run(EditorTools);
-        editor.SelectionToolsRequested += () => Run(EditorTools);
-        editor.RelatedNotesRequested += () => Run(RelatedNotes);
-        editor.FindRequested += () => Run(FindDialog);
-        editor.AssetRequested += image => Run(() => InsertAsset(image));
-        editor.SaveMediaRequested += () => Run(SaveSelectedMedia);
-        editor.LinkActivated += href => Run(() => ActivateLink(href));
-        editor.MediaOpened += path => Run(() => OpenExternalFile(path));
+        editor.QuoteUpgradeRequested += () => Owner().Run(async () => { var owner = Owner(); if (await owner.EnableQuotations(owner) && owner.active?.Editor == editor) editor.SetBlockKind("quote"); });
+        editor.TableToolsRequested += () => Owner().Run(Owner().TableTools);
+        editor.LinkAddressRequested += () => Owner().Run(Owner().LinkDialog);
+        editor.LinkRequested += () => Owner().Run(Owner().NoteLinkDialog);
+        editor.FormatToolsRequested += () => Owner().Run(Owner().EditorTools);
+        editor.SelectionToolsRequested += () => Owner().Run(Owner().EditorTools);
+        editor.RelatedNotesRequested += () => Owner().Run(Owner().RelatedNotes);
+        editor.FindRequested += () => Owner().Run(Owner().FindDialog);
+        editor.AssetRequested += image => Owner().Run(() => Owner().InsertAsset(image));
+        editor.SaveMediaRequested += () => Owner().Run(Owner().SaveSelectedMedia);
+        editor.LinkActivated += href => Owner().Run(() => Owner().ActivateLink(href));
+        editor.MediaOpened += path => Owner().Run(() => Owner().OpenExternalFile(path));
         return editor;
+    }
+    public async Task MoveEditorTo(MainWindow destination, string id)
+    {
+        await Ready; await destination.Ready;
+        var moving = active;
+        if (moving?.Note?.Id != id || HasComposition) throw new InvalidOperationException("Finish Quick Note composition before moving this editor.");
+        if (!await SaveAll() || !await destination.SaveAll()) throw new InvalidOperationException("Save the current drafts before moving Quick Note into Notes.");
+        if (!ReferenceEquals(active, moving) || HasComposition) throw new InvalidOperationException("Quick Note changed while preparing the move. Try again after composition finishes.");
+        editorHost.Content = null; sessions.Remove(id); active = null;
+        if (destination.sessions.Remove(id, out var previous)) previous.Editor.ReleaseResources();
+        destination.sessions[id] = moving; destination.SetActive(moving);
+        // Close the empty source before yielding; another draft cannot be typed
+        // into Quick Note and then bypass its close/save barrier during refresh.
+        allowClose = true; Close();
+        await destination.RefreshNotes();
     }
     private void SetActive(Session session)
     {
-        active = session; session.LastOpened = ++editorClock; editorHost.Content = null; editorHost.Content = session.Editor;
+        active = session; session.Editor.Tag = this; session.LastOpened = ++editorClock; editorHost.Content = null; editorHost.Content = session.Editor;
         TrimIdleEditors();
         status.Text = session.Error ?? (session.Dirty ? "Unsaved changes" : "Saved on this device");
         session.Editor.FocusWriting();
@@ -283,12 +312,14 @@ public sealed partial class MainWindow : Window
         if (scope != "trash") panel.Children.Add(Button("Create a note", () => Run(NewNote), "empty-new-note"));
         editorHost.Content = panel;
     }
-    public async Task OpenNote(string id) { await Ready; await OpenNoteCore(id); }
+    public async Task OpenNote(string id) { await Ready; if (App.CurrentNotes != null && await App.CurrentNotes.HandoffQuickTo(this, id)) return; await OpenNoteCore(id); }
     private async Task OpenNoteCore(string id)
     {
+        var intent = ++navigationVersion;
         if (active?.Note?.Id == id) return;
-        if (!await SaveAll()) return;
+        if (!await SaveAll() || intent != navigationVersion) return;
         var note = await Task.Run(() => store.GetNote(id));
+        if (intent != navigationVersion) return;
         if (note == null) { status.Text = "This note is unavailable."; return; }
         if (note.DeletedAt != null) { await TrashPreview(note); return; }
         if (!sessions.TryGetValue(id, out var session))
@@ -302,18 +333,16 @@ public sealed partial class MainWindow : Window
     public async Task NewNote()
     {
         await Ready;
-        if (!await SaveAll()) return;
-        try
-        {
-            var note = await Task.Run(() => store.CreateNote(folderId: folder));
-            var session = new Session(note, MakeEditor(note.Body)); sessions[note.Id] = session; SetActive(session); await RefreshNotes();
-        }
-        catch (Exception error)
-        {
-            var draft = new Session(null, MakeEditor(RichDocument.Create())) { Dirty = true, Error = error.Message, DraftFolderId = folder };
-            SetActive(draft); status.Text = "The new note is kept as an unsaved draft: " + error.Message;
-        }
+        var intent = ++navigationVersion;
+        if (!await SaveAll() || intent != navigationVersion) return;
+        // Show the destination editor before the first I/O yield. Fast typing or
+        // paste after Ctrl N must belong to this new draft, even while creation saves.
+        var draft = new Session(null, MakeEditor(RichDocument.Create())) { Dirty = true, DraftFolderId = folder };
+        SetActive(draft);
+        if (!await SaveAll() && draft.Error != null) status.Text = "The new note is kept as an unsaved draft: " + draft.Error;
+        if (!quick) await RefreshNotes();
     }
+
     private async Task<bool> SaveSession(Session session)
     {
         if (!session.Dirty || session.Saving) return !session.Saving && session.Error == null;
@@ -387,7 +416,7 @@ public sealed partial class MainWindow : Window
     private async Task OpenInMain()
     {
         if (!await SaveAll()) return;
-        App.CurrentNotes?.OpenMain(active?.Note?.Id);
+        if (App.CurrentNotes != null) await App.CurrentNotes.OpenMainAsync(active?.Note?.Id);
         allowClose = true; Close();
     }
     private async Task TogglePin()

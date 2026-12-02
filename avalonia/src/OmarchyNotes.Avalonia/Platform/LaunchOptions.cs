@@ -50,6 +50,7 @@ public sealed record LaunchOptions
         if (o.RequestId != null && o.Capture == null) throw new ArgumentException("--request-id requires --capture.");
         if (o.RequestId != null && !Guid.TryParse(o.RequestId, out _)) throw new ArgumentException("Request ID must be a UUID.");
         if (o.CaptureStatus != null && !Guid.TryParse(o.CaptureStatus, out _)) throw new ArgumentException("Capture receipt ID must be a UUID.");
+        if (new[] { o.Quick, o.New, o.NoteId != null }.Count(v => v) > 1) throw new ArgumentException("Choose one window action: --quick-note, --new or --note.");
         var actions = new[] { o.Capture != null, o.CaptureStatus != null, o.Backup != null, o.InspectBackup != null, o.Restore != null }.Count(v => v);
         if (actions > 1 || actions > 0 && (o.Quick || o.New || o.NoteId != null || o.Demo)) throw new ArgumentException("Choose one capture, backup, restore or window action.");
         if (o.Demo && explicitDirectory) throw new ArgumentException("Demo creates its own temporary library; omit --data-dir.");

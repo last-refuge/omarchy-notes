@@ -4,13 +4,16 @@ using global::Avalonia;
 using global::Avalonia.Automation;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
+using global::Avalonia.Controls.Templates;
 using global::Avalonia.Input;
+using global::Avalonia.Input.Platform;
 using global::Avalonia.Interactivity;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
 using global::Avalonia.Media.Imaging;
 using global::Avalonia.Media.TextFormatting;
 using global::Avalonia.Threading;
+using global::Avalonia.VisualTree;
 using static OmarchyNotes.Avalonia.Editor.EditorDocument;
 
 namespace OmarchyNotes.Avalonia.Editor;
@@ -23,7 +26,12 @@ public sealed class RichNoteEditor : UserControl, IDisposable
 {
     private const string ClipboardFormat = "application/x-omarchy-notes-fragment+json";
     private const string LegacyClipboardFormat = "application/x-omarchy-notes-document+json";
-    private readonly StackPanel _blocks = new() { Spacing = 8 };
+    private static readonly DataFormat<byte[]> RichClipboardData = DataFormat.CreateBytesPlatformFormat(ClipboardFormat);
+    private static readonly DataFormat<byte[]> LegacyClipboardData = DataFormat.CreateBytesPlatformFormat(LegacyClipboardFormat);
+    private static readonly DataFormat<byte[]> HtmlClipboardData = DataFormat.CreateBytesPlatformFormat("text/html");
+    private sealed record BlockView(int Index, int Ordinal);
+    private readonly ItemsControl _blocks = new();
+    private readonly Dictionary<string, int> _topLevelIndex = new(StringComparer.Ordinal);
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, Margin = new Thickness(4) };
     private readonly ScrollViewer _scroll;
     private readonly Dictionary<string, RichLeafTextBox> _views = new(StringComparer.Ordinal);
@@ -92,12 +100,18 @@ public sealed class RichNoteEditor : UserControl, IDisposable
     {
         Focusable = false;
         AutomationProperties.SetName(this, "Rich note document");
+        _blocks.ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel { CacheLength = .5 });
+        _blocks.ItemTemplate = new FuncDataTemplate<BlockView>((item, _) =>
+        {
+            if (item is null || Blocks(Model.CurrentDocument)[item.Index] is not JsonObject block) return null;
+            return new Border { Margin = new Thickness(0, 0, 0, 8), Child = String(block, "type") == "table" ? BuildTable(block) : BuildParagraph(block, item.Ordinal) };
+        });
         _scroll = new ScrollViewer { Content = _blocks, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var layout = new DockPanel(); DockPanel.SetDock(_status, Dock.Bottom); layout.Children.Add(_status); layout.Children.Add(_scroll); Content = layout;
         Model.Changed += OnDocumentChanged;
         Model.SelectionChanged += (_, _) => { if (!_nativeChanging) SynchronizeSelection(); FormattingChanged?.Invoke(this, EventArgs.Empty); };
         AddHandler(KeyDownEvent, KeyDownInDocument, RoutingStrategies.Tunnel);
-        AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(ApplyPendingScroll, DispatcherPriority.Loaded);
+        AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => { ApplyPendingScroll(); if (IsKeyboardFocusWithin) FocusSelection(); }, DispatcherPriority.Loaded);
         AddHandler(PointerMovedEvent, DocumentPointerMoved, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, (_, e) =>
         {
@@ -123,7 +137,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         return string.Join("|", blocks.OfType<JsonObject>().Select(b =>
             String(b, "id") + ":" + String(b, "type") + ":" + Number(b, "level") + ":" + String(b, "list") + ":" + Number(b, "indent") + ":" + Boolean(b, "checked") + ":" + Number(b, "rows") + ":" + Number(b, "columns") + ":" + Number(b, "headerRows") + ":" + Number(b, "headerColumns") +
             (String(b, "type") == "table" ? string.Join(";", (b["cells"] as JsonArray ?? []).OfType<JsonObject>().Select(c => $"{Number(c, "row")},{Number(c, "col")},{Number(c, "rowSpan", 1)},{Number(c, "colSpan", 1)}:" + Structure(c["blocks"] as JsonArray ?? [])))
-                : string.Join(";", (b["spans"] as JsonArray ?? []).OfType<JsonObject>().Where(s => !s.ContainsKey("text")).Select(s => s.ToJsonString())))));
+                : string.Join(";", (b["spans"] as JsonArray ?? []).OfType<JsonObject>().Where(s => !s.ContainsKey("text") || String(s, "href").Length > 0).Select(s => s.ToJsonString())))));
     }
     private void RenderDocument()
     {
@@ -132,8 +146,18 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         try
         {
             _images.SetUsed(Leaves(Model.CurrentDocument).SelectMany(b => (b["spans"] as JsonArray ?? []).OfType<JsonObject>()).Select(s => String(s, "image")).Where(h => h.Length > 0));
-            _views.Clear(); _blocks.Children.Clear();
-            foreach (var child in BuildBlocks(Blocks(Model.CurrentDocument))) _blocks.Children.Add(child);
+            _views.Clear(); _topLevelIndex.Clear();
+            var items = new List<BlockView>(); var ordinal = 0;
+            foreach (var block in Blocks(Model.CurrentDocument).OfType<JsonObject>())
+            {
+                ordinal = String(block, "list") == "ordered" ? ordinal + 1 : 0;
+                var index = items.Count;
+                if (String(block, "type") != "table") _topLevelIndex[String(block, "id")] = index;
+                else foreach (var cell in (block["cells"] as JsonArray ?? []).OfType<JsonObject>())
+                    foreach (var leaf in LeafBlocks(cell["blocks"] as JsonArray ?? [])) _topLevelIndex[String(leaf, "id")] = index;
+                items.Add(new(index, ordinal));
+            }
+            _blocks.ItemsSource = items;
             _structure = Structure(Blocks(Model.CurrentDocument));
         }
         finally { _synchronizing = false; }
@@ -180,7 +204,9 @@ public sealed class RichNoteEditor : UserControl, IDisposable
             Foreground = Foreground ?? new SolidColorBrush(Color.Parse("#E7E4D9")),
             SelectionBrush = new SolidColorBrush(Color.Parse(EditorPalette.DarkInk(Foreground) ? "#E8D7AA" : "#67593C")), CaretBrush = new SolidColorBrush(Color.Parse(EditorPalette.DarkInk(Foreground) ? "#805F22" : "#C7AC6F")),
         };
-        _views.Add(id, box);
+        _views[id] = box;
+        box.AttachedToVisualTree += (_, _) => { _views[id] = box; SynchronizeSelection(); };
+        box.DetachedFromVisualTree += (_, _) => { if (_views.TryGetValue(id, out var existing) && ReferenceEquals(existing, box)) _views.Remove(id); };
         AutomationProperties.SetName(box, type switch { "heading" => $"Heading level {Number(block, "level")}", "quote" => "Quotation", "list" => list == "check" ? "Checklist item text" : "List item", _ => "Note paragraph" });
         AutomationProperties.SetAutomationId(box, "note-block-" + id);
         box.GotFocus += (_, _) => { _focusedId = id; NativeSelection(box, id); };
@@ -328,13 +354,19 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         try
         {
             var range = Model.Range; var offset = 0;
+            var reversed = Model.Global(Model.Selection.Anchor) > Model.Global(Model.Selection.Head);
             foreach (var block in Model.LeafBlocks)
             {
                 var id = String(block, "id"); var length = EditorDocument.Text(block).Length;
                 if (_views.TryGetValue(id, out var box) && !box.IsComposing)
                 {
                     if (range.Start == range.End && Model.Selection.Head.BlockId == id) { box.CaretIndex = Model.Selection.Head.Offset; box.SelectionStart = box.SelectionEnd = box.CaretIndex; }
-                    else if (range.Start < offset + length && range.End > offset) { box.SelectionStart = Math.Clamp(range.Start - offset, 0, length); box.SelectionEnd = Math.Clamp(range.End - offset, 0, length); }
+                    else if (range.Start < offset + length && range.End > offset)
+                    {
+                        var a = Math.Clamp(range.Start - offset, 0, length); var b = Math.Clamp(range.End - offset, 0, length);
+                        box.SelectionStart = reversed ? b : a; box.SelectionEnd = reversed ? a : b;
+                        if (Model.Selection.Head.BlockId == id) box.CaretIndex = Model.Selection.Head.Offset;
+                    }
                     else box.SelectionStart = box.SelectionEnd = 0;
                 }
                 offset += length + 1;
@@ -344,8 +376,15 @@ public sealed class RichNoteEditor : UserControl, IDisposable
     }
     private void FocusSelection()
     {
+        EnsureRealized(Model.Selection.Head.BlockId);
         if (_views.TryGetValue(Model.Selection.Head.BlockId, out var box))
         { _focusedId = Model.Selection.Head.BlockId; _synchronizing = true; try { box.Focus(); } finally { _synchronizing = false; } SynchronizeSelection(); if (!_retainReadingUntilEdit) box.BringIntoView(); else Dispatcher.UIThread.Post(ApplyPendingScroll, DispatcherPriority.Loaded); }
+    }
+    private void EnsureRealized(string id)
+    {
+        if (_views.ContainsKey(id) || !_topLevelIndex.TryGetValue(id, out var index)) return;
+        _blocks.ScrollIntoView(index);
+        if (_blocks.IsAttachedToVisualTree()) _blocks.UpdateLayout();
     }
     public void FocusWriting() => FocusSelection();
     public JsonObject CaptureViewState()
@@ -369,6 +408,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
     {
         if (_pendingScroll is not { } pending || _scroll.Bounds.Height <= 0) return;
         var y = pending.Offset.Y;
+        if (pending.Anchor is not null) EnsureRealized(pending.Anchor);
         if (pending.Anchor is not null && _views.TryGetValue(pending.Anchor, out var box) && box.TranslatePoint(default, _blocks) is { } point) y = point.Y + pending.Delta;
         _scroll.Offset = new Vector(Math.Clamp(pending.Offset.X, 0, Math.Max(0, _scroll.Extent.Width - _scroll.Viewport.Width)), Math.Clamp(y, 0, Math.Max(0, _scroll.Extent.Height - _scroll.Viewport.Height)));
         _pendingScroll = null;
@@ -483,7 +523,17 @@ public sealed class RichNoteEditor : UserControl, IDisposable
                 if (MoveAcrossParagraph(e.Key == Key.Down, shift)) e.Handled = true;
                 break;
             case Key.Left: case Key.Right:
-                if (Model.HasSelection && Model.Selection.Anchor.BlockId != Model.Selection.Head.BlockId) { var range = Model.Range; var at = e.Key == Key.Left ? range.Start : range.End; Model.Select(at, at); FocusSelection(); e.Handled = true; }
+                if (Model.HasSelection && Model.Selection.Anchor.BlockId != Model.Selection.Head.BlockId)
+                {
+                    if (shift)
+                    {
+                        var text = Model.Text; var caret = Model.Global(Model.Selection.Head); var boundaries = System.Globalization.StringInfo.ParseCombiningCharacters(text);
+                        var target = e.Key == Key.Left ? boundaries.LastOrDefault(x => x < caret, 0) : boundaries.FirstOrDefault(x => x > caret, text.Length);
+                        Model.Select(Model.Global(Model.Selection.Anchor), target);
+                    }
+                    else { var range = Model.Range; var at = e.Key == Key.Left ? range.Start : range.End; Model.Select(at, at); }
+                    FocusSelection(); e.Handled = true;
+                }
                 else if (!Model.HasSelection && (e.Key == Key.Left && Model.Selection.Head.Offset == 0 || e.Key == Key.Right && Model.Selection.Head.Offset == EditorDocument.Text(Model.CurrentBlock).Length))
                 { var caret = Model.Global(Model.Selection.Head); var target = Math.Clamp(caret + (e.Key == Key.Left ? -1 : 1), 0, Model.Text.Length); Model.Select(shift ? Model.Global(Model.Selection.Anchor) : target, target); FocusSelection(); e.Handled = true; }
                 break;
@@ -499,6 +549,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         var leaves = Model.LeafBlocks; var index = leaves.ToList().FindIndex(b => String(b, "id") == id) + (down ? 1 : -1);
         if (index < 0 || index >= leaves.Count) return false;
         var target = leaves[index]; var targetId = String(target, "id");
+        EnsureRealized(targetId);
         if (!_views.TryGetValue(targetId, out var box) || box.RichPresenter is not { } next) return false;
         _verticalGoalX ??= layout.TextLines[Math.Clamp(line, 0, layout.TextLines.Count - 1)].GetDistanceFromCharacterHit(new CharacterHit(caret));
         var targetLine = down ? next.TextLayout.TextLines[0] : next.TextLayout.TextLines[^1];
@@ -527,10 +578,6 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         }
         if (Model.SelectedLink is { } href) LinkActivated?.Invoke(href);
     }
-    // The pinned 11.3 clipboard compatibility API supports the existing Rust
-    // MIME protocol on all current desktop backends. Keep migration separate
-    // from the document/attachment transfer contract.
-#pragma warning disable CS0618
     public async Task<bool> CopyAsync()
     {
         if (!Model.HasSelection || IsComposing || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return false;
@@ -540,9 +587,11 @@ public sealed class RichNoteEditor : UserControl, IDisposable
             var payload = PrepareCopiedFragment is null ? fragment : await PrepareCopiedFragment(fragment);
             var json = payload.ToJsonString();
             if (Encoding.UTF8.GetByteCount(json) > 48 * 1024 * 1024) throw new InvalidDataException("Rich clipboard content exceeds the 48 MiB limit.");
-            var data = new DataObject(); data.Set(DataFormats.Text, plain); data.Set(ClipboardFormat, json);
-            if (ExportHtml is not null) { var html = ExportHtml(fragment); if (Encoding.UTF8.GetByteCount(html) <= 4 * 1024 * 1024) data.Set("text/html", html); }
-            await clipboard.SetDataObjectAsync(data);
+            var item = new DataTransferItem(); item.SetText(plain); item.Set(RichClipboardData, Encoding.UTF8.GetBytes(json));
+            if (ExportHtml is not null) { var html = ExportHtml(fragment); if (Encoding.UTF8.GetByteCount(html) <= 4 * 1024 * 1024) item.Set(HtmlClipboardData, Encoding.UTF8.GetBytes(html)); }
+            var data = new DataTransfer(); data.Add(item);
+            // Avalonia12 clipboard owns/disposes the offer after SetDataAsync.
+            await clipboard.SetDataAsync(data);
             return true;
         }
         catch (Exception error) { _status.Text = "Couldn’t copy this selection. " + error.Message; return false; }
@@ -559,24 +608,25 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         var revision = Model.Revision; var selection = Model.Selection;
         try
         {
-            var formats = await clipboard.GetFormatsAsync(); JsonObject? fragment = null; string? plain = null;
-            var richFormat = formats.Contains(ClipboardFormat) ? ClipboardFormat : formats.Contains(LegacyClipboardFormat) ? LegacyClipboardFormat : null;
+            using var transfer = await clipboard.TryGetDataAsync(); if (transfer is null) return;
+            JsonObject? fragment = null; string? plain = null;
+            var richFormat = transfer.Contains(RichClipboardData) ? RichClipboardData : transfer.Contains(LegacyClipboardData) ? LegacyClipboardData : null;
             if (!plainOnly && richFormat is not null)
             {
-                var rich = ClipboardString(await clipboard.GetDataAsync(richFormat), 48 * 1024 * 1024);
+                var rich = ClipboardString(await transfer.TryGetValueAsync(richFormat), 48 * 1024 * 1024);
                 if (Encoding.UTF8.GetByteCount(rich) > 48 * 1024 * 1024) throw new InvalidDataException("Clipboard content exceeds the 48 MiB transfer limit.");
                 var packet = JsonNode.Parse(rich)?.AsObject() ?? throw new InvalidDataException("Invalid rich clipboard data.");
-                if (richFormat == LegacyClipboardFormat && Number(packet, "version") != 1) throw new InvalidDataException("Unsupported rich clipboard version; the draft is unchanged.");
-                fragment = richFormat == ClipboardFormat ? packet : packet["document"]?.AsObject() ?? throw new InvalidDataException("Missing clipboard document.");
-                var source = richFormat == ClipboardFormat ? null : String(packet, "library");
+                if (richFormat == LegacyClipboardData && Number(packet, "version") != 1) throw new InvalidDataException("Unsupported rich clipboard version; the draft is unchanged.");
+                fragment = richFormat == RichClipboardData ? packet : packet["document"]?.AsObject() ?? throw new InvalidDataException("Missing clipboard document.");
+                var source = richFormat == RichClipboardData ? null : String(packet, "library");
                 var media = Leaves(fragment).SelectMany(b => (b["spans"] as JsonArray ?? []).OfType<JsonObject>()).Any(s => !s.ContainsKey("text"));
                 if (PreparePastedFragment is not null) fragment = await PreparePastedFragment(fragment, source);
                 else if (media && (source is null || source != (LibraryIdentity ?? ""))) throw new InvalidOperationException("Copy media into this library before pasting its rich fragment.");
                 fragment = Clone(fragment); fragment.Remove("omarchy_clipboard"); Validate(fragment);
             }
-            else if (!plainOnly && ImportHtml is not null && formats.Contains("text/html"))
-            { var html = ClipboardString(await clipboard.GetDataAsync("text/html"), 4 * 1024 * 1024); fragment = ImportHtml(html); }
-            else plain = await clipboard.GetTextAsync();
+            else if (!plainOnly && ImportHtml is not null && transfer.Contains(HtmlClipboardData))
+            { var html = ClipboardString(await transfer.TryGetValueAsync(HtmlClipboardData), 4 * 1024 * 1024); fragment = ImportHtml(html); }
+            else plain = await transfer.TryGetTextAsync();
             if (revision != Model.Revision || selection != Model.Selection) { _status.Text = "The draft or selection changed while reading the clipboard. Paste again at the intended position."; return; }
             if (fragment is not null) Execute(() => Model.PasteFragment(fragment)); else if (plain is not null) Execute(() => Model.InsertText(plain, autoformat: false));
         }
@@ -589,7 +639,6 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         if (data is string text && Encoding.UTF8.GetByteCount(text) <= limit) return text;
         throw new InvalidDataException("Unsupported or oversized rich clipboard transfer; the draft is unchanged.");
     }
-#pragma warning restore CS0618
     /// <summary>Call when the owning note session is evicted/closed, not when navigation detaches its visual.</summary>
     public void Dispose() => _images.Dispose();
     public void ReleaseResources() => Dispose();

@@ -175,7 +175,7 @@ public sealed class CoreTests : IDisposable
     }
     [Fact] public void UnknownSchemaFailedSavesAndLiveOwnershipNeverModifyNotes()
     {
-        string path=PathFor("library");using(var store=new LibraryStore(path)) { store.CreateNote(RichDocument.Create("Safe"));Assert.Throws<IOException>(()=>new LibraryStore(path)); }
+        string path=PathFor("library");using(var store=new LibraryStore(path)) { store.CreateNote(RichDocument.Create("Safe"));Assert.Throws<LibraryBusyException>(()=>new LibraryStore(path)); }
         using(var failed=new LibraryStore(path,true)) { Assert.Throws<IOException>(()=>failed.CreateNote(RichDocument.Create("Not saved")));Assert.Single(failed.ListNotes()); }
         string database=Path.Combine(path,"library.sqlite3");using(var raw=new Sqlite(database))raw.Batch("PRAGMA user_version=99;");string before=Hash(database);Assert.Throws<InvalidDataException>(()=>new LibraryStore(path));Assert.Equal(before,Hash(database));
     }

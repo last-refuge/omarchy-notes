@@ -40,20 +40,30 @@ public static class Program
             if (captureIdentifier != null) Console.Error.WriteLine("Capture request: " + captureIdentifier);
             if (Options.FailSaves && File.Exists(InstanceServer.SocketPath(root))) throw new InvalidOperationException("The running owner's failure mode is unchanged. Close it and start this library with --simulate-save-failure.");
             var request = new JsonObject { ["command"] = text != null ? "capture" : Options.CaptureStatus != null ? "capture-status" : "launch", ["text"] = text, ["requestId"] = captureIdentifier, ["quick"] = Options.Quick, ["new"] = Options.New, ["note"] = Options.NoteId };
-            if (Options.Backup == null)
+            LibraryStore? owned = null;
+            var ownershipDeadline = System.Diagnostics.Stopwatch.StartNew();
+            while (owned == null)
             {
-                var reply = InstanceServer.TrySend(root, request).GetAwaiter().GetResult();
-                if (reply != null)
+                if (Options.Backup == null)
                 {
-                    if (reply["ok"]?.GetValue<bool>() != true) throw new InvalidOperationException(reply["error"]?.GetValue<string>() ?? "The running app rejected the request.");
-                    if (text != null) ReportReceipt(reply["receipt"]!.AsObject());
-                    return 0;
+                    // Retry only after a definitive "not delivered" result plus owner contention.
+                    // Ambiguous transport errors propagate; a capture retry keeps its durable ID.
+                    var reply = InstanceServer.TrySend(root, request).GetAwaiter().GetResult();
+                    if (reply != null)
+                    {
+                        if (reply["ok"]?.GetValue<bool>() != true) throw new InvalidOperationException(reply["error"]?.GetValue<string>() ?? "The running app rejected the request.");
+                        if (text != null) ReportReceipt(reply["receipt"]!.AsObject());
+                        return 0;
+                    }
                 }
+                try { owned = new LibraryStore(root, Options.FailSaves); }
+                catch (LibraryBusyException) when (ownershipDeadline.Elapsed < TimeSpan.FromSeconds(3)) { Thread.Sleep(40); }
             }
-            using var store = new LibraryStore(root, Options.FailSaves); Store = store;
+            using var store = owned; Store = store;
             if (text != null) { ReportReceipt(store.CaptureCommitted(text, captureIdentifier)); return 0; }
             if (Options.Backup is { } backup) { store.Backup(backup); Console.WriteLine(backup); return 0; }
             if (Options.Demo) SeedDemo(store);
+            if (Options.NoteId is { } selectedId) { var selected = store.GetNote(selectedId); if (selected == null || selected.DeletedAt != null) throw new InvalidOperationException("That note is unavailable. No window was opened."); }
             instance = new InstanceServer(root, async value =>
             {
                 switch (value["command"]?.GetValue<string>())
@@ -66,12 +76,21 @@ public static class Program
                         var receipt = await Task.Run(() => store.CaptureStatus(value["requestId"]!.GetValue<string>()));
                         return new JsonObject { ["ok"] = true, ["receipt"] = receipt?.DeepClone() };
                     case "launch":
-                        Dispatcher.UIThread.Post(() =>
+                        var opened = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+                        Dispatcher.UIThread.Post(async () =>
                         {
-                            if (value["quick"]?.GetValue<bool>() == true) App.CurrentNotes?.OpenQuick();
-                            else App.CurrentNotes?.OpenMain(value["note"]?.GetValue<string>(), value["new"]?.GetValue<bool>() == true);
+                            try
+                            {
+                                var app = App.CurrentNotes ?? throw new InvalidOperationException("The application is not ready.");
+                                var target = value["quick"]?.GetValue<bool>() == true
+                                    ? await app.OpenQuickAsync()
+                                    : await app.OpenMainAsync(value["note"]?.GetValue<string>(), value["new"]?.GetValue<bool>() == true);
+                                opened.TrySetResult(new JsonObject { ["ok"] = true, ["opened"] = target });
+                            }
+                            catch (Exception error) { opened.TrySetException(error); }
                         });
-                        return new JsonObject { ["ok"] = true };
+                        try { return await opened.Task.WaitAsync(TimeSpan.FromSeconds(3)); }
+                        catch (TimeoutException) { throw new InvalidOperationException("The window request was not confirmed before its deadline; it may still complete."); }
                     default: throw new InvalidDataException("Unknown local request.");
                 }
             });
@@ -84,7 +103,7 @@ public static class Program
             if (demoRoot != null) { try { Directory.Delete(demoRoot, true); } catch (IOException) { } }
         }
     }
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().With(new X11PlatformOptions { WmClass = Profiles.ApplicationId }).LogToTrace();
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().With(new X11PlatformOptions { WmClass = Profiles.ApplicationId, EnableIme = true }).LogToTrace();
     private static void ReportReceipt(JsonObject receipt) => Console.WriteLine($"Saved note {receipt["note_id"]!.GetValue<string>()}\nCapture request {receipt["request_id"]!.GetValue<string>()}");
     private static string ReadInput()
     {

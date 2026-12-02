@@ -9,34 +9,34 @@ full product parity. Verification has to identify a source snapshot and backend.
 ## Backend differences that affect the comparison
 
 Rust uses pinned GPUI, WGPU and native Wayland text input on the advertised
-Hyprland platform. This Avalonia 11.3.23 application uses its Linux **X11**
+Hyprland platform. This Avalonia 12.2.1 application uses its Linux **X11**
 backend (`UsePlatformDetect` / `X11PlatformOptions`), therefore **XWayland** in a
 Wayland desktop. It must not be called a native Wayland equivalent. Composition,
 activation, scaling, clipboard, file dialogs and accessibility traverse different
-platform paths. Avalonia uses SkiaSharp 2.88.9 and HarfBuzzSharp 8.3.1.1; the
+platform paths. Avalonia uses SkiaSharp 3.119.4 and HarfBuzzSharp 8.3.1.1; the
 selected GPU/software backend still needs runtime evidence.
 
-The Rust editor has bounded retained note editors and block/assembled geometry
-caches. C# now retains the active editor plus at most four saved inactive editors;
-dirty, saving, composing and errored sessions are protected. Its versioned view
-state carries selection, typing and reading/scroll state across eviction, while
-saved editor history and images are released. This is implemented policy, not a
-long-session memory measurement. It still builds native TextBox controls for all
-document leaves; equivalent 10k-note / long-note virtualization and latency
-budgets are **not yet established**. A faster build is not evidence of
-a faster editor, or a conclusion about either language.
+The Rust editor has bounded retained note editors and geometry caches. C# retains
+at most four saved inactive editors plus the active editor, protecting dirty,
+saving, composing and errored sessions. Versioned view state preserves selection,
+typing style and scroll across eviction. Top-level blocks now use Avalonia's
+VirtualizingStackPanel; a table's cells are realized together with that table.
+The measured 3,180-leaf pilot realizes 53 text controls instead of 3,180. Its
+first-frame and edit latency still exceed the acceptance targets; see the raw
+runtime results referenced in VALIDATION.md. Performance remains a recorded
+parity gap, independent of build speed.
 
 ## Shipped Rust controls and corresponding C# routes
 
 | Workflow and Rust source | C# implementation | Verification / remaining gap |
 |---|---|---|
-| Main/Quick writing, save/retry/close barriers — `notes-ui/writing.rs`, `quick_note.rs` | MainWindow sessions, autosave, retry/export/discard close choices; composition barrier | Source wired; rapid edits during saves, two-window identity/handoff and crash durability need native/fault checks |
+| Main/Quick writing, save/retry/close barriers — `notes-ui/writing.rs`, `quick_note.rs` | MainWindow sessions, autosave, retry/export/discard close choices; composition barrier | Actual save acknowledgement/generation and moved-editor identity/history checks pass; native Quick-to-main text handoff passes; process-fault results are recorded in VALIDATION.md |
 | Six marks, headings 1–3, body, lists/checks/quotes — `rich_editor.rs` | RichEditorModel + rich TextBox presenter; schema-2 quotation gating | Model and focused editor checks are separate from actual pointer/IME/AT-SPI acceptance |
 | Cross-block selection, grapheme/word/document motion, find, undo/redo — `notes-editor`, `rich_editor.rs` | Model-owned selection/history/find, native TextBox caret/input bridges | Wrapped Home/End, mixed bidi, combining/ZWJ selections, focus traversal, IME preedit/resize and screen reader actions require native comparison |
 | Basic tables, tab/cell navigation, row/column operations, existing merges — `editor_tables.rs`, `notes-editor/table.rs` | Table model/actions and cell controls; JSON spans/unknown properties preserved; eight corresponding structure tools | Focused merged-table/model tests exist; actual pointer selection and accessible table geometry remain acceptance work |
 | Images, attachments, links and related-note chooser — `editor_media.rs`, `editor_links.rs`, `editor_related.rs` | Core SHA-256 identities, raw/Rust MIME clipboard bundle callbacks, media/link controls; bounded two-worker image decoding/cache | Cross-app opening, actual rich clipboard transfer and missing-media recovery need native evidence |
 | Nested folders, pins, three sorts and FTS prefix snippets — `organization.rs`, `library_query.rs` | Core folder/query APIs + MainWindow organization/search | Core focused storage tests pass; large query paging/stale callback/list anchors and keyboard tree behavior need app tests |
-| Duplicate, trash, immediate Undo, restore, delete/purge — `library_recovery.rs` | Core mutation transactions and recovery UI routes | Descendant delete/recovery receipt behavior, 30-day boundaries and large-batch interactions need comparison coverage |
+| Duplicate, trash, immediate Undo, restore, delete/purge — `library_recovery.rs` | Core mutation transactions and recovery UI routes | Revision-checked subtree delete/Undo receipts, existing-trash preservation and stale all-or-nothing refusal have focused coverage; UI mutation pauses both owned windows |
 | Settings palette/font/size/panes/focus + persistent library view — `settings.rs`, `notes-platform/library_view.rs` | Palette/preferences/platform classes + settings controls | Live system-theme change, font fallback, scale changes, damaged preferences and eviction/reading/typing-state equivalence remain unverified |
 | Reviewed Markdown/text folder import — `portability.rs`, `notes-storage/file_import.rs` | PreviewImport snapshots body/assets/warnings; Import uses one RunAtomic batch, fresh note/folder identities, selected-note link remap | Source originals are never overwritten; warnings must be displayed before Import. Image limits align with Core. See preservation limits below |
 | Markdown/HTML/PDF note + library Markdown/assets export — `portability.rs`, `notes-storage/portable.rs` | DocumentExchange, staged publication, in-process Skia/HarfBuzz PDF with Unicode/font fallback, media and table grids | Complex mixed-bidi PDF extraction, emoji colour, nested table media/typography and wide-table readability require visual/structural QA |
@@ -72,9 +72,11 @@ of this contract.
 The editor has native per-leaf TextBox IME preedit separated from committed
 JSON, cancellation restoration, one-step composition undo and grapheme-safe
 deletion. Its history is bounded to 100 steps / 32 MiB. Focused tests cover model
-and headless control behavior; actual candidate placement is unverified.
-Automation exposes per-leaf text controls and semantic names, not one unified
-document TextPattern; real AT-SPI/screen reader navigation remains a material gap.
+and headless control behavior. Native input-method results are recorded in VALIDATION.md.
+Avalonia 12 registers the real window, semantic controls and per-leaf editable
+text on AT-SPI (the prior 11.x build did not register). It does not expose one
+unified document TextPattern. Silent Orca diagnostic evidence is distinguished
+from audible human screen-reader acceptance in VALIDATION.md.
 
 Core document JSON retains unknown properties. Interchange is intentionally
 not an exact library backup: Markdown/HTML/PDF reduce unsupported formatting and
@@ -106,42 +108,16 @@ single filesystem rename; failures remove only this operation's newly published
 assets. Whole-library export publishes one newly staged directory and pages all
 live notes, including a manifest with original JSON/metadata, not just 200 rows.
 
-## Evidence and next checks
+## Acceptance evidence
 
-Targeted Exchange release/check builds pass without warnings. Seven exchange
-workflows pass: Markdown semantic roundtrip; inert HTML/merged cells; frozen
-folder/assets/internal-note-link import; whole-batch SQL rollback; paged library
-export/collision preservation; in-process Unicode/media/table PDF generation;
-and the additional CommonMark cases above.
-The formerly failing HarfBuzz native shaping fixture now passes after the PDF
-font blob was changed to an independently owned `MemoryMode.Duplicate` copy.
-`ExportNote` accepts optional `paper="a4"`; a Letter fixture reports exactly
-612×792 points. Existing four-argument callers keep their A4 default.
+See [VALIDATION.md](VALIDATION.md) for the current focused suite, separate-process
+fault checks, native UI receipts, PDF QA and measured runtime limits. Native
+checks run on an owned nested compositor/private D-Bus with disposable libraries;
+user profiles and host input/clipboard are excluded. An inaccessible automation
+route is recorded as unverified, never a product pass.
 
-For the generated four-page A4 fixture, qpdf reports no syntax/stream errors,
-fonts are embedded with Unicode mappings, and text extraction retains all 110
-paragraph markers, Latin/CJK and table cells. Page one was rendered and inspected
-for layout. These checks do **not** certify complex bidi extraction or PDF
-accessibility: the PDF is untagged and extraction may return presentation forms
-or ligature characters. No native editor acceptance is inferred from PDF QA.
-
-Three benchmark-tool checks pass (plan-only default, failed-command resource/log
-receipt, source exclusions and semantic edit). No full build/runtime stack
-benchmark or native parity pass is claimed here.
-[`../benchmarks`](../benchmarks) supplies a plan-first isolated benchmark with
-explicit cold dependency caches, retained toolchain definitions, repeated raw
-timings/RSS/output sizes and compiler/renderer versions.
-
-Next: freeze both trees; run focused core/editor/exchange and copied-library
-checks; exercise every main/Quick control with owned-window keyboard/pointer
-input; compare screenshots at identical palette/font/size/scale; check IME,
-clipboard, portals and AT-SPI on each actual backend; then measure a quiet,
-repeated workload for first launch, typical/large editing, scrolling, 10k-note
-query/switching, save boundaries and long-session retention. Preserve raw data
-and report gaps independently of any language preference.
-
-Final integration: [VALIDATION.md](VALIDATION.md) records 64 passing .NET tests,
-16 CLI operations, eight exchange workflows and three benchmark-tool checks.
-Data/PDF operations support cancellation, SQL rollback and staged-output cleanup
-before publication. Completed outputs retain their receipt. These passes do not
-replace the native and large-workload acceptance matrix.
+[The benchmark protocol](../benchmarks/README.md) freezes both Git revisions,
+uses independent dependency caches and source/output directories, and records
+raw timing, CPU, maximum child-process RSS, artifact sizes and compiler versions.
+Measured complete-stack builds do not establish a language-only advantage, equal
+runtime packaging, or native GUI performance equivalence.

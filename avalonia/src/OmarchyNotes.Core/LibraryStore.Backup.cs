@@ -17,16 +17,17 @@ public sealed partial class LibraryStore
     }
     private static void Publish(string stage,string destination)
     {
-        OperationCancellation.Check();SyncDirectory(stage);OperationCancellation.Check();
+        OperationCancellation.Check();SyncDirectory(stage);StorageCheckpoints.Notify("publish:before");OperationCancellation.Check();
         if(OperatingSystem.IsLinux()) { if(renameat2(-100,stage,-100,destination,1)!=0)throw new IOException("The destination appeared or could not be published; no existing folder was replaced."); }
         else Directory.Move(stage,destination);
         SyncDirectory(Path.GetDirectoryName(destination)!);
+        StorageCheckpoints.Notify("publish:after");
     }
     private static void CopyVerified(string source,string destination,string digest,long size)
     {
         OperationCancellation.Check();Regular(source);
         using(var input=File.OpenRead(source))using(var output=new FileStream(destination,FileMode.CreateNew,FileAccess.Write,FileShare.None))
-        { var buffer=new byte[65536];int count;while((count=input.Read(buffer))>0) { OperationCancellation.Check();output.Write(buffer,0,count); }OperationCancellation.Check();output.Flush(true); }
+        { var buffer=new byte[65536];int count;while((count=input.Read(buffer))>0) { OperationCancellation.Check();output.Write(buffer,0,count);StorageCheckpoints.Notify("copy:chunk"); }OperationCancellation.Check();output.Flush(true); }
         if(new FileInfo(destination).Length!=size||DigestFile(destination)!=digest)throw new IOException("The copied bytes failed verification.");
     }
     private static List<(string Hash,long Size)> Inventory(Sqlite database)
@@ -60,12 +61,13 @@ public sealed partial class LibraryStore
                 string path=Path.Combine(stage,"library.sqlite3");
                 using(var snapshot=new Sqlite(path)) { db.SnapshotTo(snapshot);snapshot.Batch("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;");snapshot.Execute("INSERT INTO notes_fts(notes_fts,rank) VALUES('integrity-check',1)"); }
                 using(var file=new FileStream(path,FileMode.Open,FileAccess.ReadWrite,FileShare.Read))file.Flush(true);
+                StorageCheckpoints.Notify("backup:snapshot");
                 List<(string Hash,long Size)> blobs;JsonObject revisions;long notes;int schema;
                 using(var snapshot=new Sqlite(path,true,true)) { blobs=Inventory(snapshot);revisions=Revisions(snapshot);notes=snapshot.Long("SELECT count(*) FROM notes");schema=(int)snapshot.Long("PRAGMA user_version"); }
-                foreach(var(hash,size) in blobs) { VerifyBlob(hash,size);string target=BlobPath(stage,hash);Directory.CreateDirectory(Path.GetDirectoryName(target)!);CopyVerified(BlobPath(Root,hash),target,hash,size);SyncDirectory(Path.GetDirectoryName(target)!); }
+                foreach(var(hash,size) in blobs) { VerifyBlob(hash,size);string target=BlobPath(stage,hash);Directory.CreateDirectory(Path.GetDirectoryName(target)!);CopyVerified(BlobPath(Root,hash),target,hash,size);SyncDirectory(Path.GetDirectoryName(target)!);StorageCheckpoints.Notify("backup:blob"); }
                 var manifest=new JsonObject { ["format"]="omarchy-notes-backup",["formatVersion"]=1,["appVersion"]="0.1.0-avalonia",["schemaVersion"]=schema,["createdAt"]=Now,["notes"]=notes,["blobs"]=blobs.Count,["bytes"]=checked(new FileInfo(path).Length+blobs.Sum(b=>b.Size)),["databaseSha256"]=DigestFile(path),["committedRevisions"]=revisions };
                 using(var file=new FileStream(Path.Combine(stage,"manifest.json"),FileMode.CreateNew,FileAccess.Write,FileShare.None)) { file.Write(Encoding.UTF8.GetBytes(manifest.ToJsonString(RichDocument.JsonOptions)));file.Flush(true); }
-                InspectBackup(stage);if(Directory.Exists(Path.Combine(stage,"blobs")))SyncDirectory(Path.Combine(stage,"blobs"));Publish(stage,destination);
+                InspectBackup(stage);if(Directory.Exists(Path.Combine(stage,"blobs")))SyncDirectory(Path.Combine(stage,"blobs"));StorageCheckpoints.Notify("backup:manifest");Publish(stage,destination);
                 return new JsonObject { ["path"]=destination,["manifest"]=manifest };
             }
             finally { if(Directory.Exists(stage))Directory.Delete(stage,true); }
@@ -97,8 +99,9 @@ public sealed partial class LibraryStore
         {
             string from=Path.Combine(source,"library.sqlite3");string digest=DigestFile(from);long size=new FileInfo(from).Length;
             CopyVerified(from,Path.Combine(stage,"library.sqlite3"),digest,size);
+            StorageCheckpoints.Notify("restore:database");
             List<(string Hash,long Size)> blobs;using(var snapshot=new Sqlite(Path.Combine(stage,"library.sqlite3"),true,true))blobs=Inventory(snapshot);
-            foreach(var(hash,bytes) in blobs) { string target=BlobPath(stage,hash);Directory.CreateDirectory(Path.GetDirectoryName(target)!);CopyVerified(BlobPath(source,hash),target,hash,bytes);SyncDirectory(Path.GetDirectoryName(target)!); }
+            foreach(var(hash,bytes) in blobs) { string target=BlobPath(stage,hash);Directory.CreateDirectory(Path.GetDirectoryName(target)!);CopyVerified(BlobPath(source,hash),target,hash,bytes);SyncDirectory(Path.GetDirectoryName(target)!);StorageCheckpoints.Notify("restore:blob"); }
             if(Directory.Exists(Path.Combine(stage,"blobs")))SyncDirectory(Path.Combine(stage,"blobs"));Publish(stage,destination);
             return new JsonObject { ["path"]=destination,["manifest"]=inspected["manifest"]!.DeepClone() };
         }

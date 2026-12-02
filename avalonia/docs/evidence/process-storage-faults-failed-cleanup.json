@@ -1,0 +1,117 @@
+{
+  "status": "failed",
+  "scratch": "/home/jason/coding/omarchy-notes/avalonia/.cache/process-faults/acccfee8511441548c9e1b61937b2444",
+  "runtime": "/home/jason/coding/omarchy-notes/avalonia/.r/e943e6",
+  "app_sha256": "7221b46ecbfebfd6ffe28aebc120682fc18046d1e9bcb04cac8b221efdea8f01",
+  "host_sha256": "dede62a369bec4faf47f51111b450b3918ad262e7d187d734ba40b5042d4dc57",
+  "results": [
+    {
+      "check": "SIGKILL after acknowledged commits survives WAL recovery and stale-owner reclaim",
+      "status": "passed",
+      "acknowledgements": [
+        {
+          "acknowledged": 0,
+          "revision": 3,
+          "note": "13cdab94-4c16-4c8e-811f-7b7c17a903d2"
+        },
+        {
+          "acknowledged": 1,
+          "revision": 4,
+          "note": "13cdab94-4c16-4c8e-811f-7b7c17a903d2"
+        },
+        {
+          "acknowledged": 2,
+          "revision": 5,
+          "note": "13cdab94-4c16-4c8e-811f-7b7c17a903d2"
+        },
+        {
+          "acknowledged": 3,
+          "revision": 6,
+          "note": "13cdab94-4c16-4c8e-811f-7b7c17a903d2"
+        },
+        {
+          "acknowledged": 4,
+          "revision": 7,
+          "note": "13cdab94-4c16-4c8e-811f-7b7c17a903d2"
+        }
+      ]
+    },
+    {
+      "check": "SIGKILL inside uncommitted transaction leaves no partial note or derived state",
+      "status": "passed"
+    },
+    {
+      "check": "backup interruption at backup:snapshot",
+      "status": "passed",
+      "published": false,
+      "staged_siblings": []
+    },
+    {
+      "check": "backup interruption at backup:blob",
+      "status": "passed",
+      "published": false,
+      "staged_siblings": []
+    },
+    {
+      "check": "backup interruption at publish:before",
+      "status": "passed",
+      "published": false,
+      "staged_siblings": []
+    },
+    {
+      "check": "backup interruption at publish:after",
+      "status": "passed",
+      "published": true,
+      "staged_siblings": []
+    },
+    {
+      "check": "restore interruption at restore:database",
+      "status": "passed",
+      "published": false
+    },
+    {
+      "check": "restore interruption at restore:blob",
+      "status": "passed",
+      "published": false
+    },
+    {
+      "check": "restore interruption at publish:before",
+      "status": "passed",
+      "published": false
+    },
+    {
+      "check": "restore interruption at publish:after",
+      "status": "passed",
+      "published": true
+    },
+    {
+      "check": "actual filesystem permission denial refuses backup/restore without publication",
+      "status": "passed"
+    },
+    {
+      "check": "simultaneous clients wait definitive owner startup and share one durable capture",
+      "status": "passed",
+      "clients": 3
+    },
+    {
+      "check": "disconnected reply followed by readonly status and retry never duplicates capture",
+      "status": "passed"
+    },
+    {
+      "check": "owned endpoint normal close removes only its bound socket",
+      "status": "passed"
+    },
+    {
+      "check": "unverified endpoint receives zero request bytes and no success acknowledgement",
+      "status": "passed"
+    }
+  ],
+  "owned_children_closed": true,
+  "unverified": [
+    "Actual full-filesystem exhaustion; deterministic SQLite SQLITE_FULL is checked separately.",
+    "Native GUI window-open acknowledgements and desktop input are parent-owned checks."
+  ],
+  "scope": "C# synthetic scratch profiles only; no Rust build, production profile, clipboard, audio or desktop input.",
+  "failure": "Replacement regular file was unexpectedly removed by .NET Socket.Dispose; corrected with native descriptor binding and explicit identity-owned path cleanup.",
+  "log": "avalonia/.cache/process-storage-faults.log"
+}

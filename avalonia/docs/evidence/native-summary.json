@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-02",
+  "candidate_app_sha256": "a3da7600c279ca291a45057d3fea12081a7ac4e46aadf4cfcc8a7f5d1e89416c",
+  "rust_reference_revision": "248c22716dd0cf6fdf0940e8fc0b68b254821aa9",
+  "rust_reference_binary_sha256": "7ccc40b5786e58689562870b842c5ae418f0d50e6a2ddc4f0e7b8f6efa6c2c0a",
+  "local_artifact_directory": "avalonia/artifacts/native-parity/session-1",
+  "receipts": {
+    "native-launch-receipts.json": [
+      {
+        "args": [
+          "--note",
+          "a692b068-cfbb-4366-95e4-28e723760767"
+        ],
+        "returncode": 1,
+        "stdout": "",
+        "stderr": "Omarchy Notes (Avalonia): That note is unavailable. No window selection changed.\n"
+      },
+      {
+        "args": [
+          "--new"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "native-clipboard-offer.json": {
+      "content_redacted_from_telemetry": true,
+      "privacy_sensitive": true,
+      "supported": true,
+      "text": "Native clipboard marker",
+      "types": [
+        "MULTIPLE",
+        "STRING",
+        "UTF16_STRING",
+        "application/x-omarchy-notes-fragment+json",
+        "text/html",
+        "text/plain",
+        "text/plain;charset=utf-8"
+      ]
+    },
+    "orca-generated-3675841-3733880.status.json": {
+      "orca_pid": 3733880,
+      "app_pid": 3675841,
+      "engine_activated": true,
+      "object_events": 27,
+      "owned_object_events": 26,
+      "presentation_calls": 13,
+      "owned_presentations": 12,
+      "filtered_presentations": 1,
+      "generated_object_calls": 1,
+      "utterances_recorded": 12,
+      "audio_transport": "disabled",
+      "focus_pid": 3675841,
+      "monotonic_ns": 175308675474498,
+      "last_owned_event_type": "object:children-changed:add",
+      "engine_stopped": true
+    },
+    "owned-final-cleanup-request.json": {
+      "private_root": "/tmp/nava-i36a2ty0",
+      "stopped": [
+        {
+          "pid": 3642030,
+          "comm": "fcitx5"
+        },
+        {
+          "pid": 3492721,
+          "comm": "private X11 Cua daemon"
+        }
+      ],
+      "wayland_end_session": {
+        "exit": 1,
+        "stdout": "{\n  \"cleanup_complete\": false,\n  \"cleanup_in_progress\": true,\n  \"code\": \"session_cleanup_pending\",\n  \"failed_hooks\": [],\n  \"session\": \"avalonia-parity\"\n}\n"
+      },
+      "csharp_sha256": "a3da7600c279ca291a45057d3fea12081a7ac4e46aadf4cfcc8a7f5d1e89416c",
+      "rust-reference_sha256": "7ccc40b5786e58689562870b842c5ae418f0d50e6a2ddc4f0e7b8f6efa6c2c0a"
+    },
+    "cleanup.json": [
+      {
+        "name": "private-dbus",
+        "pid": 3405079,
+        "exit_code": 0
+      },
+      {
+        "name": "nested-hyprland",
+        "pid": 3405080,
+        "exit_code": 0
+      },
+      {
+        "name": "private-atspi-registry",
+        "pid": 3405221,
+        "exit_code": -15
+      },
+      {
+        "name": "private-cua-driver",
+        "pid": 3405222,
+        "exit_code": -15
+      }
+    ]
+  },
+  "native_checks": [
+    "native Unicode entry and save",
+    "Quick Note to main text handoff",
+    "Rust MIME clipboard offer and ready-editor paste",
+    "GTK file picker PDF export and qpdf/text readback",
+    "Pinyin preedit save and close refusal; Escape cancels committed text unchanged",
+    "Pinyin 你好 commit and single Undo",
+    "settled 1x/1.5x/2x private compositor layout",
+    "real same-owner launch forwarding --new and unavailable-note refusal"
+  ],
+  "limits": [
+    "Actual cross-stack clipboard is unverified (Rust Wayland automation surface/output unavailable)",
+    "Orca owned list utterances observed; editor caret/selection and audible human acceptance unverified",
+    "GTK fallback verified, no private portal backend",
+    "Native scaling layout only, no equivalent physical-pixel quality claim"
+  ]
+}

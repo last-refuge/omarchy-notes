@@ -1,0 +1,75 @@
+{
+  "status": "incomplete",
+  "backend": "Avalonia.Headless12.2.1 \u002B actual Skia CPU framebuffer; native X11/XWayland submission and display presentation excluded",
+  "method": "Public headless input helpers drain dispatcher/render ticks before and after input; full CPU layout/raster completion is included, not equivalent to GPUI scene-only draw. Frame readback/capture is outside timed loops.",
+  "source_revision": "9e8d9bd1d21028fc24b99b3a091ef54b74166de9",
+  "source_condition": "dirty Avalonia12 editor viewport/index/layout fix; exact source snapshot follows report",
+  "logical_viewport": [
+    1440,
+    960
+  ],
+  "scale": 1,
+  "machine_before": {
+    "rss_bytes": 30695424,
+    "peak_rss_bytes": 30695424,
+    "managed_heap_bytes": 92064,
+    "total_allocated_bytes": 91848,
+    "timestamp_utc": "2026-12-02T20:04:25.5964893\u002B00:00",
+    "load_average": "7.39 3.74 2.48 1/4775 9"
+  },
+  "pilot": true,
+  "budgets": {
+    "typical_p95_ms": 16,
+    "typical_p99_ms": 50,
+    "large_first_viewport_ms": 500,
+    "large_p95_ms": 33,
+    "large_max_ms": 100,
+    "scroll_p95_ms": 8,
+    "ordinary_switch_p95_ms": 100
+  },
+  "limitations": [
+    "No native IME/AT-SPI/input or display presentation",
+    "10k query paging timings measure SQL, not debounce-to-rendered search",
+    "No 1GB media corpus, cold-process launch or compositor idle proof",
+    "Background machine load recorded; no language comparison is established by different renderer/timing boundaries"
+  ],
+  "large_first_render_ms": 603.388,
+  "large_initial_textboxes": 53,
+  "large_initial_memory": {
+    "rss_bytes": 151871488,
+    "peak_rss_bytes": 156340224,
+    "managed_heap_bytes": 35127144,
+    "total_allocated_bytes": 116997760,
+    "timestamp_utc": "2026-12-02T20:04:26.3084471\u002B00:00",
+    "load_average": "7.44 3.81 2.51 3/4772 13"
+  },
+  "large_edits": {
+    "samples": 3,
+    "p50_ms": 71.5233,
+    "p95_ms": 86.2193,
+    "p99_ms": 86.2193,
+    "max_ms": 86.2193,
+    "mean_ms": 72.57350000000001,
+    "raw_ms": [
+      86.2193,
+      71.5233,
+      59.9779
+    ]
+  },
+  "large_completed_edits": 3,
+  "large_full_100_edit_workload_complete": false,
+  "large_history": {
+    "UndoSteps": 3,
+    "RedoSteps": 0,
+    "RetainedBytes": 2139096,
+    "LimitReached": false
+  },
+  "large_final_memory": {
+    "rss_bytes": 197738496,
+    "peak_rss_bytes": 201433088,
+    "managed_heap_bytes": 70322832,
+    "total_allocated_bytes": 509908112,
+    "timestamp_utc": "2026-12-02T20:04:27.2210213\u002B00:00",
+    "load_average": "7.44 3.81 2.51 1/4772 13"
+  }
+}

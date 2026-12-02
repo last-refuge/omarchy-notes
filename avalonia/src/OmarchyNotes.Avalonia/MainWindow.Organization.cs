@@ -10,7 +10,41 @@ namespace OmarchyNotes.Avalonia;
 public sealed partial class MainWindow
 {
     private Dictionary<string, Folder> foldersById = [];
-    private string? lastTrashed;
+    private TrashReceipt? deletionReceipt;
+    private Button? undoDeletion;
+    private bool HasDeletionUndo => deletionReceipt?.Entries.Count > 0;
+    private void RememberDeletion(TrashReceipt receipt)
+    {
+        deletionReceipt = receipt.Entries.Count > 0 ? receipt : null;
+        if (undoDeletion != null) undoDeletion.IsVisible = HasDeletionUndo;
+    }
+    private async Task UndoLastDeletion()
+    {
+        if (deletionReceipt is not { } receipt || !await SaveEveryWindow()) return;
+        var restored = await Task.Run(() => store.UndoTrash(receipt));
+        RememberDeletion(new(receipt.Id, [])); scope = "all"; folder = null;
+        await RefreshNotes();
+        if (restored.FirstOrDefault() is { } first) await OpenNote(first.Id);
+        status.Text = "Deletion undone. Notes from removed folders are restored unfiled.";
+    }
+    internal void InvalidateDeletedSessions(IEnumerable<string> ids)
+    {
+        foreach (var id in ids)
+        {
+            if (sessions.Remove(id, out var session))
+            {
+                if (session.Dirty || session.Saving || session.Editor.IsComposing)
+                {
+                    sessions[id] = session;
+                    status.Text = "This deleted note still has a retained draft. Export the draft before closing.";
+                    continue;
+                }
+                if (ReferenceEquals(active, session)) { active = null; editorHost.Content = null; }
+                session.Editor.ReleaseResources();
+            }
+            dormantViews.Remove(id);
+        }
+    }
     private async Task SelectScope(string selectedScope, string? selectedFolder = null)
     {
         if (!await SaveAll()) return;
@@ -86,14 +120,21 @@ public sealed partial class MainWindow
     }
     private async Task DeleteFolderDialog(Folder item)
     {
-        if (!await SaveAll()) return;
-        if (await Choice("Delete folder?", $"Move notes in “{item.Name}” and its subfolders to Recently Deleted. Restoring notes does not recreate the deleted folders.", ["Cancel", "Delete folder"]) != "Delete folder") return;
-        await Task.Run(() => store.DeleteFolder(item.Id));
-        foreach (var session in sessions.Values) session.Editor.ReleaseResources();
-        sessions.Clear(); dormantViews.Clear(); active = null; folder = null; scope = "all";
+        if (!await SaveEveryWindow()) return;
+        var expected = await Task.Run(() => store.FolderDeletionNotes(item.Id));
+        if (await Choice("Delete folder?", $"Move {expected.Count} notes in “{item.Name}” and its subfolders to Recently Deleted. Undo restores the notes unfiled and does not recreate folders.", ["Cancel", "Delete folder"]) != "Delete folder") return;
+        var deleted = await App.CurrentNotes!.WithDeletionMutation(this, async () =>
+        {
+            var result = await Task.Run(() => store.DeleteFolderChecked(item.Id, expected));
+            App.CurrentNotes.InvalidateDeletedNotes(this, result.Trash.Entries.Select(n => n.Id));
+            return result;
+        });
+        RememberDeletion(deleted.Trash);
+        if (folder != null && deleted.FolderIds.Contains(folder)) { folder = null; scope = "all"; }
         await RefreshFolders(); await RefreshNotes();
-        status.Text = "Folder removed. Its notes are in Recently Deleted.";
+        status.Text = "Folder removed. Its notes are in Recently Deleted. Undo restores the notes unfiled.";
     }
+
     private async Task<(bool cancelled, string? id)> ChooseFolder(string title, string? exclude = null)
     {
         var all = await Task.Run(store.ListFolders);
@@ -122,11 +163,18 @@ public sealed partial class MainWindow
     }
     private async Task DeleteNote(Note note)
     {
-        if (!await SaveAll()) return;
-        await Task.Run(() => store.Trash(note.Id)); lastTrashed = note.Id;
-        if (sessions.Remove(note.Id, out var removed)) removed.Editor.ReleaseResources(); dormantViews.Remove(note.Id); active = null; await RefreshNotes();
-        status.Text = "Moved to Recently Deleted. Ctrl Z in the note list undoes deletion.";
+        if (!await SaveEveryWindow()) return;
+        var receipt = await App.CurrentNotes!.WithDeletionMutation(this, async () =>
+        {
+            var latest = await Task.Run(() => store.GetNote(note.Id)) ?? throw new IOException("This note is unavailable.");
+            var result = await Task.Run(() => store.TrashChecked([new(latest.Id, latest.Revision)]));
+            App.CurrentNotes.InvalidateDeletedNotes(this, [note.Id]);
+            return result;
+        });
+        RememberDeletion(receipt); await RefreshNotes();
+        status.Text = "Moved to Recently Deleted. Choose Undo deletion or press Ctrl Z in the note list.";
     }
+
     private async Task TrashPreview(Note note)
     {
         active = null;
@@ -136,23 +184,27 @@ public sealed partial class MainWindow
         panel.Children.Add(Label(note.Title, 22, true));
         var preview = MakeEditor(note.Body); preview.IsEnabled = false; panel.Children.Add(preview);
         var actions = Row();
-        actions.Children.Add(Button("Restore note", () => Run(async () => { await Task.Run(() => store.Restore(note.Id)); scope = "all"; await RefreshNotes(); await OpenNote(note.Id); }), "restore-note"));
+        actions.Children.Add(Button("Restore note", () => Run(async () => { await Task.Run(() => store.RestoreChecked([new(note.Id, note.Revision)])); scope = "all"; await RefreshNotes(); await OpenNote(note.Id); }), "restore-note"));
         actions.Children.Add(Button("Delete permanently…", () => Run(async () =>
         {
             if (await Choice("Delete permanently?", "This note cannot be recovered after permanent deletion.", ["Cancel", "Delete permanently"]) != "Delete permanently") return;
-            await Task.Run(() => store.Purge(note.Id)); editorHost.Content = null; await RefreshNotes();
+            await Task.Run(() => store.PurgeChecked([new(note.Id, note.Revision)])); editorHost.Content = null; await RefreshNotes();
         }), "purge-note"));
         actions.Children.Add(Button("Empty Recently Deleted…", () => Run(async () =>
         {
-            if (await Choice("Empty Recently Deleted?", "All deleted notes will be permanently removed.", ["Cancel", "Empty Recently Deleted"]) != "Empty Recently Deleted") return;
-            await Task.Run(store.EmptyTrash); editorHost.Content = null; await RefreshNotes();
+            var deleted = await Task.Run(() => store.ListNotes(deleted: true, limit: 10000));
+            if (deleted.Count == 10000 && (await Task.Run(() => store.ListNotes(deleted: true, limit: 1, offset: 10000))).Count > 0) throw new InvalidOperationException("Remove at most 10,000 deleted notes at a time.");
+            var expected = deleted.Select(n => new NoteRevision(n.Id, n.Revision)).ToArray();
+            if (await Choice("Empty Recently Deleted?", $"These {expected.Length} deleted notes will be permanently removed.", ["Cancel", "Empty Recently Deleted"]) != "Empty Recently Deleted") return;
+            if (expected.Length > 0) await Task.Run(() => store.PurgeChecked(expected));
+            editorHost.Content = null; await RefreshNotes();
         }), "empty-trash"));
         panel.Children.Add(actions); editorHost.Content = new ScrollViewer { Content = panel };
     }
     private Window MakeDialog(string title) => new() { Title = title, Width = 560, Height = 280, MinWidth = 420, SizeToContent = SizeToContent.Height, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = palette.Editor, Foreground = palette.Text, FontFamily = FontFamily, RequestedThemeVariant = RequestedThemeVariant };
     private async Task<string?> Prompt(string title, string label, string value = "")
     {
-        var window = MakeDialog(title); var field = new TextBox { Text = value, Watermark = label };
+        var window = MakeDialog(title); var field = new TextBox { Text = value, PlaceholderText = label };
         var panel = new StackPanel { Margin = new(24), Spacing = 14 }; panel.Children.Add(Label(title, 24, true)); panel.Children.Add(Label(label)); panel.Children.Add(field);
         var row = Row(); row.Children.Add(Button("Cancel", () => window.Close())); row.Children.Add(Button("Continue", () => window.Close(field.Text ?? ""))); panel.Children.Add(row); window.Content = panel;
         field.KeyDown += (_, e) => { if (e.Key == Key.Enter) { window.Close(field.Text ?? ""); e.Handled = true; } };

@@ -1,0 +1,11 @@
+{
+  "avalonia/src/OmarchyNotes.Avalonia/Editor/EditorDocument.cs": "8a42d17c45c7af480b0e29b80d485c0d9cc110b1ccb01243c9aea0bd2abf0f56",
+  "avalonia/src/OmarchyNotes.Avalonia/Editor/EditorImageCache.cs": "ac4834977f51ba2d61252c965b90e484d3ca7bd45745b7efad1ea86f3bb53bd7",
+  "avalonia/src/OmarchyNotes.Avalonia/Editor/RichEditorModel.Tables.cs": "3bcdd64253a85725fb13c2a4c26a229aba1adad3463ea0b00947ce68129f3e21",
+  "avalonia/src/OmarchyNotes.Avalonia/Editor/RichEditorModel.cs": "68c666d5288b37bbdd1c0aebcb6649b92057e400e5dfe01404b2c5f88461162d",
+  "avalonia/src/OmarchyNotes.Avalonia/Editor/RichLeafTextBox.cs": "8833cc74876a3535c9619b7c5b3dcb59e1f32a7321304b9261724e711866687f",
+  "avalonia/src/OmarchyNotes.Avalonia/Editor/RichNoteEditor.cs": "d55a7afa3bf1bc74acbd2f703ec91ab3d5b6e6b8fa8ddde44cb338c55597ca97",
+  "avalonia/benchmarks/RuntimeChecks/Program.cs": "e839b9765b191cbb6fe3cfab7cafe9231a76f53309e990a2663f655d16ece7e4",
+  "avalonia/tests/OmarchyNotes.Editor.Tests/EditorGeometryTests.cs": "8c95e2516aaf8e927d890f452278041c5a6af715cd60f05e7c12a7b891a4bf11",
+  "avalonia/tests/OmarchyNotes.Editor.Tests/EditorTests.cs": "a6924ce38530a6d6404e52605ebc1cca73cc8ec0e13af180b06a62a33ea4585e"
+}

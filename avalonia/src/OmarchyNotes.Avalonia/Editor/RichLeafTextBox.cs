@@ -87,7 +87,11 @@ internal sealed class RichRunPresenter : TextPresenter
 {
     public required Func<JsonObject> BlockProvider { get; init; }
     private Size _layoutConstraint = new(double.PositiveInfinity, double.PositiveInfinity);
-    public void RefreshRuns() => InvalidateTextLayout();
+    private JsonNode? _layoutSpans;
+    public void RefreshRuns()
+    {
+        if (!ReferenceEquals(_layoutSpans, BlockProvider()["spans"])) InvalidateTextLayout();
+    }
     protected override Size MeasureOverride(Size availableSize) { _layoutConstraint = availableSize; return base.MeasureOverride(availableSize); }
     protected override Size ArrangeOverride(Size finalSize) { _layoutConstraint = finalSize; return base.ArrangeOverride(finalSize); }
     protected override TextLayout CreateTextLayout()
@@ -95,6 +99,7 @@ internal sealed class RichRunPresenter : TextPresenter
         var raw = Text ?? ""; var preedit = PreeditText ?? ""; var caret = Math.Clamp(CaretIndex, 0, raw.Length);
         var text = raw.Insert(caret, preedit);
         var spans = BlockProvider()["spans"] as JsonArray ?? [];
+        _layoutSpans = spans;
         var runs = new List<(int Start, int End, JsonObject Style)>(); var offset = 0;
         foreach (var span in spans.OfType<JsonObject>()) { var end = offset + SpanText(span).Length; runs.Add((offset, end, span)); offset = end; }
         var cuts = new SortedSet<int> { 0, text.Length, caret, caret + preedit.Length };
@@ -117,14 +122,14 @@ internal sealed class RichRunPresenter : TextPresenter
             var family = HasMark(span, "code") ? new FontFamily("monospace") : FontFamily;
             var typeface = new Typeface(family, HasMark(span, "italic") ? FontStyle.Italic : FontStyle,
                 HasMark(span, "bold") ? FontWeight.Bold : FontWeight, FontStretch);
-            var properties = new GenericTextRunProperties(typeface, FontFeatures, FontSize,
+            var properties = new GenericTextRunProperties(typeface, FontSize, fontFeatures: FontFeatures,
                 textDecorations: decorations, foregroundBrush: foreground,
                 backgroundBrush: HasMark(span, "highlight") ? EditorPalette.Highlight(Foreground) : null);
             overrides.Add(new(start, length, properties));
         }
         var width = _layoutConstraint.Width > 0 ? _layoutConstraint.Width : double.PositiveInfinity;
-        return new TextLayout(text, new Typeface(FontFamily, FontStyle, FontWeight, FontStretch), FontFeatures,
-            FontSize, Foreground, TextAlignment, TextWrapping,
+        return new TextLayout(text, new Typeface(FontFamily, FontStyle, FontWeight, FontStretch),
+            FontSize, Foreground, TextAlignment, TextWrapping, fontFeatures: FontFeatures,
             maxWidth: width, maxHeight: double.PositiveInfinity, textStyleOverrides: overrides,
             flowDirection: FlowDirection, lineHeight: LineHeight, letterSpacing: LetterSpacing);
     }

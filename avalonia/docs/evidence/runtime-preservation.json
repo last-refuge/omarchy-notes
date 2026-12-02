@@ -1,0 +1,33 @@
+{
+  "receipts": [
+    {
+      "source": "/tmp/avalonia-runtime-v12-final-a/runtime.json",
+      "path": "runtime-final.json",
+      "bytes": 33370,
+      "sha256": "d44e73271f64bb172fe5425d6af6c501f2b530aa15bc58ff06b04e4d8d3920be",
+      "status": "raw bytes preserved"
+    },
+    {
+      "source": "/tmp/avalonia-editor-v12-runtime-source.json",
+      "path": "runtime-final-source.json",
+      "bytes": 1197,
+      "sha256": "a83a81988280195e93bf712dadda11a619dd8a9cea95b0c2e6b5affd5ed6c3fb",
+      "status": "raw bytes preserved"
+    },
+    {
+      "source": "/tmp/avalonia-runtime-v12-pilot-a/runtime.json",
+      "path": "runtime-pilot-a.json",
+      "bytes": 2548,
+      "sha256": "27be04b42a69a9703b7fc10e682bea54b86cac981e5662ddd86630e654d62545",
+      "status": "raw bytes preserved"
+    },
+    {
+      "source": "/tmp/avalonia-runtime-v12-pilot-b/runtime.json",
+      "path": "runtime-pilot-b.json",
+      "bytes": 2550,
+      "sha256": "86b5ac5c8be0879b785644b1086875a8295ec6566163e269d259f226e84ddff8",
+      "status": "raw bytes preserved"
+    }
+  ],
+  "note": "Reports and embedded source manifest are historical measurements, not measurements of later GUI/PDF fixes. Pilot timeouts/failures remain in their raw receipts. PNG raster not copied (>150KB)."
+}

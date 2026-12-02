@@ -14,6 +14,7 @@ public sealed partial class LibraryStore : IDisposable
     private readonly object gate = new();
     private Sqlite db = null!;
     private FileStream? ownership;
+    private bool ownershipAcquired;
     private string ownershipText = "";
     private bool disposed;
     private int transactionDepth;
@@ -24,7 +25,7 @@ public sealed partial class LibraryStore : IDisposable
     private static string Id() => Guid.NewGuid().ToString();
     public LibraryStore(string root, bool failSaves = false)
     {
-        Root = Path.GetFullPath(root); this.failSaves = failSaves;
+        Root = CanonicalLibraryPath(root); this.failSaves = failSaves;
         RefuseProductionProfile(Root); SafeAncestors(Root); Directory.CreateDirectory(Root);
         try
         {
@@ -50,13 +51,34 @@ public sealed partial class LibraryStore : IDisposable
     }
     private static string Resource(string name)
     { using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("OmarchyNotes.Core." + name)!; using var reader = new StreamReader(stream); return reader.ReadToEnd(); }
+    /// <summary>Resolve existing ancestors without creating a directory or opening a database.</summary>
+    public static string CanonicalLibraryPath(string path)
+    {
+        string full=Path.GetFullPath(path);if(!OperatingSystem.IsLinux())return full;
+        var missing=new Stack<string>();string current=full;
+        while(!Path.Exists(current))
+        {
+            if(new DirectoryInfo(current).LinkTarget is not null)throw new IOException("The selected library has a dangling symbolic link.");
+            missing.Push(Path.GetFileName(current));current=Path.GetDirectoryName(current)??throw new IOException("The selected path cannot be resolved.");
+        }
+        IntPtr pointer=realpath(current,IntPtr.Zero);if(pointer==IntPtr.Zero)throw new IOException("The selected library path cannot be resolved safely.");
+        try { current=Marshal.PtrToStringUTF8(pointer)!; }finally { free(pointer); }
+        while(missing.Count>0)current=Path.Combine(current,missing.Pop());return current;
+    }
+    public static int? OwnerProcessId(string root)
+    {
+        string path=Path.Combine(CanonicalLibraryPath(root),".lock");if(!Path.Exists(path))return null;
+        Regular(path);var lines=ReadLock(path).TrimEnd('\n').Split('\n');
+        if(lines.Length<6||lines[5]!="omarchy-notes-avalonia-lock-v1"||lines[2]!=Environment.MachineName||!int.TryParse(lines[0],out int pid)||pid<=0)return null;
+        return OperatingSystem.IsLinux()&&!Directory.Exists("/proc/"+pid)?null:pid;
+    }
     private static void RefuseProductionProfile(string root)
     {
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var data = Environment.GetEnvironmentVariable("XDG_DATA_HOME") ?? Path.Combine(home, ".local", "share");
         foreach (string basePath in new[] { data, Path.Combine(home, ".local", "share") })
         foreach (string name in new[] { "omarchy-notes-gpui", "omarchy-notes" })
-        { string protectedPath = Path.GetFullPath(Path.Combine(basePath, name)); if (root == protectedPath || root.StartsWith(protectedPath + Path.DirectorySeparatorChar, StringComparison.Ordinal)) throw new IOException("Use a copied library in the Avalonia profile; the existing Rust/Qt profile is protected."); }
+        { string protectedPath = CanonicalLibraryPath(Path.Combine(basePath, name)); if (root == protectedPath || root.StartsWith(protectedPath + Path.DirectorySeparatorChar, StringComparison.Ordinal)) throw new IOException("Use a copied library in the Avalonia profile; the existing Rust/Qt profile is protected."); }
     }
     private static void SafeAncestors(string path)
     {
@@ -76,18 +98,26 @@ public sealed partial class LibraryStore : IDisposable
             try
             {
                 ownership = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-                if (OperatingSystem.IsLinux() && flock(ownership.SafeFileHandle.DangerousGetHandle().ToInt32(), 2 | 4) != 0) throw new IOException("Another Notes process owns the library.");
+                if (OperatingSystem.IsLinux() && flock(ownership.SafeFileHandle.DangerousGetHandle().ToInt32(), 2 | 4) != 0)
+                { if(Marshal.GetLastPInvokeError()==11)throw new LibraryBusyException();throw new IOException("The library could not be locked."); }
+                ownershipAcquired=true;
                 ownershipText = $"{Environment.ProcessId}\n{Path.GetFileName(Environment.ProcessPath)}\n{Environment.MachineName}\n{ReadOptional("/etc/machine-id")}\n{ReadOptional("/proc/sys/kernel/random/boot_id")}\nomarchy-notes-avalonia-lock-v1\n";
                 var bytes = Encoding.UTF8.GetBytes(ownershipText); ownership.Write(bytes); ownership.Flush(true); return;
             }
             catch (IOException) when (ownership is null && File.Exists(path))
             {
-                Regular(path); var lines = ReadLock(path).Split('\n',StringSplitOptions.RemoveEmptyEntries);
+                Regular(path);
+                FileStream stale;
+                if(OperatingSystem.IsLinux()) { int fd=open(path,2|0x20000|0x800);if(fd<0)throw new IOException("The library lock cannot be opened safely.");stale=new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle((IntPtr)fd,true),FileAccess.ReadWrite); }
+                else stale=new FileStream(path,FileMode.Open,FileAccess.ReadWrite,FileShare.ReadWrite|FileShare.Delete);
+                using var staleOwner=stale;
+                if (OperatingSystem.IsLinux() && flock(stale.SafeFileHandle.DangerousGetHandle().ToInt32(), 2 | 4) != 0)
+                { if(Marshal.GetLastPInvokeError()==11)throw new LibraryBusyException();throw new IOException("The library lock could not be verified."); }
+                var lines = ReadLock(path).TrimEnd('\n').Split('\n');
                 bool known = lines.Length >= 6 && lines[5] is "omarchy-notes-avalonia-lock-v1" or "omarchy-notes-rust-lock-v1";
-                if (!known || lines[2] != Environment.MachineName || !int.TryParse(lines[0], out int pid) || Directory.Exists("/proc/" + pid)) throw new IOException("This library is locked by another Notes process. Close it or use a copy.");
-                using var stale = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-                if (OperatingSystem.IsLinux() && flock(stale.SafeFileHandle.DangerousGetHandle().ToInt32(), 2 | 4) != 0) throw new IOException("The library owner changed.");
-                if (SameLock(stale,path) && ReadLock(path).Split('\n',StringSplitOptions.RemoveEmptyEntries).SequenceEqual(lines)) File.Delete(path); else throw new IOException("The library owner changed.");
+                if (!known || lines[2] != Environment.MachineName || !int.TryParse(lines[0], out int pid))throw new IOException("The library lock is unrecognized. Preserve it and close its owner first.");
+                if(Directory.Exists("/proc/"+pid))throw new LibraryBusyException();
+                if (SameLock(stale,path) && ReadLock(path).TrimEnd('\n').Split('\n').SequenceEqual(lines)) File.Delete(path); else throw new IOException("The library owner changed.");
             }
         }
         throw new IOException("The library is being opened by another process.");
@@ -118,7 +148,7 @@ public sealed partial class LibraryStore : IDisposable
             try
             {
                 db.Batch(depth == 0 ? "BEGIN IMMEDIATE" : "SAVEPOINT " + savepoint);
-                T result = operation(); OperationCancellation.Check();db.Batch(depth == 0 ? "COMMIT" : "RELEASE " + savepoint); return result;
+                T result = operation();if(depth==0)StorageCheckpoints.Notify("atomic:before-commit");OperationCancellation.Check();db.Batch(depth == 0 ? "COMMIT" : "RELEASE " + savepoint);return result;
             }
             catch
             {
@@ -206,9 +236,9 @@ public sealed partial class LibraryStore : IDisposable
         void Fresh(JsonArray blocks) { foreach (var b in blocks.OfType<JsonObject>()) { b["id"] = Id(); foreach (var c in (b["cells"] as JsonArray ?? []).OfType<JsonObject>()) Fresh(c["blocks"] as JsonArray ?? []); } }
         Fresh((JsonArray)body["blocks"]!); return CreateCore(Id(), body, source.FolderId, false);
     });
-    public void Trash(string id) => RunAtomic(() => { Writable(); if (db.Execute("UPDATE notes SET deleted_at=?,revision=revision+1 WHERE id=? AND deleted_at IS NULL", Now, id) != 1) throw new IOException("The note is unavailable or already deleted."); return true; });
-    public void Restore(string id) => RunAtomic(() => { Writable(); if (db.Execute("UPDATE notes SET deleted_at=NULL,folder_id=CASE WHEN EXISTS(SELECT 1 FROM folders f WHERE f.id=notes.folder_id AND f.deleted_at IS NULL) THEN folder_id ELSE NULL END,revision=revision+1 WHERE id=? AND deleted_at IS NOT NULL", id) != 1) throw new IOException("The note is not in Recently Deleted."); return true; });
-    public void Purge(string id) => RunAtomic(() => { Writable(); if (db.Execute("DELETE FROM notes WHERE id=? AND deleted_at IS NOT NULL", id) != 1) throw new IOException("Only a deleted note can be permanently removed."); return true; });
+    public void Trash(string id) { lock(gate) { var note=GetNote(id)??throw new IOException("The note no longer exists.");TrashChecked([new(note.Id,note.Revision)]); } }
+    public void Restore(string id) { lock(gate) { var note=GetNote(id)??throw new IOException("The deleted note no longer exists.");RestoreChecked([new(note.Id,note.Revision)]); } }
+    public void Purge(string id) { lock(gate) { var note=GetNote(id)??throw new IOException("The deleted note no longer exists.");PurgeChecked([new(note.Id,note.Revision)]); } }
     public void EmptyTrash() => RunAtomic(() => { Writable(); return db.Execute("DELETE FROM notes WHERE deleted_at IS NOT NULL"); });
     public int PurgeExpired(long? at=null) => RunAtomic(()=> { Writable();long time=at??Now;if(time<0)throw new ArgumentOutOfRangeException(nameof(at));return db.Execute("DELETE FROM notes WHERE deleted_at IS NOT NULL AND deleted_at<=?",time-30L*24*60*60*1000); });
     public List<Folder> ListFolders() { lock (gate) { Alive(); return db.Query("SELECT id,parent_id,name,sort_key FROM folders WHERE deleted_at IS NULL ORDER BY sort_key,name,id").Select(r => new Folder((string)r["id"]!,r["parent_id"] as string,(string)r["name"]!,(long)r["sort_key"]!)).ToList(); } }
@@ -225,13 +255,7 @@ public sealed partial class LibraryStore : IDisposable
     public void RenameFolder(string id, string name) => RunAtomic(() => { Writable(); var folder = ListFolders().SingleOrDefault(f => f.Id == id) ?? throw new IOException("That folder no longer exists."); name = FolderName(name); UniqueFolder(name,folder.ParentId,id); return db.Execute("UPDATE folders SET name=?,updated_at=? WHERE id=?",name,Now,id); });
     public void MoveFolder(string id, string? parentId) => RunAtomic(() => { Writable(); var folder = ListFolders().SingleOrDefault(f => f.Id == id) ?? throw new IOException("That folder no longer exists."); CheckParent(parentId,id); UniqueFolder(folder.Name,parentId,id); return db.Execute("UPDATE folders SET parent_id=?,updated_at=? WHERE id=?",parentId,Now,id); });
     public void MoveNote(string id, string? folderId) => RunAtomic(() => { Writable(); CheckParent(folderId); if (db.Execute("UPDATE notes SET folder_id=? WHERE id=? AND deleted_at IS NULL",folderId,id) != 1) throw new IOException("The note is no longer available."); return true; });
-    public void DeleteFolder(string id) => RunAtomic(() =>
-    {
-        Writable(); var folders=ListFolders(); if (!folders.Any(f=>f.Id==id)) throw new IOException("That folder no longer exists.");
-        var visited=new HashSet<string>();var order=new List<string>();
-        void Visit(string next) { if (!visited.Add(next)) throw new IOException("This folder hierarchy has a cycle."); foreach(var child in folders.Where(f=>f.ParentId==next)) Visit(child.Id); order.Add(next); }
-        Visit(id); foreach(var folder in order) { db.Execute("UPDATE notes SET deleted_at=coalesce(deleted_at,?),revision=revision+CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END,folder_id=NULL WHERE folder_id=?",Now,folder); db.Execute("DELETE FROM folders WHERE id=?",folder); } return true;
-    });
+    public void DeleteFolder(string id) { lock(gate)DeleteFolderChecked(id,FolderDeletionNotes(id)); }
     private static IEnumerable<JsonObject> Spans(JsonObject body) => RichDocument.Leaves(body).SelectMany(b=>(b["spans"] as JsonArray ?? []).OfType<JsonObject>());
     private static bool HasMedia(JsonObject body) => RichDocument.References(body,"image").Any() || RichDocument.References(body,"attachment").Any();
     private static bool HasChecklist(JsonObject body) => RichDocument.Leaves(body).Any(b=>RichDocument.String(b,"type")=="list" && RichDocument.String(b,"list")=="check");
@@ -257,9 +281,11 @@ public sealed partial class LibraryStore : IDisposable
         {
             if(disposed)return;disposed=true;db?.Dispose();
             if(ownership is not null)
-            { string path=Path.Combine(Root,".lock");try { if(SameLock(ownership,path)&&ReadLock(path)==ownershipText)File.Delete(path); }catch(IOException) { /* A replaced/unremovable lock is preserved, never guessed away. */ }finally { ownership.Dispose();ownership=null; } }
+            { string path=Path.Combine(Root,".lock");try { if(ownershipAcquired&&SameLock(ownership,path)&&ReadLock(path)==ownershipText)File.Delete(path); }catch(IOException) { /* A replaced/unremovable lock is preserved, never guessed away. */ }finally { ownership.Dispose();ownership=null; } }
         }
     }
     [DllImport("libc", SetLastError=true)]private static extern int flock(int fd,int operation);
     [DllImport("libc", SetLastError=true)]private static extern int fstat(int fd,[Out]byte[] data);
+    [DllImport("libc", SetLastError=true)]private static extern IntPtr realpath([MarshalAs(UnmanagedType.LPUTF8Str)]string path,IntPtr buffer);
+    [DllImport("libc")]private static extern void free(IntPtr pointer);
 }

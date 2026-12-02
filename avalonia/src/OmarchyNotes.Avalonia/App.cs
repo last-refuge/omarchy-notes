@@ -37,40 +37,100 @@ public sealed class App : Application
         }
         base.OnFrameworkInitializationCompleted();
     }
-    public void OpenMain(string? id = null, bool create = false)
+    public async void OpenMain(string? id = null, bool create = false)
     {
-        if (Program.Store == null) return;
+        try { await OpenMainAsync(id, create); }
+        catch (Exception e) { main?.ReportStatus(e.Message); Console.Error.WriteLine(e.Message); }
+    }
+    public async Task<System.Text.Json.Nodes.JsonObject> OpenMainAsync(string? id = null, bool create = false)
+    {
+        if (Program.Store == null) throw new InvalidOperationException("The library owner is not ready.");
+        if (id != null && quick?.ActiveNoteId == id && quick.HasComposition) throw new InvalidOperationException("Finish text composition in Quick Note before moving it into Notes.");
+        if (id != null)
+        {
+            var note = await Task.Run(() => Program.Store.GetNote(id));
+            if (note == null || note.DeletedAt != null) throw new InvalidOperationException("That note is unavailable. No window selection changed.");
+        }
         if (main == null)
         {
-            main = new MainWindow(Program.Store, preferences, appearanceOverride: Program.Options.Appearance);
-            main.Closed += (_, _) => main = null;
-            var opened = main;
-            main.Opened += async (_, _) => { try { await opened.Ready; if (create) await opened.NewNote(); else if (id != null) await opened.OpenNote(id); } catch (Exception e) { Console.Error.WriteLine(e.Message); } };
-            main.Show();
-            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime) lifetime.MainWindow = main;
+            var created = new MainWindow(Program.Store, preferences, appearanceOverride: Program.Options.Appearance);
+            main = created;
+            created.Closed += (_, _) => { if (ReferenceEquals(main, created)) main = null; };
+            created.Show();
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime) lifetime.MainWindow = created;
         }
-        else
+        var target = main;
+        await target.Ready;
+        if (target.WindowState == WindowState.Minimized) target.WindowState = WindowState.Normal;
+        target.Activate();
+        if (create)
         {
-            if (main.WindowState == WindowState.Minimized) main.WindowState = WindowState.Normal;
-            main.Activate();
-            if (create) _ = main.NewNote(); else if (id != null) _ = main.OpenNote(id);
+            var before = target.ActiveNoteId;
+            await target.NewNote();
+            if (target.ActiveNoteId == null || target.ActiveNoteId == before) throw new InvalidOperationException("A new saved note could not be opened. The existing draft is retained.");
         }
+        else if (id != null)
+        {
+            await target.OpenNote(id);
+            if (target.ActiveNoteId != id) throw new InvalidOperationException("The note could not be opened. Resolve the current draft before switching.");
+        }
+        return new() { ["window"] = "main", ["note_id"] = target.ActiveNoteId };
     }
-    public void OpenQuick()
+    public async void OpenQuick()
     {
-        if (Program.Store == null) return;
+        try { await OpenQuickAsync(); }
+        catch (Exception e) { main?.ReportStatus(e.Message); Console.Error.WriteLine(e.Message); }
+    }
+    public async Task<System.Text.Json.Nodes.JsonObject> OpenQuickAsync()
+    {
+        if (Program.Store == null) throw new InvalidOperationException("The library owner is not ready.");
         if (quick == null)
         {
-            quick = new MainWindow(Program.Store, preferences, true, Program.Options.Appearance);
-            quick.Closed += (_, _) => quick = null;
-            quick.Show();
+            var created = new MainWindow(Program.Store, preferences, true, Program.Options.Appearance);
+            quick = created;
+            created.Closed += (_, _) => { if (ReferenceEquals(quick, created)) quick = null; };
+            created.Show();
         }
-        else { if (quick.WindowState == WindowState.Minimized) quick.WindowState = WindowState.Normal; quick.Activate(); }
+        var target = quick;
+        await target.Ready;
+        if (target.WindowState == WindowState.Minimized) target.WindowState = WindowState.Normal;
+        target.Activate();
+        return new() { ["window"] = "quick", ["note_id"] = target.ActiveNoteId };
+    }
+    public async Task<bool> HandoffQuickTo(MainWindow destination, string id)
+    {
+        if (quick == null || ReferenceEquals(quick, destination) || quick.ActiveNoteId != id) return false;
+        await quick.MoveEditorTo(destination, id);
+        return true;
     }
     public async Task<bool> FlushOtherWindows(MainWindow except)
     {
         foreach (var window in new[] { main, quick }.Where(w => w != null && w != except)) if (!await window!.SaveAll()) return false;
         return true;
+    }
+    private readonly SemaphoreSlim deletionGate = new(1, 1);
+    internal async Task<T> WithDeletionMutation<T>(MainWindow initiating, Func<Task<T>> operation)
+    {
+        await deletionGate.WaitAsync();
+        var windows = new[] { main, quick, initiating }.OfType<MainWindow>().Distinct().ToArray();
+        var enabled = windows.Select(w => w.IsEnabled).ToArray();
+        try
+        {
+            foreach (var window in windows) window.IsEnabled = false;
+            foreach (var window in windows)
+                if (!await window.SaveAll()) throw new InvalidOperationException("Save all writing and finish composition before deleting notes.");
+            return await operation();
+        }
+        finally
+        {
+            for (var i = 0; i < windows.Length; i++) windows[i].IsEnabled = enabled[i];
+            deletionGate.Release();
+        }
+    }
+    internal void InvalidateDeletedNotes(MainWindow initiating, IEnumerable<string> ids)
+    {
+        var deleted = ids.ToArray();
+        foreach (var window in new[] { main, quick, initiating }.OfType<MainWindow>().Distinct()) window.InvalidateDeletedSessions(deleted);
     }
     public void RefreshMain() { if (main != null) _ = main.RefreshNotes(); }
 }

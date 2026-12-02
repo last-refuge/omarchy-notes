@@ -13,7 +13,7 @@ verification gate, not an assertion based on matching a screenshot. See
 
 ## Build and run
 
-Requires the .NET **10.0.404** SDK, native SQLite, and the normal Avalonia Linux
+Requires the .NET **10.0.404** SDK, native SQLite, FriBidi (`libfribidi.so.0`) for Unicode PDF layout, and the normal Avalonia Linux
 libraries (X11/XWayland, fontconfig, FreeType and a graphics driver). Versions are
 pinned; NuGet dependency lockfiles are included. There is no Rust, Qt, browser or
 paid rich-editor dependency in this implementation.
@@ -77,9 +77,10 @@ labelled separately from exact backups.
 
 ## Validation
 
-The [validation record](docs/VALIDATION.md) contains 64 passing .NET tests,
-16 CLI operations, eight exchange workflows and three benchmark-tool checks.
-Native acceptance and the full stack benchmark remain separately tracked.
+The [validation record](docs/VALIDATION.md) contains focused .NET tests,
+separate-process fault checks, CLI/exchange workflows, native UI receipts and
+measured runtime limits. Build measurements have their own source snapshots and
+raw receipts.
 
 ```sh
 ./scripts/dotnet test OmarchyNotes.slnx -c Release --no-restore --disable-build-servers -m:1 -nr:false
@@ -100,7 +101,7 @@ No dictation or audible screen-reader testing is started.
 ```sh
 python3 benchmarks/compare_builds.py
 # A full comparison downloads isolated dependencies and performs multiple builds:
-python3 benchmarks/compare_builds.py --run --allow-network --repeat 3 --jobs 4
+python3 benchmarks/compare_builds.py --run --allow-network --csharp-ref COMMIT --repeat 3 --jobs 4
 ```
 
 Read [the measurement protocol](benchmarks/README.md) first. It snapshots both

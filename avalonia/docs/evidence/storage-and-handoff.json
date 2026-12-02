@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "source_condition": "Uncommitted Avalonia parity worktree; exact source and tested Debug binary identified below. Rust unchanged.",
+  "source_sha256": "b456c7f0be09e659b8c65d1daf9e641badc28359052ad463959a8ae20be8914a",
+  "app_sha256": "37c123b9d77a2153a9e713e895df7fc96ef28d13828e57be02109f6626f3afee",
+  "checks": [
+    {
+      "name": "Core",
+      "passed": 25,
+      "failed": 0,
+      "seconds": 0.7095,
+      "log": "avalonia/.cache/core-storage-parity-tests.log"
+    },
+    {
+      "name": "App final with navigation guard",
+      "passed": 27,
+      "failed": 0,
+      "seconds": 2.5264,
+      "log": "avalonia/.cache/app-parity-final-tests.log"
+    },
+    {
+      "name": "owned process/storage faults",
+      "passed": 16,
+      "failed": 0,
+      "report": "process-storage-faults.json"
+    }
+  ],
+  "resolved_failures": [
+    "Unix-domain Socket.Dispose deleted replacement path; native-bound descriptor cleanup regression passes.",
+    "Stale OpenNoteCore completion replaced a newer draft; navigation generation guard passes original NewNote precommit oracle."
+  ],
+  "owned_processes_closed": true,
+  "unverified": [
+    "Actual full filesystem exhaustion (SQLite page exhaustion and permission denial passed).",
+    "Power loss/filesystem-specific durability.",
+    "Native GUI/IME/screen-reader checks are separately parent-owned."
+  ]
+}

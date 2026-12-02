@@ -172,6 +172,11 @@ public sealed class EditorTests
         Assert.Contains(window.GetVisualDescendants().OfType<TextBox>(), b => b.Text == editor.Model.Text);
         var presenter = Assert.Single(window.GetVisualDescendants().OfType<TextPresenter>());
         Assert.NotEmpty(presenter.TextLayout.TextLines); Assert.True(HasMark(editor.Model.CurrentBlock["spans"]![0]!.AsObject(), "bold"));
+        editor.Model.Select(1, 3); editor.InsertLink("https://example.com");
+        window.UpdateLayout();
+        var linkedLayout = Assert.Single(window.GetVisualDescendants().OfType<TextPresenter>()).TextLayout; editor.RemoveLink(); window.UpdateLayout();
+        Assert.NotSame(linkedLayout, Assert.Single(window.GetVisualDescendants().OfType<TextPresenter>()).TextLayout); Assert.Null(editor.SelectedLink);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => global::Avalonia.Automation.AutomationProperties.GetName(b)?.StartsWith("Open link ") == true);
         window.Close();
     }
     [AvaloniaFact]
@@ -259,10 +264,10 @@ public sealed class EditorTests
             var until = DateTime.UtcNow.AddSeconds(3); Image? picture = null;
             while (DateTime.UtcNow < until)
             {
-                global::Avalonia.Threading.Dispatcher.UIThread.RunJobs(); picture = window.GetVisualDescendants().OfType<Image>().FirstOrDefault(i => i.Source is not null);
+                window.UpdateLayout(); global::Avalonia.Threading.Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); picture = window.GetVisualDescendants().OfType<Image>().FirstOrDefault(i => i.Source is not null);
                 if (picture is not null) break; await Task.Delay(10);
             }
-            Assert.NotNull(picture); Assert.NotEqual(uiThread, resolverThread);
+            Assert.True(picture is not null, $"Preview missing; Images={window.GetVisualDescendants().OfType<Image>().Count()}, resolverThread={resolverThread}, UI={uiThread}, tooltip={string.Join(';', window.GetVisualDescendants().OfType<Image>().Select(ToolTip.GetTip))}"); Assert.NotEqual(uiThread, resolverThread);
             var bitmap = Assert.IsType<global::Avalonia.Media.Imaging.Bitmap>(picture.Source); window.Content = null; window.Content = editor;
             Assert.Same(bitmap, picture.Source); Assert.True(bitmap.PixelSize.Width > 0); Assert.Equal(7, editor.Document["blocks"]![0]!["spans"]![0]!["unknown"]!.GetValue<int>());
             window.Close(); editor.ReleaseResources();
@@ -287,7 +292,7 @@ public sealed class EditorTests
         var highlights = window.GetVisualDescendants().OfType<TextPresenter>().SelectMany(p => p.TextLayout.TextLines).SelectMany(l => l.TextRuns).OfType<ShapedTextRun>().Select(r => r.Properties.BackgroundBrush).OfType<ISolidColorBrush>().ToArray();
         Assert.NotEmpty(highlights); Assert.All(highlights, brush => Assert.True(Contrast(ink, brush.Color) >= 4.5));
         if (Environment.GetEnvironmentVariable("NOTES_EDITOR_SCREENSHOT_DIR") is { } output)
-        { Directory.CreateDirectory(output); window.CaptureRenderedFrame()?.Save(Path.Combine(output, "avalonia-editor-light-table-highlight.png")); }
+        { Directory.CreateDirectory(output); window.CaptureRenderedFrame()?.Save(Path.Combine(output, "avalonia-editor-light-table-highlight.png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default); }
         window.Close(); editor.ReleaseResources();
     }
     private static double Contrast(Color a, Color b)

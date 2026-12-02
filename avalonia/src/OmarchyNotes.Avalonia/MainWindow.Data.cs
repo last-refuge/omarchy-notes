@@ -117,7 +117,7 @@ public sealed partial class MainWindow
     {
         if (active == null) return;
         var window = MakeDialog("Link to a note"); window.Height = 520; window.SizeToContent = SizeToContent.Manual;
-        var panel = new DockPanel { Margin = new(22) }; var field = new TextBox { Watermark = "Search notes", Margin = new(0, 0, 0, 14) }; DockPanel.SetDock(field, Dock.Top); panel.Children.Add(field);
+        var panel = new DockPanel { Margin = new(22) }; var field = new TextBox { PlaceholderText = "Search notes", Margin = new(0, 0, 0, 14) }; DockPanel.SetDock(field, Dock.Top); panel.Children.Add(field);
         var list = new ListBox(); list.ItemTemplate = new global::Avalonia.Controls.Templates.FuncDataTemplate<Note>((n, _) => Label(n?.Title ?? "Untitled note"));
         var actions = Row(); actions.Children.Add(Button("Cancel", window.Close)); actions.Children.Add(Button("Insert link", () => window.Close(list.SelectedItem as Note))); DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions); panel.Children.Add(list); window.Content = panel;
         var version = 0;

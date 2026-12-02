@@ -79,15 +79,26 @@ public static class EditorDocument
     {
         foreach (var block in Leaves(document))
         {
+            var source = block["spans"] as JsonArray;
+            static bool SameStyle(JsonObject a, JsonObject b) => a.Count == b.Count && a.All(p => p.Key == "text" || b.TryGetPropertyValue(p.Key, out var value) && JsonNode.DeepEquals(p.Value, value));
+            var previousInput = (JsonObject?)null;
+            var needsNormalization = false;
+            foreach (var input in (source ?? []).OfType<JsonObject>())
+            {
+                if (input.ContainsKey("text") && String(input, "text").Length == 0) { needsNormalization = true; break; }
+                if (previousInput is not null && previousInput.ContainsKey("text") && input.ContainsKey("text") && SameStyle(previousInput, input)) { needsNormalization = true; break; }
+                previousInput = input;
+            }
+            // Preserve unchanged span identities so unrelated native text layouts stay valid.
+            if (!needsNormalization && source is not null) continue;
             var spans = new JsonArray();
-            foreach (var input in (block["spans"] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var input in (source ?? []).OfType<JsonObject>())
             {
                 var span = Clone(input);
                 if (span.ContainsKey("text") && String(span, "text").Length == 0) continue;
                 if (spans.LastOrDefault() is JsonObject previous && previous.ContainsKey("text") && span.ContainsKey("text"))
                 {
-                    var a = Clone(previous); a.Remove("text"); var b = Clone(span); b.Remove("text");
-                    if (JsonNode.DeepEquals(a, b)) { previous["text"] = String(previous, "text") + String(span, "text"); continue; }
+                    if (SameStyle(previous, span)) { previous["text"] = String(previous, "text") + String(span, "text"); continue; }
                 }
                 spans.Add(span);
             }

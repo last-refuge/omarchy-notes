@@ -81,7 +81,7 @@ public sealed class TransferTests
     [Fact] public async Task PrivateInstanceCaptureAcknowledgesCommittedAndIdempotentRequests()
     {
         using var temp=new Scratch();using var store=new LibraryStore(temp.PathFor("library"));
-        string runtime=Path.Combine(AvaloniaRoot(),".r",Guid.NewGuid().ToString("N")[..6]);Directory.CreateDirectory(runtime);
+        string runtime=Path.Combine(AvaloniaRoot(),".r",Guid.NewGuid().ToString("N")[..6]);Directory.CreateDirectory(runtime);if(OperatingSystem.IsLinux())File.SetUnixFileMode(runtime,UnixFileMode.UserRead|UnixFileMode.UserWrite|UnixFileMode.UserExecute);
         string? prior=Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");Environment.SetEnvironmentVariable("XDG_RUNTIME_DIR",runtime);
         try
         {
@@ -94,9 +94,9 @@ public sealed class TransferTests
             {
                 socket=InstanceServer.SocketPath(store.Root);Assert.True(File.Exists(socket));string request=Guid.NewGuid().ToString();
                 var command=new JsonObject { ["request_id"]=request,["text"]="Private IPC 日本語\nCommitted once" };
-                var first=await InstanceServer.TrySend(store.Root,command).WaitAsync(TimeSpan.FromSeconds(5));Assert.True(first!["ok"]!.GetValue<bool>());Assert.Equal("saved",first["receipt"]!["status"]!.GetValue<string>());
-                var second=await InstanceServer.TrySend(store.Root,command).WaitAsync(TimeSpan.FromSeconds(5));Assert.True(second!["ok"]!.GetValue<bool>());Assert.Equal(first["receipt"]!["note_id"]!.ToString(),second["receipt"]!["note_id"]!.ToString());Assert.Single(store.ListNotes());
-                var mismatch=(JsonObject)command.DeepClone();mismatch["text"]="Different";var failed=await InstanceServer.TrySend(store.Root,mismatch).WaitAsync(TimeSpan.FromSeconds(5));Assert.False(failed!["ok"]!.GetValue<bool>());Assert.Single(store.ListNotes());
+                var first=await InstanceServer.TrySend(store.Root,command).WaitAsync(TimeSpan.FromSeconds(5),TestContext.Current.CancellationToken);Assert.True(first!["ok"]!.GetValue<bool>());Assert.Equal("saved",first["receipt"]!["status"]!.GetValue<string>());
+                var second=await InstanceServer.TrySend(store.Root,command).WaitAsync(TimeSpan.FromSeconds(5),TestContext.Current.CancellationToken);Assert.True(second!["ok"]!.GetValue<bool>());Assert.Equal(first["receipt"]!["note_id"]!.ToString(),second["receipt"]!["note_id"]!.ToString());Assert.Single(store.ListNotes());
+                var mismatch=(JsonObject)command.DeepClone();mismatch["text"]="Different";var failed=await InstanceServer.TrySend(store.Root,mismatch).WaitAsync(TimeSpan.FromSeconds(5),TestContext.Current.CancellationToken);Assert.False(failed!["ok"]!.GetValue<bool>());Assert.Single(store.ListNotes());
             }
             Assert.False(File.Exists(socket));
         }
