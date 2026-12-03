@@ -1,0 +1,16 @@
+{
+  "scope": "Headless reproduction and fullEditor confirmation of the real native Shift-selection finding. Actual latest native verification is separate.",
+  "reported_tested_app_sha256": "71f61c65e97f32f98aa8903c4c25dfc5fefe7ce71300f9d21c468571d115bd9d",
+  "files": {
+    "selection-regression-before.log": {
+      "source": "/tmp/avalonia-editor-native-shift-selection.log",
+      "bytes": 1965,
+      "sha256": "dcde5fae133c4d204943489c3631000c05e20b65170c6956f8d9957c07b93bbb"
+    },
+    "selection-regression-editor-77.log": {
+      "source": "/tmp/avalonia-editor-native-selection-final.log",
+      "bytes": 1164,
+      "sha256": "6c30ea2ea6ae2cf2bb71ce548264641fe759460cdcfee4cdfff91458df653b5f"
+    }
+  }
+}

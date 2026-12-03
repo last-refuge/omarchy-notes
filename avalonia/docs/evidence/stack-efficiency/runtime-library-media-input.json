@@ -1,0 +1,7 @@
+{
+  "file": "/home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/attachment-32m.bin",
+  "bytes": 33554432,
+  "sha256": "757f6b711b0a18ad180231a521891377d26b17aeb618a3732a2e0d990bdae73d",
+  "pattern": "Deterministic SHAKE256(counter-labelled domain),512 distinct64KiB chunks; no zeros/repeated compressible chunk",
+  "limit": "Both production APIs cap one attachment/import at32MiB.100MiB would be rejected."
+}

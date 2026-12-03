@@ -1,0 +1,12 @@
+{
+  "policy": "No failed pilot or diagnostic replaces a primary timing distribution. No app implementation was changed to make measurements pass.",
+  "runs": {
+    "pilot": "Calibration references not separated; guard rejected run.",
+    "pilot-2": "Rust control had no button role; semantic role lookup found no close control.",
+    "pilot-3": "Rust AT-SPI click failed GetRoleName; no successful close timing.",
+    "pilot-4": "Harness supplied conflicting target argument forms; Cua refused before input.",
+    "pilot-5": "Successful planned short pilot, excluded from final sample counts.",
+    "library-final": "Initial calibration A image was not stable across startup; guard rejected run.",
+    "slow-fence-diagnostic": "Rust-only diagnostic; ten switches64\u201398ms, tail not reproduced. No slow-frame capture was produced."
+  }
+}

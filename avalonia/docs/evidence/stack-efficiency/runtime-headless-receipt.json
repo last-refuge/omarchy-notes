@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "all_workloads_complete": true,
+  "source_inventory_sha256": "8763a319adf255331baeea53745d66ae89b0b30525be9af8a7825414d8d37e4a",
+  "application_sha256": "3bd77c47b957bd940922877251159e5619230b599ae159ed09a8a569e510a6d1",
+  "checker_sha256": "328c4764b70f967d1c6ffe4a5624819cc248291af184bf8c394a0304fc90856d",
+  "software_framebuffer": "unchanged default RGBA8888",
+  "cpu_attribution_instrumentation": false,
+  "source": "Frozen current C#source referenced externally; benchmarkProgram/PdfFixtures copied unchanged from workingtree and individuallyhashed",
+  "isolated_temp_cleanup": "RuntimeChecks removes only its newlyowned /tmp/avalonia-runtime-* scratch in finally",
+  "compiler_setup_note": "First optionalsetuptried incomplete ~/.nuget/packages localfeed; excluded restorefailure retained. Successfulsetupused existing avalonia/.cache/packages offline, no newpackages or dependencies."
+}

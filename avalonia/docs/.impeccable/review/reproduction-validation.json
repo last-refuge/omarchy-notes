@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "isolated_source_archive_regeneration": "byte-identical",
+  "html_sha256": "19c867f462b53d7bb8ab59fc443bd8435736f96cb5961bb28a426397a4d48ee8",
+  "archive_sha256": "04dc9b7fcc99b9db9eb9ebe6e0df3f477cfda18e73d61b830744c8aa77d0eae4",
+  "temporary_directory_removed": true
+}

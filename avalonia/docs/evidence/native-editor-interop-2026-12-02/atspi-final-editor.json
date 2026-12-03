@@ -1,0 +1,55 @@
+{
+  "status": "passed_native_queries_and_requested_actions",
+  "app_pid": 1002744,
+  "app_starttime": "18270316",
+  "accessibility_bus_peer_pid": 854130,
+  "text_sha256": "1c01bafeb6a55a897dbafd3156d3ba4d65d7ac03aad91689f737f22850e2c674",
+  "text_scalar_count": 157,
+  "wire_character_count": 157,
+  "caret": 157,
+  "selection_count": 0,
+  "selections": [],
+  "tables": [
+    {
+      "name": "Table with 2 rows and 2 columns",
+      "rows": 2,
+      "columns": 2,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "name": "Row 1, column 1, spans 1 rows and 2 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 2
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "name": "Row 1, column 1, spans 1 rows and 2 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 2
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "name": "Row 2, column 1, spans 1 rows and 1 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 1
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "name": "Row 2, column 2, spans 1 rows and 1 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 1
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "scope": "Actual private AT-SPI methods; no GUI key/pointer injection, services or audio. Human screen-reader acceptance is separate."
+}

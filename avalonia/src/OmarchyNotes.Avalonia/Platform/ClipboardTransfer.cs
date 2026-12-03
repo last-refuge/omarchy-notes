@@ -9,6 +9,8 @@ namespace OmarchyNotes.Avalonia.Platform;
 public static class ClipboardTransfer
 {
     private const int Maximum = 48 * 1024 * 1024;
+    private const int MaximumFiles = 64;
+    private const int MaximumAssetBytes = 32 * 1024 * 1024;
     public static JsonObject Encode(LibraryStore store, JsonObject source)
     {
         var document = RichDocument.Clone(source); document.Remove("omarchy_clipboard"); RichDocument.Validate(document);
@@ -18,6 +20,7 @@ public static class ClipboardTransfer
             if (span["image"]?.GetValue<string>() is { } hash) Add(hash, store.AssetPath(hash));
             if (span["attachment"]?.GetValue<string>() is { } id && !attachments.OfType<JsonObject>().Any(a => a["id"]?.GetValue<string>() == id))
             {
+                if (attachments.Count >= MaximumFiles) throw new InvalidDataException("Copy up to 64 distinct attachments at once. Select fewer files and copy again.");
                 var metadata = store.AttachmentInfo(id); var digest = metadata["hash"]!.GetValue<string>();
                 Add(digest, store.AttachmentPath(id)); attachments.Add(metadata);
             }
@@ -29,10 +32,11 @@ public static class ClipboardTransfer
         void Add(string hash, string path)
         {
             if (assets.ContainsKey(hash)) return;
-            if (new FileInfo(path).Length > 32 * 1024 * 1024) throw new InvalidDataException("One clipboard file exceeds 32 MiB.");
+            if (assets.Count >= MaximumFiles) throw new InvalidDataException("Copy up to 64 distinct files at once. Select fewer files and copy again.");
+            if (new FileInfo(path).Length > MaximumAssetBytes) throw new InvalidDataException("One clipboard file exceeds 32 MiB.");
             var bytes = File.ReadAllBytes(path);
             if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != hash) throw new InvalidDataException("A clipboard file failed its SHA-256 check.");
-            if (assets.Values.Sum(b => (long)b.Length) + bytes.Length > 35 * 1024 * 1024) throw new InvalidDataException("Copy a smaller media selection.");
+            if (assets.Values.Sum(b => (long)b.Length) + bytes.Length > MaximumAssetBytes) throw new InvalidDataException("Copy up to 32 MiB of files at once. Select fewer files and copy again.");
             assets.Add(hash, bytes);
         }
     }
@@ -41,20 +45,50 @@ public static class ClipboardTransfer
     {
         if (Encoding.UTF8.GetByteCount(source.ToJsonString()) > Maximum) throw new InvalidDataException("Clipboard content exceeds 48 MiB.");
         var document = RichDocument.Clone(source);
+        var hasBundle = document.ContainsKey("omarchy_clipboard");
         var bundle = document["omarchy_clipboard"] as JsonObject; document.Remove("omarchy_clipboard"); RichDocument.Validate(document);
         var media = Spans(document).Where(s => s.ContainsKey("image") || s.ContainsKey("attachment")).ToArray();
-        if (media.Length == 0) return new(document, null);
-        if (bundle == null || bundle["version"]?.GetValue<int>() != 1) throw new InvalidDataException("Media clipboard data is missing its verified file bundle. Copy the selection again.");
+        if (bundle == null)
+        {
+            if (hasBundle || media.Length != 0) throw new InvalidDataException("Media clipboard data is missing its verified file bundle. Copy the selection again.");
+            return new(document, null);
+        }
+        JsonArray assetItems, attachmentItems;
+        try
+        {
+            if (bundle["version"]?.GetValue<int>() is not (0 or 1) || bundle["assets"] is not JsonArray incomingAssets || bundle["attachments"] is not JsonArray incomingAttachments)
+                throw new InvalidDataException("Unsupported or malformed clipboard bundle. Copy the selection again.");
+            assetItems = incomingAssets; attachmentItems = incomingAttachments;
+        }
+        catch (InvalidOperationException error) { throw new InvalidDataException("Unsupported clipboard bundle version. Copy the selection again.", error); }
+        if (assetItems.Count > MaximumFiles || attachmentItems.Count > MaximumFiles)
+            throw new InvalidDataException("Paste up to 64 distinct files and 64 attachments at once. Copy a smaller selection; your draft is unchanged.");
+        if (assetItems.Any(item => item is not JsonObject) || attachmentItems.Any(item => item is not JsonObject))
+            throw new InvalidDataException("Clipboard file metadata is malformed. Copy the selection again.");
         var assets = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         long total = 0;
-        foreach (var item in (bundle["assets"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var item in assetItems.OfType<JsonObject>())
         {
-            var hash = item["hash"]?.GetValue<string>() ?? ""; var data = item["data"]?.GetValue<string>() ?? "";
+            var hash = RequiredString(item, "hash"); var data = RequiredString(item, "data");
             if (data.Length > 32 * 1024 * 1024 * 4 / 3 + 4) throw new InvalidDataException("Clipboard file exceeds 32 MiB.");
             var bytes = Convert.FromBase64String(data); total += bytes.Length;
-            if (total > Maximum || bytes.Length > 32 * 1024 * 1024 || Convert.ToHexStringLower(SHA256.HashData(bytes)) != hash || !assets.TryAdd(hash, bytes)) throw new InvalidDataException("Clipboard asset checksum, size or identity is invalid.");
+            if (total > MaximumAssetBytes || bytes.Length > MaximumAssetBytes) throw new InvalidDataException("Paste up to 32 MiB of files at once. Copy a smaller selection; your draft is unchanged.");
+            if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != hash || !assets.TryAdd(hash, bytes)) throw new InvalidDataException("Clipboard asset checksum or identity is invalid.");
         }
-        var attachments = (bundle["attachments"] as JsonArray ?? []).OfType<JsonObject>().ToDictionary(a => a["id"]!.GetValue<string>(), StringComparer.Ordinal);
+        var attachments = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        foreach (var item in attachmentItems.OfType<JsonObject>())
+        {
+            var id = RequiredString(item, "id"); RequiredString(item, "hash"); RequiredString(item, "name"); RequiredString(item, "mime");
+            try
+            {
+                if (item["size"] is null || item["size"]!.GetValueKind() != System.Text.Json.JsonValueKind.Number)
+                    throw new InvalidDataException("Clipboard attachment size is missing or malformed.");
+                _ = System.Text.Json.JsonSerializer.Deserialize<ulong>(item["size"]!.ToJsonString());
+            }
+            catch (System.Text.Json.JsonException error) { throw new InvalidDataException("Clipboard attachment size is invalid.", error); }
+            if (!attachments.TryAdd(id, item)) throw new InvalidDataException("Clipboard attachment identity is duplicated. Copy the selection again.");
+        }
+        if (media.Length == 0) return new(document, null);
         foreach (var span in media)
         {
             if (span["image"]?.GetValue<string>() is { } hash && !assets.ContainsKey(hash)) throw new InvalidDataException("Clipboard image bytes are missing.");
@@ -95,5 +129,7 @@ public static class ClipboardTransfer
         }
         finally { Directory.Delete(stage, true); }
     }
+    private static string RequiredString(JsonObject item, string key) => item[key] is JsonValue value && value.TryGetValue<string>(out var text)
+        ? text : throw new InvalidDataException("Clipboard file metadata is missing or malformed. Copy the selection again.");
     private static IEnumerable<JsonObject> Spans(JsonObject document) => RichDocument.Leaves(document).SelectMany(b => (b["spans"] as JsonArray ?? []).OfType<JsonObject>());
 }

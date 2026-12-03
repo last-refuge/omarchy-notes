@@ -1,0 +1,91 @@
+{
+  "copied_source_bytes_unchanged": true,
+  "files": {
+    "orca-x11-narration.jsonl": {
+      "source": "avalonia/artifacts/native-parity/feature-parity-completion/orca-generated-1627781-1702565.jsonl",
+      "bytes": 26072,
+      "sha256": "6c31dbfacdbe0541240c3b8f3a71abd938e5451a3d97124fb4768ec8ee933627"
+    },
+    "orca-x11-narration.status.json": {
+      "source": "avalonia/artifacts/native-parity/feature-parity-completion/orca-generated-1627781-1702565.status.json",
+      "bytes": 912,
+      "sha256": "d6a7254d9fd6a1913d85c8b21ba61cc67797922b8d09ecd2638657d1bf140f0d"
+    },
+    "orca-auto-no-keyboard.jsonl": {
+      "source": "avalonia/artifacts/native-parity/feature-parity-completion/orca-generated-1627781-1631254.jsonl",
+      "bytes": 4290,
+      "sha256": "9b0e66a7e327e8c050dcfcad4d3619ce956a8e8d81332daeab301f5406bc1d8e"
+    },
+    "orca-auto-no-keyboard.status.json": {
+      "source": "avalonia/artifacts/native-parity/feature-parity-completion/orca-generated-1627781-1631254.status.json",
+      "bytes": 690,
+      "sha256": "5def6f9d332fd9e38b6e5fde2217e96fd359878840228d4e115e3ec27d9feed1"
+    },
+    "reader-app-pid.json": {
+      "source": "avalonia/artifacts/native-parity/feature-parity-completion/reader-app-pid.json",
+      "bytes": 290,
+      "sha256": "73515e3a164bc82b4963eb23392197e403f65f4163d4ed9378b1a6d1a4488f16"
+    }
+  },
+  "modifier_release": {
+    "source_sha256": "b510fb7d454f7679f2fbd7d595d53e3a3cbda995514d9688dc56ceb0728e68fe",
+    "portable_file": "private-modifier-release.json",
+    "transformation": "Removed only screenshot_png_b64; step and exact owned-window observation retained."
+  },
+  "observed": {
+    "utterances": [
+      "Alpha beta.",
+      "l",
+      "p",
+      "Alpha beta.",
+      "Second line.",
+      "Alpha beta.",
+      "Second line.",
+      "left control",
+      "Alpha beta.",
+      "Third line.",
+      "left control",
+      "n",
+      "i",
+      "h",
+      "a",
+      "o",
+      "space",
+      "Note paragraph entry Third line.\u4f60\u597d",
+      "Screen reader off."
+    ],
+    "owned_key_rows": 28,
+    "owned_pressed_keysyms": [
+      65363,
+      65363,
+      65364,
+      65362,
+      65507,
+      65367,
+      65507,
+      32,
+      110,
+      105,
+      104,
+      97,
+      111,
+      32
+    ],
+    "owned_key_modifiers": [
+      0,
+      4
+    ],
+    "engine_stopped": true,
+    "raw_owned_key_count_matches_status": true,
+    "processed_utterance_rows": 19,
+    "generated_object_rows": 1,
+    "status_utterances_recorded_counts_both_kinds": 20,
+    "raw_presentation_record_count_matches_status": true
+  },
+  "capture_scope": "Complete raw/status copied after controller confirmed owned processes stopped. Separate exact29-row narration prefix remains unchanged; later IME and shutdown events remain in full raw.",
+  "test_log": {
+    "file": "editor-accessibility-motion-tests.log",
+    "sha256": "365ccd05648c8f401d9406126cf483b398f23cac03ce3b9aab38bf2d061a2f5a",
+    "observed_result": "67 passed, zero failed/skipped, Release"
+  }
+}

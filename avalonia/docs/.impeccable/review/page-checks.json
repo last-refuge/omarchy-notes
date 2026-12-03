@@ -1,0 +1,421 @@
+{
+  "status": "passed",
+  "page": "/home/jason/coding/omarchy-notes/avalonia/docs/STACK-EFFICIENCY.html",
+  "sha256": "19c867f462b53d7bb8ab59fc443bd8435736f96cb5961bb28a426397a4d48ee8",
+  "structure": {
+    "html_ids": 60,
+    "chapter_destinations": 10,
+    "local_links_checked": 31,
+    "missing_links": [],
+    "remote_rendering_resources": []
+  },
+  "measurements": {
+    "successful_build_commands": 132,
+    "expected_compiler_failures": 10,
+    "runtime_operation_groups": 39,
+    "measured_native_launches": 22,
+    "native_transitions": 600,
+    "frozen_source_inputs": 333,
+    "paired_build_phase_groups": 45
+  },
+  "calculator": {
+    "profile_count": 5,
+    "reference_days": {
+      "debug-ui-roslyn-server": {
+        "csharp_seconds_saved_for_reference_day": 34.52790715993615,
+        "at_50_percent_blocking": 17.263953579968074,
+        "at_zero_percent_blocking": 0
+      },
+      "debug-ui": {
+        "csharp_seconds_saved_for_reference_day": -9.427525760547724,
+        "at_50_percent_blocking": -4.713762880273862,
+        "at_zero_percent_blocking": 0
+      },
+      "release-ui": {
+        "csharp_seconds_saved_for_reference_day": 484.33217450859956,
+        "at_50_percent_blocking": 242.16608725429978,
+        "at_zero_percent_blocking": 0
+      },
+      "debug-cli": {
+        "csharp_seconds_saved_for_reference_day": -47.72401696041925,
+        "at_50_percent_blocking": -23.862008480209624,
+        "at_zero_percent_blocking": 0
+      },
+      "release-cli": {
+        "csharp_seconds_saved_for_reference_day": 143.01267395028844,
+        "at_50_percent_blocking": 71.50633697514422,
+        "at_zero_percent_blocking": 0
+      }
+    }
+  },
+  "scope": "Static structure and frozen evidence identity. Rendered keyboard/theme/responsive interactions need browser verification.",
+  "redesign": {
+    "required_controls_and_sections": 27,
+    "operation_rows": 39,
+    "build_modes": [
+      "debug",
+      "release",
+      "warm"
+    ],
+    "calculator_browser_reference_cases": [
+      {
+        "profile": "debug-ui-roslyn-server",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 100,
+        "saved_seconds": 34.52790715993615,
+        "rust_seconds": 118.45714132039575,
+        "csharp_seconds": 83.9292341604596
+      },
+      {
+        "profile": "debug-ui-roslyn-server",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 50,
+        "saved_seconds": 17.263953579968074,
+        "rust_seconds": 118.45714132039575,
+        "csharp_seconds": 83.9292341604596
+      },
+      {
+        "profile": "debug-ui-roslyn-server",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 0,
+        "saved_seconds": 0.0,
+        "rust_seconds": 118.45714132039575,
+        "csharp_seconds": 83.9292341604596
+      },
+      {
+        "profile": "debug-ui",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 100,
+        "saved_seconds": -9.427525760547724,
+        "rust_seconds": 118.45714132039575,
+        "csharp_seconds": 127.88466708094347
+      },
+      {
+        "profile": "debug-ui",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 50,
+        "saved_seconds": -4.713762880273862,
+        "rust_seconds": 118.45714132039575,
+        "csharp_seconds": 127.88466708094347
+      },
+      {
+        "profile": "debug-ui",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 0,
+        "saved_seconds": -0.0,
+        "rust_seconds": 118.45714132039575,
+        "csharp_seconds": 127.88466708094347
+      },
+      {
+        "profile": "release-ui",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 100,
+        "saved_seconds": 484.33217450859956,
+        "rust_seconds": 612.3356475698529,
+        "csharp_seconds": 128.00347306125332
+      },
+      {
+        "profile": "release-ui",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 50,
+        "saved_seconds": 242.16608725429978,
+        "rust_seconds": 612.3356475698529,
+        "csharp_seconds": 128.00347306125332
+      },
+      {
+        "profile": "release-ui",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 0,
+        "saved_seconds": 0.0,
+        "rust_seconds": 612.3356475698529,
+        "csharp_seconds": 128.00347306125332
+      },
+      {
+        "profile": "debug-cli",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 100,
+        "saved_seconds": -47.72401696041925,
+        "rust_seconds": 78.19358415988972,
+        "csharp_seconds": 125.91760112030897
+      },
+      {
+        "profile": "debug-cli",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 50,
+        "saved_seconds": -23.862008480209624,
+        "rust_seconds": 78.19358415988972,
+        "csharp_seconds": 125.91760112030897
+      },
+      {
+        "profile": "debug-cli",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 0,
+        "saved_seconds": -0.0,
+        "rust_seconds": 78.19358415988972,
+        "csharp_seconds": 125.91760112030897
+      },
+      {
+        "profile": "release-cli",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 100,
+        "saved_seconds": 143.01267395028844,
+        "rust_seconds": 270.04094341013115,
+        "csharp_seconds": 127.0282694598427
+      },
+      {
+        "profile": "release-cli",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 50,
+        "saved_seconds": 71.50633697514422,
+        "rust_seconds": 270.04094341013115,
+        "csharp_seconds": 127.0282694598427
+      },
+      {
+        "profile": "release-cli",
+        "counts": {
+          "clean": 0,
+          "app": 40,
+          "core": 10,
+          "noop": 10
+        },
+        "blocking_percent": 0,
+        "saved_seconds": 0.0,
+        "rust_seconds": 270.04094341013115,
+        "csharp_seconds": 127.0282694598427
+      },
+      {
+        "profile": "debug-ui-roslyn-server",
+        "counts": {
+          "clean": 0,
+          "app": 0,
+          "core": 0,
+          "noop": 0
+        },
+        "blocking_percent": 100,
+        "saved_seconds": 0.0,
+        "rust_seconds": 0.0,
+        "csharp_seconds": 0.0
+      }
+    ],
+    "build_chart_browser_reference_cases": {
+      "ui/release": {
+        "rust_seconds": 9.689561609993689,
+        "csharp_seconds": 2.4710195190273225,
+        "rust_phase": "release_ui_edit",
+        "csharp_phase": "release_ui_edit",
+        "mode_scope": "Release"
+      },
+      "ui/debug": {
+        "rust_seconds": 2.267779359011911,
+        "csharp_seconds": 2.4916357530164532,
+        "rust_phase": "debug_ui_edit",
+        "csharp_phase": "debug_ui_edit",
+        "mode_scope": "Debug"
+      },
+      "ui/warm": {
+        "rust_seconds": 2.267779359011911,
+        "csharp_seconds": 1.5722291500132997,
+        "rust_phase": "debug_ui_edit",
+        "csharp_phase": "roslyn_server_ui_edit",
+        "mode_scope": "Rust cached Debug / C# persistent Roslyn Debug"
+      },
+      "clean/release": {
+        "rust_seconds": 237.06521315898863,
+        "csharp_seconds": 6.776421198010212,
+        "rust_phase": "release_clean_build",
+        "csharp_phase": "release_clean_build",
+        "mode_scope": "Release"
+      },
+      "clean/debug": {
+        "rust_seconds": 72.29296352999518,
+        "csharp_seconds": 6.756606604001718,
+        "rust_phase": "debug_clean_build",
+        "csharp_phase": "debug_clean_build",
+        "mode_scope": "Debug"
+      },
+      "clean/warm": {
+        "rust_seconds": 72.29296352999518,
+        "csharp_seconds": 6.756606604001718,
+        "rust_phase": "debug_clean_build",
+        "csharp_phase": "debug_clean_build",
+        "mode_scope": "Baseline Debug clean, servers off; persistent warm clean was not measured"
+      },
+      "core/release": {
+        "rust_seconds": 22.214691383007448,
+        "csharp_seconds": 2.002124865015503,
+        "rust_phase": "release_core_edit",
+        "csharp_phase": "release_core_edit",
+        "mode_scope": "Release"
+      },
+      "core/debug": {
+        "rust_seconds": 2.534714918001555,
+        "csharp_seconds": 1.916396907006856,
+        "rust_phase": "debug_core_edit",
+        "csharp_phase": "debug_core_edit",
+        "mode_scope": "Debug"
+      },
+      "core/warm": {
+        "rust_seconds": 2.534714918001555,
+        "csharp_seconds": 1.2200864990008995,
+        "rust_phase": "debug_core_edit",
+        "csharp_phase": "roslyn_server_core_edit",
+        "mode_scope": "Rust cached Debug / C# persistent Roslyn Debug"
+      },
+      "app/release": {
+        "rust_seconds": 1.1321940060006455,
+        "csharp_seconds": 2.446639428992057,
+        "rust_phase": "release_app_edit",
+        "csharp_phase": "release_app_edit",
+        "mode_scope": "Release"
+      },
+      "app/debug": {
+        "rust_seconds": 1.2611904299992602,
+        "csharp_seconds": 2.4424591040005907,
+        "rust_phase": "debug_app_edit",
+        "csharp_phase": "debug_app_edit",
+        "mode_scope": "Debug"
+      },
+      "app/warm": {
+        "rust_seconds": 1.2611904299992602,
+        "csharp_seconds": 2.0007773629913572,
+        "rust_phase": "debug_app_edit",
+        "csharp_phase": "roslyn_server_app_edit",
+        "mode_scope": "Rust cached Debug / C# persistent Roslyn Debug"
+      },
+      "noop/release": {
+        "rust_seconds": 0.2606269340030849,
+        "csharp_seconds": 0.9141443650005385,
+        "rust_phase": "release_noop",
+        "csharp_phase": "release_noop",
+        "mode_scope": "Release"
+      },
+      "noop/debug": {
+        "rust_seconds": 0.23988177799037658,
+        "csharp_seconds": 0.9055267890216783,
+        "rust_phase": "debug_noop",
+        "csharp_phase": "debug_noop",
+        "mode_scope": "Debug"
+      },
+      "noop/warm": {
+        "rust_seconds": 0.23988177799037658,
+        "csharp_seconds": 0.8839203169918619,
+        "rust_phase": "debug_noop",
+        "csharp_phase": "roslyn_server_noop",
+        "mode_scope": "Rust cached Debug / C# persistent Roslyn Debug"
+      },
+      "test/release": {
+        "rust_seconds": 0.4808130279998295,
+        "csharp_seconds": 2.0868987489957362,
+        "rust_phase": "core_edit_test_loop",
+        "csharp_phase": "core_edit_test_loop",
+        "mode_scope": "Fixed Debug, servers off; mode must be disabled or explicitly qualified"
+      },
+      "test/debug": {
+        "rust_seconds": 0.4808130279998295,
+        "csharp_seconds": 2.0868987489957362,
+        "rust_phase": "core_edit_test_loop",
+        "csharp_phase": "core_edit_test_loop",
+        "mode_scope": "Fixed Debug, servers off; mode must be disabled or explicitly qualified"
+      },
+      "test/warm": {
+        "rust_seconds": 0.4808130279998295,
+        "csharp_seconds": 2.0868987489957362,
+        "rust_phase": "core_edit_test_loop",
+        "csharp_phase": "core_edit_test_loop",
+        "mode_scope": "Fixed Debug, servers off; mode must be disabled or explicitly qualified"
+      },
+      "error/release": {
+        "rust_seconds": 0.3148677560093347,
+        "csharp_seconds": 2.1250237119966187,
+        "rust_phase": "compiler_error_feedback",
+        "csharp_phase": "compiler_error_feedback",
+        "mode_scope": "Fixed Debug, servers off; mode must be disabled or explicitly qualified"
+      },
+      "error/debug": {
+        "rust_seconds": 0.3148677560093347,
+        "csharp_seconds": 2.1250237119966187,
+        "rust_phase": "compiler_error_feedback",
+        "csharp_phase": "compiler_error_feedback",
+        "mode_scope": "Fixed Debug, servers off; mode must be disabled or explicitly qualified"
+      },
+      "error/warm": {
+        "rust_seconds": 0.3148677560093347,
+        "csharp_seconds": 2.1250237119966187,
+        "rust_phase": "compiler_error_feedback",
+        "csharp_phase": "compiler_error_feedback",
+        "mode_scope": "Fixed Debug, servers off; mode must be disabled or explicitly qualified"
+      }
+    },
+    "browser_followup": "Controller verifies actual data-saved-seconds/rust-seconds/csharp-seconds against these references, plus theme persistence/navigation/search."
+  }
+}

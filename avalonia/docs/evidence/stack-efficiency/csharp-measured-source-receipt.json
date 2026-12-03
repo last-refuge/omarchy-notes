@@ -1,0 +1,5 @@
+{
+  "tar_sha256": "93fac45e932d70c377323062be004edea38bb0a32692a8200bc18ef8ac022806",
+  "gzip_sha256": "a53ad3e2eba0e72ca011aa3cc17097eba0d1af213acc6b74a56e6c4ca51d324f",
+  "scope": "Verbatim measured333-file completed-parity product snapshot; docs/benchmarks/caches/outputs excluded."
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "private-dbus",
+    "pid": 1869858,
+    "exit_code": 0
+  },
+  {
+    "name": "nested-hyprland",
+    "pid": 1869859,
+    "exit_code": 0
+  },
+  {
+    "name": "private-atspi-registry",
+    "pid": 1870039,
+    "exit_code": -15
+  },
+  {
+    "name": "private-cua-driver",
+    "pid": 1870040,
+    "exit_code": -15
+  },
+  {
+    "name": "private-cua-x11-driver",
+    "pid": 1870041,
+    "exit_code": -15
+  }
+]

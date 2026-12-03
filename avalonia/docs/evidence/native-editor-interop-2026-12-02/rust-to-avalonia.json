@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "snapshot": "avalonia/artifacts/native-parity/large-editor-final/clipboard-958059-182538502604776/snapshot.json",
+  "library": "/tmp/nava-0zruy7tu/clipboard-interop/avalonia-target",
+  "note_id": "1ad71730-5d5e-43b2-b2d2-6d84435609a8",
+  "revision": 2,
+  "blocks": 6,
+  "fresh_attachments": {
+    "e1d18dce-d894-44b2-b544-8f4610968ec1": {
+      "hash": "d7449961543b028f75a5778a6cbcfb8d3b7ea2dfe66da1efc60d9747f4fc4803",
+      "name": "Q3 roadmap draft.pdf",
+      "mime": "application/pdf",
+      "size": 9600
+    }
+  },
+  "checks": [
+    "actual native rich MIME offer",
+    "marks/links/checklist/merged-table/unknown attributes",
+    "committed destination body",
+    "image and attachment SHA-256 bytes",
+    "fresh attachment identities"
+  ]
+}

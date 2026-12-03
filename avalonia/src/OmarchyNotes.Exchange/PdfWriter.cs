@@ -31,11 +31,16 @@ internal sealed class PdfWriter : IDisposable
     }
     sealed record Piece(Face Face, string Text, JsonObject Style, float Width, byte Level, int Start, int Length) { public bool Rtl => (Level & 1) != 0; }
     sealed record Line(List<Piece> Pieces, float Width, bool RightToLeft);
+    sealed record StyledLine(Line Line, float Size);
+    sealed record Image(string Path, float Width, float Height);
+    sealed record Content(float Height, float Indent, Line? Text = null, float Size = 0, Image? Image = null, List<StyledLine>? Card = null, bool Quote = false, string? Marker = null);
+    sealed record CellContent(Content Content, int Start, int Units);
     readonly Dictionary<string, Face> fonts = [];
     readonly Dictionary<(string Style, string Cluster), Face> matches = [];
     readonly SKDocument document;
     readonly SKPaint paint = new() { IsAntialias = true, Color = new SKColor(32, 32, 32) };
     readonly Func<JsonObject, string?>? imagePath;
+    readonly Func<JsonObject, JsonObject?>? attachmentInfo;
     readonly float pageWidth, pageHeight;
     SKCanvas canvas = null!;
     float y;
@@ -44,17 +49,18 @@ internal sealed class PdfWriter : IDisposable
     const float Margin = 48;
     float Width => pageWidth - 2 * Margin;
 
-    PdfWriter(string path, string title, string paper, Func<JsonObject, string?>? imagePath)
+    PdfWriter(string path, string title, string paper, Func<JsonObject, string?>? imagePath, Func<JsonObject, JsonObject?>? attachmentInfo)
     {
         (pageWidth, pageHeight) = paper.ToLowerInvariant() switch { "a4" => (595.28f, 841.89f), "letter" or "us-letter" => (612f, 792f), _ => throw new ArgumentException("PDF paper must be a4 or letter.", nameof(paper)) };
         this.imagePath = imagePath;
-        document = SKDocument.CreatePdf(path, new SKDocumentPdfMetadata { Title = title, Creator = "Omarchy Notes C# / SkiaSharp + HarfBuzz", RasterDpi = 144 }) ?? throw new IOException("Could not create PDF.");
+        this.attachmentInfo = attachmentInfo;
+        document = SKDocument.CreatePdf(path, new SKDocumentPdfMetadata { Title = title, Creator = "Omarchy Notes C# / SkiaSharp + HarfBuzz", RasterDpi = 144, EncodingQuality = SKDocumentPdfMetadata.DefaultEncodingQuality }) ?? throw new IOException("Could not create PDF.");
         NewPage();
     }
-    public static void Write(JsonObject source, string path, string title, string paper, Func<JsonObject, string?>? imagePath)
+    public static void Write(JsonObject source, string path, string title, string paper, Func<JsonObject, string?>? imagePath, Func<JsonObject, JsonObject?>? attachmentInfo = null)
     {
         OperationCancellation.Check(); OmarchyNotes.Core.RichDocument.Validate(source);
-        using var pdf = new PdfWriter(path, title, paper, imagePath);
+        using var pdf = new PdfWriter(path, title, paper, imagePath, attachmentInfo);
         foreach (var block in DocumentExchange.Objects(source["blocks"])) pdf.Block(block);
         pdf.EndPage(); pdf.document.Close();
     }
@@ -183,8 +189,20 @@ internal sealed class PdfWriter : IDisposable
             piece.Face.Font.SetScale((int)Math.Round(size * 64), (int)Math.Round(size * 64)); piece.Face.Font.Shape(buffer);
             var infos = buffer.GlyphInfos; var positions = buffer.GlyphPositions; using var font = new SKFont(piece.Face.Typeface, size); using var builder = new SKTextBlobBuilder();
             if (DocumentExchange.ObjectsMarks(piece.Style).Contains("italic") && piece.Face.Typeface.FontStyle.Slant == SKFontStyleSlant.Upright) font.SkewX = -.2f;
-            var run = builder.AllocatePositionedRun(font, infos.Length); var glyphs = run.Glyphs; var offsets = run.Positions; float advance = 0;
-            for (var i = 0; i < infos.Length; i++) { if ((i & 255) == 0) OperationCancellation.Check(); glyphs[i] = (ushort)infos[i].Codepoint; offsets[i] = new SKPoint(advance + positions[i].XOffset / 64f, -positions[i].YOffset / 64f); advance += positions[i].XAdvance / 64f; }
+            var utf8 = Encoding.UTF8.GetBytes(piece.Text);
+            var byteOffsets = new uint[piece.Text.Length + 1]; var utf16Offset = 0; uint byteOffset = 0;
+            foreach (var rune in piece.Text.EnumerateRunes())
+            {
+                for (var unit = 0; unit < rune.Utf16SequenceLength; unit++) byteOffsets[utf16Offset++] = byteOffset;
+                byteOffset += (uint)rune.Utf8SequenceLength;
+            }
+            byteOffsets[^1] = byteOffset;
+            // HarfBuzz's AddUtf16 clusters index UTF-16 units; SkPDF text-run
+            // clusters index UTF-8 bytes. Keep the exact glyphs/positions while
+            // supplying original source text for ligature and script mappings.
+            var run = builder.AllocatePositionedTextRun(font, infos.Length, utf8.Length); run.SetText(utf8);
+            var glyphs = run.Glyphs; var offsets = run.Positions; var clusters = run.Clusters; float advance = 0;
+            for (var i = 0; i < infos.Length; i++) { if ((i & 255) == 0) OperationCancellation.Check(); glyphs[i] = (ushort)infos[i].Codepoint; clusters[i] = byteOffsets[checked((int)infos[i].Cluster)]; offsets[i] = new SKPoint(advance + positions[i].XOffset / 64f, -positions[i].YOffset / 64f); advance += positions[i].XAdvance / 64f; }
             var marks = DocumentExchange.ObjectsMarks(piece.Style).ToHashSet();
             if (marks.Contains("highlight")) { paint.Color = new SKColor(255, 238, 153); canvas.DrawRect(x, baseline - size, piece.Width, size * 1.3f, paint); }
             paint.Color = new SKColor(32, 32, 32); using var blob = builder.Build(); canvas.DrawText(blob, x, baseline, paint);
@@ -194,78 +212,167 @@ internal sealed class PdfWriter : IDisposable
             x += piece.Width;
         }
     }
-    void Text(IEnumerable<JsonObject> spans, float size, float indent = 0, bool quote = false)
+    List<Content> ContentOf(JsonObject block, float width, int[] counters, float bodySize = 11.5f)
     {
-        foreach (var line in Layout(spans, Width - indent, size))
+        OperationCancellation.Check();
+        var kind = DocumentExchange.S(block, "type");
+        if (kind == "table") throw new InvalidDataException("Nested tables cannot be exported yet. Move the inner table outside its cell.");
+        if (kind != "list") Array.Clear(counters);
+        var size = kind == "heading" ? DocumentExchange.N(block, "level", 1) switch { 1 => bodySize * 2, 2 => bodySize * 1.56f, _ => bodySize * 1.3f } : bodySize;
+        var indent = kind == "list" ? Math.Min(120, DocumentExchange.N(block, "indent") * 14) + 16 : kind == "quote" ? 14 : 0;
+        var available = width - indent;
+        if (available < 30) throw new InvalidDataException("This table or list is too narrow to print. Reduce its columns or indentation.");
+        var result = new List<Content>(); var text = new List<JsonObject>();
+        void TextLines(IEnumerable<JsonObject> spans)
+        {
+            if (kind == "heading") spans = spans.Select(span =>
+            {
+                var copy = (JsonObject)span.DeepClone(); var marks = new JsonArray(DocumentExchange.ObjectsMarks(span).Where(m => m != "bold").Append("bold").Select(m => (JsonNode)JsonValue.Create(m)!).ToArray()); copy["marks"] = marks; return copy;
+            });
+            foreach (var line in Layout(spans, available, size)) result.Add(new Content(size * 1.55f, indent, line, size, Quote: kind == "quote"));
+        }
+        void Flush() { if (text.Count > 0) { TextLines(text); text.Clear(); } }
+        foreach (var span in DocumentExchange.Objects(block["spans"]))
         {
             OperationCancellation.Check();
-            var height = size * 1.55f; Ensure(height);
-            if (quote) { paint.Color = new SKColor(170, 132, 65); canvas.DrawRect(Margin + indent - 12, y - 2, 2, height, paint); }
-            DrawPieces(line.Pieces, line.RightToLeft ? pageWidth - Margin - line.Width : Margin + indent, y + size, size); y += height;
+            if (span["text"] is not null) { text.Add(span); continue; }
+            Flush();
+            if (span["image"] is not null && imagePath is not null)
+            {
+                var path = imagePath(span) ?? throw new InvalidDataException("An image is unavailable for PDF export.");
+                using var codec = SKCodec.Create(path) ?? throw new InvalidDataException("Image could not be decoded for PDF.");
+                if (codec.Info.Width > 16384 || codec.Info.Height > 16384 || (long)codec.Info.Width * codec.Info.Height > 64_000_000) throw new InvalidDataException("PDF image exceeds the decoded pixel limit.");
+                var scale = Math.Min(1f, Math.Min(available / codec.Info.Width, 240f / codec.Info.Height));
+                var image = new Image(path, codec.Info.Width * scale, codec.Info.Height * scale);
+                result.Add(new Content(image.Height + 8, indent, Image: image, Quote: kind == "quote"));
+                var alt = DocumentExchange.S(span, "alt");
+                if (alt.Length > 0) TextLines([new JsonObject { ["text"] = alt }]);
+            }
+            else if (span["attachment"] is not null && attachmentInfo?.Invoke(span) is { } metadata)
+            {
+                var lines = new List<StyledLine>();
+                lines.AddRange(Layout([new JsonObject { ["text"] = DocumentExchange.S(metadata, "name", "Attached file"), ["marks"] = new JsonArray("bold") }], available - 12, 10).Select(line => new StyledLine(line, 10)));
+                var description = $"Attached file · {DocumentExchange.S(metadata, "mime")} · {metadata["size"]} bytes · contents not included";
+                lines.AddRange(Layout([new JsonObject { ["text"] = description }], available - 12, 8).Select(line => new StyledLine(line, 8)));
+                result.Add(new Content(lines.Sum(line => line.Size * 1.55f) + 12, indent, Card: lines, Quote: kind == "quote"));
+            }
+            else TextLines([new JsonObject { ["text"] = DocumentExchange.S(span, "alt", DocumentExchange.S(span, "name", span["image"] is not null ? "[Image]" : "[Attached file]")) }]);
+        }
+        Flush();
+        if (result.Count == 0) TextLines([new JsonObject { ["text"] = "" }]);
+        if (kind == "list")
+        {
+            var level = Math.Clamp(DocumentExchange.N(block, "indent"), 0, 16); Array.Clear(counters, level + 1, 16 - level);
+            var marker = DocumentExchange.S(block, "list") switch { "ordered" => $"{++counters[level]}.", "check" => DocumentExchange.B(block, "checked") ? "[x]" : "[ ]", _ => "•" };
+            result[0] = result[0] with { Marker = marker, Size = result[0].Size == 0 ? size : result[0].Size };
+        }
+        result.Add(new Content(size * .45f, 0)); return result;
+    }
+    void DrawContent(Content item, float left, float top, float width)
+    {
+        OperationCancellation.Check();
+        var x = left + item.Indent; var available = width - item.Indent;
+        if (item.Quote) { paint.Color = new SKColor(170, 132, 65); canvas.DrawRect(x - 12, top, 2, item.Height, paint); }
+        if (item.Marker is not null) DrawPieces(Shape(item.Marker, new JsonObject(), item.Size), x - 16, top + item.Size, item.Size);
+        if (item.Text is { } line) DrawPieces(line.Pieces, line.RightToLeft ? left + width - line.Width : x, top + item.Size, item.Size);
+        if (item.Image is { } image)
+        {
+            using var codec = SKCodec.Create(image.Path) ?? throw new InvalidDataException("Image could not be decoded for PDF.");
+            if (codec.Info.Width > 16384 || codec.Info.Height > 16384 || (long)codec.Info.Width * codec.Info.Height > 64_000_000) throw new InvalidDataException("PDF image exceeds the decoded pixel limit.");
+            using var bitmap = SKBitmap.Decode(codec) ?? throw new InvalidDataException("Image could not be decoded for PDF.");
+            canvas.DrawBitmap(bitmap, new SKRect(x, top, x + image.Width, top + image.Height));
+        }
+        if (item.Card is { } card)
+        {
+            paint.Color = new SKColor(245, 245, 245); canvas.DrawRect(x, top, available, item.Height, paint);
+            paint.Color = new SKColor(155, 155, 155); paint.Style = SKPaintStyle.Stroke; paint.StrokeWidth = .5f; canvas.DrawRect(x, top, available, item.Height, paint); paint.Style = SKPaintStyle.Fill;
+            var baseline = top + 6;
+            foreach (var row in card) { DrawPieces(row.Line.Pieces, row.Line.RightToLeft ? x + available - 6 - row.Line.Width : x + 6, baseline + row.Size, row.Size); baseline += row.Size * 1.55f; }
         }
     }
     void Block(JsonObject block)
     {
-        OperationCancellation.Check();
-        if (DocumentExchange.S(block, "type") != "list") Array.Clear(ordered);
-        if (DocumentExchange.S(block, "type") == "table") { Table(block); return; }
-        var size = DocumentExchange.S(block, "type") == "heading" ? DocumentExchange.N(block, "level", 1) switch { 1 => 23f, 2 => 18f, _ => 15f } : 11.5f;
-        var spans = DocumentExchange.Objects(block["spans"]).ToArray(); var indent = DocumentExchange.S(block, "type") == "list" ? Math.Min(120, DocumentExchange.N(block, "indent") * 14) + 16 : DocumentExchange.S(block, "type") == "quote" ? 14 : 0;
-        if (DocumentExchange.S(block, "type") == "list") { Ensure(size * 1.55f); var level = Math.Clamp(DocumentExchange.N(block, "indent"), 0, 16); Array.Clear(ordered, level + 1, 16 - level); var marker = DocumentExchange.S(block, "list") switch { "ordered" => $"{++ordered[level]}.", "check" => DocumentExchange.B(block, "checked") ? "[x]" : "[ ]", _ => "•" }; DrawPieces(Shape(marker, new JsonObject(), size), Margin + indent - 16, y + size, size); }
-        foreach (var span in spans)
+        if (DocumentExchange.S(block, "type") == "table") { Array.Clear(ordered); Table(block); return; }
+        foreach (var item in ContentOf(block, Width, ordered))
         {
-            OperationCancellation.Check();
-            if (span["image"] is null || imagePath is null) continue;
-            var path = imagePath(span); if (path is null) continue;
-            using var codec = SKCodec.Create(path) ?? throw new InvalidDataException("Image could not be decoded for PDF.");
-            if (codec.Info.Width > 16384 || codec.Info.Height > 16384 || (long)codec.Info.Width * codec.Info.Height > 64_000_000) throw new InvalidDataException("PDF image exceeds the decoded pixel limit.");
-            using var bitmap = SKBitmap.Decode(codec); var scale = Math.Min(1f, Math.Min(Width / bitmap.Width, 240f / bitmap.Height)); var height = bitmap.Height * scale; Ensure(height + 8); canvas.DrawBitmap(bitmap, new SKRect(Margin, y, Margin + bitmap.Width * scale, y + height)); y += height + 8;
+            if (item.Text is not null || item.Image is not null || item.Card is not null) { Ensure(item.Height); DrawContent(item, Margin, y, Width); }
+            // A trailing paragraph gap may overflow without creating an empty page.
+            y += item.Height;
         }
-        Text(spans, size, indent, DocumentExchange.S(block, "type") == "quote"); y += size * .45f;
     }
     void Table(JsonObject table)
     {
-        var rows = DocumentExchange.N(table, "rows"); var columns = DocumentExchange.N(table, "columns"); var columnWidth = Width / columns;
-        var size = Math.Clamp(columnWidth * .6f, 3, 9); var unit = size * 1.6f;
+        var rows = DocumentExchange.N(table, "rows"); var columns = DocumentExchange.N(table, "columns");
+        if (columns > 8) throw new InvalidDataException("PDF tables support up to eight columns. Split this table before exporting.");
+        var columnWidth = Width / columns; const float unit = 14.4f;
         var rowUnits = Enumerable.Repeat(2, rows).ToArray();
         var cells = DocumentExchange.Objects(table["cells"]).Select(cell =>
         {
             OperationCancellation.Check();
-            var spans = new List<JsonObject>();
-            foreach (var leaf in DocumentExchange.Walk(DocumentExchange.Objects(cell["blocks"]).ToArray()).Where(b => DocumentExchange.S(b, "type") != "table"))
+            var contents = new List<CellContent>(); var used = 1; var counters = new int[17];
+            foreach (var block in DocumentExchange.Objects(cell["blocks"]))
             {
-                if (DocumentExchange.S(leaf, "type") == "list") spans.Add(new JsonObject { ["text"] = DocumentExchange.S(leaf, "list") == "check" ? DocumentExchange.B(leaf, "checked") ? "[x] " : "[ ] " : "• " });
-                spans.AddRange(DocumentExchange.Objects(leaf["spans"])); spans.Add(new JsonObject { ["text"] = "\n" });
+                foreach (var item in ContentOf(block, columnWidth * DocumentExchange.N(cell, "colSpan", 1) - 12, counters, 9))
+                {
+                    var units = Math.Max(1, (int)Math.Ceiling(item.Height / unit)); contents.Add(new CellContent(item, used, units)); used = checked(used + units);
+                }
             }
-            if (spans.Count != 0) spans.RemoveAt(spans.Count - 1);
-            return (Row: DocumentExchange.N(cell, "row"), Col: DocumentExchange.N(cell, "col"), Rows: DocumentExchange.N(cell, "rowSpan", 1), Cols: DocumentExchange.N(cell, "colSpan", 1), Lines: Layout(spans, columnWidth * DocumentExchange.N(cell, "colSpan", 1) - 4, size));
+            return (Row: DocumentExchange.N(cell, "row"), Col: DocumentExchange.N(cell, "col"), Rows: DocumentExchange.N(cell, "rowSpan", 1), Cols: DocumentExchange.N(cell, "colSpan", 1), Contents: contents, Units: used + 1);
         }).ToArray();
         foreach (var cell in cells.OrderBy(c => c.Rows))
         {
-            var allocated = rowUnits.Skip(cell.Row).Take(cell.Rows).Sum(); if (allocated < cell.Lines.Count) rowUnits[cell.Row + cell.Rows - 1] += cell.Lines.Count - allocated;
+            var allocated = rowUnits.Skip(cell.Row).Take(cell.Rows).Sum(); if (allocated < cell.Units) rowUnits[cell.Row + cell.Rows - 1] += cell.Units - allocated;
         }
         var starts = new int[rows + 1]; for (var r = 0; r < rows; r++) starts[r + 1] = checked(starts[r] + rowUnits[r]);
-        var offset = 0;
-        while (offset < starts[^1])
+        void DrawBand(int offset, int end, float at)
         {
-            OperationCancellation.Check();
-            Ensure(unit); var capacity = Math.Max(1, (int)Math.Floor((pageHeight - Margin - y) / unit)); var take = Math.Min(capacity, starts[^1] - offset);
             foreach (var cell in cells)
             {
-                OperationCancellation.Check();
-                var top = starts[cell.Row]; var bottom = starts[cell.Row + cell.Rows]; var from = Math.Max(offset, top); var to = Math.Min(offset + take, bottom); if (from >= to) continue;
-                var left = Margin + cell.Col * columnWidth; var right = left + cell.Cols * columnWidth; var fragment = new SKRect(left, y + (from - offset) * unit, right, y + (to - offset) * unit);
+                var top = starts[cell.Row]; var bottom = starts[cell.Row + cell.Rows]; var from = Math.Max(offset, top); var to = Math.Min(end, bottom); if (from >= to) continue;
+                var left = Margin + cell.Col * columnWidth; var right = left + cell.Cols * columnWidth; var fragment = new SKRect(left, at + (from - offset) * unit, right, at + (to - offset) * unit);
                 if (cell.Row == 0) { paint.Color = new SKColor(245, 245, 245); paint.Style = SKPaintStyle.Fill; canvas.DrawRect(fragment, paint); }
                 paint.Color = new SKColor(155, 155, 155); paint.Style = SKPaintStyle.Stroke; paint.StrokeWidth = .5f; canvas.DrawRect(fragment, paint); paint.Style = SKPaintStyle.Fill;
                 canvas.Save(); canvas.ClipRect(fragment);
-                for (var line = from - top; line < Math.Min(cell.Lines.Count, to - top); line++)
+                foreach (var item in cell.Contents)
                 {
-                    var content = cell.Lines[line];
-                    DrawPieces(content.Pieces, content.RightToLeft ? right - 2 - content.Width : left + 2, y + (top + line - offset) * unit + size + 1, size);
+                    var first = top + item.Start;
+                    if (first >= offset && first + item.Units <= end) DrawContent(item.Content, left + 6, at + (first - offset) * unit, right - left - 12);
                 }
                 canvas.Restore();
             }
-            y += take * unit; offset += take; if (offset < starts[^1]) { EndPage(); NewPage(); }
+        }
+        var offset = 0;
+        while (offset < starts[^1])
+        {
+            OperationCancellation.Check(); Ensure(unit);
+            var repeatedHeader = false;
+            if (offset >= starts[1] && y <= Margin + .1f && cells.Where(c => c.Row == 0).All(c => c.Rows == 1))
+            {
+                var headerHeight = starts[1] * unit;
+                if (headerHeight >= (pageHeight - Margin * 2) / 2) throw new InvalidDataException("The table header is too tall to repeat. Shorten its first row.");
+                DrawBand(0, starts[1], y); y += headerHeight; repeatedHeader = true;
+            }
+            var capacity = Math.Max(1, (int)Math.Floor((pageHeight - Margin - y) / unit)); var end = Math.Min(offset + capacity, starts[^1]);
+            // Every content item occupies whole shared units. Move a page cut
+            // before any image/card/text line it would otherwise slice in half.
+            var changed = true;
+            while (changed && end > offset)
+            {
+                changed = false;
+                foreach (var cell in cells) foreach (var item in cell.Contents)
+                {
+                    var first = starts[cell.Row] + item.Start; var last = first + item.Units;
+                    if (first < end && last > end) { end = Math.Max(offset, first); changed = true; }
+                }
+            }
+            if (end == offset)
+            {
+                if (repeatedHeader || y <= Margin + .1f) throw new InvalidDataException("An image, attachment or connected table content is taller than a PDF page. Split this cell before exporting.");
+                EndPage(); NewPage(); continue;
+            }
+            DrawBand(offset, end, y);
+            y += (end - offset) * unit; offset = end;
+            if (offset < starts[^1]) { EndPage(); NewPage(); }
         }
         y += 8;
     }

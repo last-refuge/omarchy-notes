@@ -1,0 +1,36 @@
+{
+  "orca_pid": 1702565,
+  "app_pid": 1627781,
+  "engine_activated": true,
+  "object_events": 35,
+  "owned_object_events": 34,
+  "presentation_calls": 22,
+  "owned_presentations": 20,
+  "filtered_presentations": 2,
+  "generated_object_calls": 1,
+  "utterances_recorded": 20,
+  "audio_transport": "disabled",
+  "keyboard_events": 32,
+  "owned_keyboard_events": 28,
+  "filtered_keyboard_events": 4,
+  "diagnostic_rows": 62,
+  "diagnostic_rows_dropped": 0,
+  "diagnostic_errors": 0,
+  "keyboard_backend_requested": "x11",
+  "orca_wayland_display_set": false,
+  "orca_x11_display": ":1",
+  "focus_pid": 1627781,
+  "atspi_device_type": null,
+  "keyboard_watcher_ids": [
+    0,
+    0
+  ],
+  "last_live_atspi_device_type": "AtspiDeviceX11",
+  "last_live_keyboard_watcher_ids": [
+    37,
+    38
+  ],
+  "monotonic_ns": 186456036676233,
+  "last_owned_event_type": "object:children-changed:add",
+  "engine_stopped": true
+}

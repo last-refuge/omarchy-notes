@@ -1,0 +1,336 @@
+{
+  "title": "Rust vs C#, measured.",
+  "deck": "The same notes app in GPUI and Avalonia. Build times, native behavior, storage costs—and what they tell us about working with an LLM agent.",
+  "date": "3 December 2026",
+  "short_title": "The cost of a stack",
+  "opening": {
+    "headline": "A much faster clean build. A much closer working day.",
+    "paragraphs": [
+      "C# cuts a clean Release build from 237 seconds to 6.8 seconds on this machine. Once the caches are warm, everyday Debug work is closer. Rust returns the measured focused test and intentional compile error sooner; a warm C# compiler builds the measured UI change sooner.",
+      "That is a useful advantage for C#, especially for clean builds and optimized builds. It does not tell us how long the agent spent designing, debugging or reviewing either app. Those costs were not measured."
+    ],
+    "takeaway": "Build speed gives C# a clear win in some workflows. The evidence does not establish a total LLM productivity win.",
+    "metrics": [
+      {
+        "value": "35×",
+        "label": "Faster clean Release build with C#",
+        "scope": "Three empty-output builds per stack; SDK already installed."
+      },
+      {
+        "value": "34.5 s",
+        "label": "Less waiting in an assumed warm Debug day",
+        "scope": "40 UI edits, 10 core rebuilds and 10 no-ops; C# compiler already warm; no cleans."
+      },
+      {
+        "value": "174 ms",
+        "label": "Rust opens the small library",
+        "scope": "C# takes 799 ms. Fresh process, warm caches, requested-note pixels."
+      }
+    ]
+  },
+  "navigation": [
+    {
+      "id": "verdict",
+      "number": "01",
+      "label": "The answer"
+    },
+    {
+      "id": "builds",
+      "number": "02",
+      "label": "Build & check"
+    },
+    {
+      "id": "workday",
+      "number": "03",
+      "label": "Your working day"
+    },
+    {
+      "id": "native",
+      "number": "04",
+      "label": "Open, switch, close"
+    },
+    {
+      "id": "memory",
+      "number": "05",
+      "label": "Memory & CPU"
+    },
+    {
+      "id": "internals",
+      "number": "06",
+      "label": "Inside the app"
+    },
+    {
+      "id": "shipping",
+      "number": "07",
+      "label": "What ships"
+    },
+    {
+      "id": "agent",
+      "number": "08",
+      "label": "What this says about the agent"
+    },
+    {
+      "id": "method",
+      "number": "09",
+      "label": "Method & evidence"
+    }
+  ],
+  "reading_paths": {
+    "quick": "Start with the answer, then change the working-day assumptions.",
+    "deep": "Follow each chapter for the runtime results, implementation differences and measurement limits.",
+    "table_label": "Open the full measurements",
+    "evidence_label": "Inspect the evidence",
+    "back_to_top": "Back to the question"
+  },
+  "sections": {
+    "builds": {
+      "eyebrow": "Compilation",
+      "title": "Where C# saves time",
+      "lede": "The largest gap appears when the compiler has to start over. Small cached checks tell a different story.",
+      "paragraphs": [
+        "Clean Release builds took 237.065 seconds in Rust and 6.776 seconds in C#, using medians of three runs. A presentation-code change took 9.690 seconds in Rust and 2.471 seconds in C#.",
+        "Debug UI builds were 2.268 seconds in Rust and 2.492 seconds in C# with compiler servers off. Keeping the C# compiler warm brought that UI build to 1.572 seconds.",
+        "Rust completed the selected core edit-and-test loop in 0.481 seconds; C# took 2.087 seconds with servers off. This is one focused regression test. It says nothing about equal coverage across the full test suites."
+      ],
+      "notes": [
+        "The app-entry edit changes a literal in the thin CLI entry point. The UI edit changes presentation code. The core edit changes an implementation literal without changing the public API. These runs measure what gets rebuilt after a change; feature design and debugging were not timed.",
+        "Rust’s UI cargo check took 0.679 seconds after an initial 40.024-second metadata setup. It produces metadata rather than a runnable executable, so it has its own row.",
+        "C# receives precompiled Avalonia, Skia and HarfBuzz packages. Rust builds GPUI, WGPU and bundled SQLite from source. That distribution difference is part of the stack choice. The 35× result is not an isolated comparison of the two language compilers."
+      ],
+      "detail_title": "Read the whole build matrix",
+      "caption": "Lower times are faster. Server state, profile and sample count stay beside each result."
+    },
+    "workday": {
+      "eyebrow": "The working loop",
+      "title": "Count the builds you actually make",
+      "lede": "A clean build is expensive. It may also be rare. Change the mix below to see how much waiting the measured differences would save you.",
+      "paragraphs": [
+        "With 40 UI edits,10 core rebuilds and 10 no-ops, a zero-clean Release day saves 484.3 seconds with C#. The same Debug day saves 34.5 seconds with warm Roslyn. With compiler servers off, Rust saves 9.4 seconds.",
+        "These are assumed command counts. They are not a record of the agent’s day. If other useful work hides half the compiler wait, halve the result.",
+        "A hundred invocations of the measured focused edit-and-test command save Rust 160.6 seconds over server-disabled C#. Count those separately from full executable builds; running the test does not also imply a GUI rebuild."
+      ],
+      "controls": {
+        "profile": "Build workflow",
+        "clean": "Clean builds",
+        "ui": "UI changes",
+        "cli": "CLI changes",
+        "core": "Core changes",
+        "noop": "Unchanged builds",
+        "blocking": "Share of the wait that blocks work",
+        "reset": "Reset assumptions"
+      },
+      "output_label": "Build waiting saved per assumed day",
+      "assumption_note": "Warm Roslyn excludes one-time server setup. Its clean-build input uses the measured server-disabled clean build; incremental inputs use the persistent compiler. That service reached about 607 MiB RSS.",
+      "default_note": "The default is a warm Debug workflow with no clean builds."
+    },
+    "native": {
+      "eyebrow": "At the window",
+      "title": "Open a note. Switch notes. Close the app.",
+      "lede": "Rust reaches the ordinary note sooner. Once both apps are running, the transition medians are much closer.",
+      "paragraphs": [
+        "The two-note library opened in 174 ms with Rust and 799 ms with C#. With 10,000 notes, the figures were 258 ms and 1,099 ms. Starting on the 3,000-paragraph note narrowed the gap to 857 ms and 1,139 ms.",
+        "Ordinary note switches had medians of 81.1 ms and 87.4 ms in the small library, then 78.0 ms and 90.6 ms at 10,000 notes. Rust/C# medians for the large-to-ordinary alternating workload were 119.5 ms and 105.7 ms.",
+        "The observed close interval was 32/47 ms for Rust/C# at 10,000 notes and 125/48 ms in the large-note case. These are clean closes. An immediate close with an unsaved draft was not timed."
+      ],
+      "timing_definition": "Startup ends when the requested note’s pixels match a stable reference. Switch time includes the CLI client, existing-instance request and pixel check. These are native-window observations in a nested X 11/XWayland session, with warm OS caches. They are not physical-display timestamps.",
+      "tail": {
+        "title": "An early stall remains unexplained",
+        "body": "The small-library Rust run recorded a strict-reference p95 of 1,813.7 ms, driven by early transitions. C# recorded 112.2 ms. The Rust 10,000-note run had p95 of 88.6 ms; a later Rust-only diagnostic completed ten transitions in 64–98 ms without reproducing the stall. The slow-frame difference was not captured. Delayed visible content and a temporary reference mismatch remain possible explanations.",
+        "conclusion": "The original samples stay in the results. They do not establish a two-second Rust UI characteristic."
+      },
+      "close_note": "Close timing starts at an observed Ctrl+Q server notification and ends at observed process exit. Polling is nominally 5 ms, with actual gaps retained. The two-note run predates this observer, so its close cells stay blank. Roughly five seconds of Cua setup in the raw command timings is excluded from app-close comparisons.",
+      "sample_note": "22 measured fresh-process launches.600 transitions. Startup n=5 per stack for the small library and n=3 for each larger case. Each transition distribution contains 100 sequential transitions in one process."
+    },
+    "memory": {
+      "eyebrow": "Resource use",
+      "title": "Memory has more than one ledger",
+      "lede": "Rust uses less process memory in the ordinary-note cases. The large-note workload brings the two close together.",
+      "paragraphs": [
+        "Process PSS was 66.2 MiB for Rust and 152.0 MiB for C# in the two-note library. At 10,000 notes it was 130.9 MiB and 190.1 MiB. After large-note switching, both were about 260 MiB.",
+        "C# had smaller driver-reported graphics-buffer snapshots. Those buffers can be shared and overlap other memory accounts. Adding them to PSS would create a misleading total.",
+        "Idle CPU was 0.60%/0.35%,1.55%/0.35% and 3.75%/0.30% of one logical core for Rust/C# in the small,10k and large cases. Each figure comes from one 20-second idle interval. It is not a battery-life measurement."
+      ],
+      "definitions": [
+        {
+          "term": "PSS",
+          "definition": "Resident memory divided proportionally between processes that share pages."
+        },
+        {
+          "term": "RSS",
+          "definition": "Resident pages counted for a process, including shared pages."
+        },
+        {
+          "term": "Graphics buffers",
+          "definition": "Driver-reported allocations, shown separately because shared buffers prevent a simple RAM sum."
+        }
+      ],
+      "build_note": "The warm C# compiler is a separate development service. Its roughly 607 MiB RSS is not application RAM."
+    },
+    "internals": {
+      "eyebrow": "Production operations",
+      "title": "The implementation leaves a larger mark than the language label",
+      "lede": "Rust leads many parsing, search and export measurements. C#’s large-note edit path does much less work per change.",
+      "paragraphs": [
+        "Large-document parsing and validation took 2.68 ms in Rust and 19.33 ms in C#. Opening and validating 10,000 notes took 78.70 ms and 150.45 ms. A 200-result prefix search took 28.84 ms and 39.71 ms.",
+        "Typical durable saves were close:1.11 ms for Rust and 1.36 ms for C#. C# imported the 32 MiB attachment in 71.05 ms; Rust took 95.65 ms. Closed backup of 10,050 notes plus that attachment took 165.55 ms in Rust and 462.64 ms in C#."
+      ],
+      "editing": {
+        "title": "A small edit, very different history",
+        "rust_value": "5.52 ms",
+        "csharp_value": "0.015 ms",
+        "metric": "Select a stable leaf and insert one character in the large document",
+        "body": "C# keeps indexed leaves and records the changed leaf for undo. This Rust path retains whole-document state. In this fixture, Rust reaches its history-memory limit after 9 undo entries; C# retains 100. Both make exactly 100 edits and restore identical edited text after their retained undo/redo sequence.",
+        "scope": "This is the document model. Input delivery, layout, paint and persistence callbacks are outside the timer. It is not a typing-speed ratio."
+      },
+      "qualifications": [
+        {
+          "title": "Attachment saves do different work",
+          "body": "C# rehashes referenced attachment bytes on each save. The corresponding Rust save performs different validation. Their timings include those different choices."
+        },
+        {
+          "title": "PDF publication has a durability difference",
+          "body": "Rust explicitly syncs the temporary file and containing directory. C# closes and renames without an explicit sync in this path. Matching export workflows do not establish the same crash-durability guarantee."
+        },
+        {
+          "title": "SQLite versions differ",
+          "body": "Rust uses bundledSQLite 3.46.0. C# uses systemSQLite 3.54.1. Query and storage results describe the deployed stacks, including that difference."
+        },
+        {
+          "title": "Rendered-frame targets are still missed",
+          "body": "The current Avalonia software-framebuffer run measured large editing p95 of 35.289 ms against 33 ms, and scrolling p95 of 18.032 ms against 8 ms. GPUI’s headless scene builder stops at a different boundary, so these figures cannot produce a Rust/C# render-speed ratio."
+        }
+      ],
+      "table_title": "All 39 production operations",
+      "table_caption": "Median of three fresh-process medians. Repeated operations within one process are not independent trials. See each row’s scope before comparing it.",
+      "verification": "Six processes completed the 39 operation groups. Edited-text hashes matched in every pair.30 PDFs passed structure and marker checks;18 source, backup and restored-library checks passed."
+    },
+    "shipping": {
+      "eyebrow": "Deployment",
+      "title": "What has to reach the user?",
+      "lede": "C# is the smaller payload when the shared runtime is already there. A self-contained C# package carries that runtime with it.",
+      "paragraphs": [
+        "The fully stripped Rust executable occupies 41.031 MiB. The Linux C# framework-dependent publish occupies 28.196 MiB without PDBs. Its untrimmed self-contained publish occupies 106.951 MiB.",
+        "The installed shared.NET runtime occupies 78.481 MiB, with another 0.312 MiB for hostfxr and a small launcher. Both stacks still depend on system libraries.",
+        "These are uncompressed payload bytes. They are not complete installer sizes or the full closure of system dependencies. The C# builds use no NativeAOT, ReadyToRun, trimming or single-file packaging."
+      ]
+    },
+    "agent": {
+      "eyebrow": "The original question",
+      "title": "Does C# make the agent more efficient?",
+      "lede": "It removes a large amount of waiting from clean and optimized builds. The evidence for total development time stops there.",
+      "paragraphs": [
+        "The normal cached Debug loop is close enough that build speed alone does not settle the choice. The answer changes with the mix of UI builds, core changes, focused tests and unchanged checks.",
+        "The C# version inherited the Rust behavior, schema, fixtures and release decisions. Rust had already followed an earlier Qt app. Neither port was a controlled trial from the same starting point.",
+        "No paired record measures active reasoning time, tokens, review defects, retries or human intervention. Source lines and commit dates cannot fill those gaps. Both versions needed custom editor, persistence and platform work."
+      ],
+      "decision": {
+        "title": "Choose around the work you repeat",
+        "items": [
+          {
+            "when": "Frequent clean or Release builds",
+            "answer": "C# has a substantial measured advantage."
+          },
+          {
+            "when": "Cached Debug work",
+            "answer": "The gap is small and changes with the workflow."
+          },
+          {
+            "when": "Fast focused checks and short-lived commands",
+            "answer": "Rust has useful measured advantages."
+          },
+          {
+            "when": "Large-note model editing",
+            "answer": "The current C# history implementation is much cheaper."
+          },
+          {
+            "when": "Total LLM delivery cost",
+            "answer": "Still unmeasured. No percentage advantage is established."
+          }
+        ],
+        "closing": "For this project, switching stacks solely to save the agent time is a weaker case than the clean-build ratio suggests. Build waiting, framework fit and runtime behavior deserve separate weight."
+      },
+      "source_census": {
+        "label": "The source surface",
+        "rows": [
+          {
+            "scope": "Rust first-party source, including embedded tests and diagnostics",
+            "files": 131,
+            "physical_lines": 45106,
+            "utf8_bytes": 1698140
+          },
+          {
+            "scope": "C# first-party application source",
+            "files": 45,
+            "physical_lines": 6928,
+            "utf8_bytes": 473718
+          },
+          {
+            "scope": "C# tests and fault host",
+            "files": 23,
+            "physical_lines": 2765,
+            "utf8_bytes": 210010
+          },
+          {
+            "scope": "C# vendored bridge, runtime and generator",
+            "files": 187,
+            "physical_lines": 17331,
+            "utf8_bytes": 687192
+          }
+        ],
+        "note": "These are physical text lines. Test placement, compressed statement layout, copied upstream code and framework reuse differ. The counts describe the source surface; they are not a productivity or quality ratio."
+      }
+    },
+    "method": {
+      "eyebrow": "How to read the study",
+      "title": "The measurements have boundaries",
+      "lede": "The sources were frozen, the workloads were synthetic, and the Rust installation and live profiles were left alone.",
+      "paragraphs": [
+        "All runs used one Intel Core Ultra X7 358H machine with 16 logical CPUs and about 62.3 GiB RAM, on Linux 7.3.6-1-omarchy. Builds used four scheduler jobs with all 16 CPUs available.",
+        "The build study contains 132 successful timed commands and 10 verified intentional compiler failures. Release clean builds have three samples; the initial Debug build has one. UI edits have three repeats; app/core loops have five.",
+        "The first Rust clean build used a denser memory sampler. Keeping all three samples gives 237.065 seconds; omitting that first run gives 239.724 seconds. Both readings preserve the clean-build conclusion.",
+        "Native startup uses a fresh process with warm OS, font and GPU caches. A strict pixel reference checks the requested note. Polling and readback are included. GUI transitions use a CLI client and the app’s instance protocol.",
+        "The core probes retain normal JIT and GC settings. Bounded warmups do not guarantee fully optimized tiered-JIT steady state. Exact text, media, backup and PDF checks accompany the timings."
+      ],
+      "not_tested": [
+        "Reboot-cold launch or physical display latency",
+        "Sustained GPU frame rate, energy use or battery life",
+        "Cross-platform behavior or the normal native-Wayland startup path",
+        "A 1 GiB media corpus or a long-duration leak test",
+        "NativeAOT, ReadyToRun, linker tuning, hot reload or language-server workflows",
+        "Matched agent tasks with logged time, token cost and independent review"
+      ],
+      "sources": {
+        "rust": "Rust 1.1.0 · 248c22716dd0cf6fdf0940e8fc0b68b254821aa9",
+        "csharp": "Completed parity worktree · 333 product-input files · inventory 8763a319adf255331baeea53745d66ae89b0b30525be9af8a7825414d8d37e4a",
+        "toolchains": "rustc/cargo 1.99.0 · .NET SDK 10.0.404 · runtime 10.0.15",
+        "frameworks": "GPUI a8468907 · Avalonia 12.2.1 · SkiaSharp 3.119.4 · HarfBuzzSharp 8.3.1.1"
+      },
+      "sampler_note": "The first Rust clean build used about 101 CPU seconds in the denser observer, outside command CPU. Later samples used a lighter 250 ms RSS / 1 s PSS policy. Sampled peaks are lower bounds; shared RSS pages can be counted more than once. Subsecond samples are unsuitable for peak-memory rankings."
+    }
+  },
+  "terms": {
+    "clean": "Compiled outputs are absent. The compiler and SDK are already installed; dependency restoration is recorded separately.",
+    "incremental": "Rebuild after one compiled source change, keeping the existing build outputs and dependency caches.",
+    "no_op": "Run the build command with no source changes.",
+    "p95": "95% of the recorded values are at or below this value. It describes this sample, not a general probability for all users.",
+    "warm": "Previously used code, fonts, packages or data may remain cached. The scope is stated beside the result."
+  },
+  "ui_copy": {
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "theme_system": "Use device setting",
+    "search_placeholder": "Find a measurement",
+    "search_empty": "No measurements match. Try a shorter term or clear the filter.",
+    "clear_search": "Clear filter",
+    "details_open": "Show details",
+    "details_close": "Hide details",
+    "all_measurements": "All measurements",
+    "raw_data": "Raw data",
+    "download_csv": "Download CSV",
+    "read_method": "Read the method",
+    "contents": "On this page",
+    "menu_open": "Open contents",
+    "menu_close": "Close contents",
+    "skip_link": "Skip to the report"
+  }
+}

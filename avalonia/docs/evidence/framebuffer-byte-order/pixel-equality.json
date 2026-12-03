@@ -1,0 +1,7 @@
+{
+  "same_application_sha256": "c6d67230f1062decb8bf0f8d0294f25e1b2ae531eba9c33518abe55b0f8d855b",
+  "first_png_byte_identical": true,
+  "first_png_sha256": "d60889848a2183d46e00ab28552df825f3825ee82510e441c412d0c8c71ea05f",
+  "default_rgba_unchanged": true,
+  "quality": "Both 1440x960 8-bit-per-channel premultiplied software frames; only byte order differs."
+}

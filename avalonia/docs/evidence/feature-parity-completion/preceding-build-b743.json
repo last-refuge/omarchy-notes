@@ -1,0 +1,18 @@
+{
+  "git_head": "88f87b908c05b7c23d43a0487a7affd63e9b6a9b",
+  "source_condition": "Uncommitted completed Avalonia feature-parity worktree; exact source manifest and binary hashes identify the candidate. Rust source untouched.",
+  "tests": {
+    "Core": 25,
+    "Editor": 76,
+    "App": 59,
+    "total": 160,
+    "failures": 0,
+    "skipped": 0
+  },
+  "hashes": {
+    "omarchy-notes-avalonia.dll": "b743ef7c381463935e0f6d0ff2da68983c1c3dbbf10d308a811edbafcfe2fbe3",
+    "OmarchyNotes.Core.dll": "a5a7c4e89a898d2fe11f71971b1a1a47bd8ffedb20e7b80ddca7675390af5445",
+    "OmarchyNotes.Exchange.dll": "a0605ba2861c7187b893f84ac9a05b3c84493aa82d3d2e7273b28dcd138cb781",
+    "Avalonia.FreeDesktop.AtSpi.dll": "574921a7de0ffa51c523026ec920607e8d7d5a593e0462586583b225349294d5"
+  }
+}

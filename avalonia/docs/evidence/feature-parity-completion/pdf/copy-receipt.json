@@ -1,0 +1,63 @@
+{
+  "source": "/tmp/avalonia-pdf-clusters-parity-final",
+  "copied_bytes_unchanged": true,
+  "exchange_sha256": "a0605ba2861c7187b893f84ac9a05b3c84493aa82d3d2e7273b28dcd138cb781",
+  "scope": "Metadata/extracted text copied after focused9/9 run. Full PDFs/rasters remain original controller-reviewed artifacts; no new export/raster tests executed by documentation owner.",
+  "files": {
+    "a4-images.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/a4-images.txt",
+      "bytes": 372,
+      "sha256": "b680af130cf06fa35ef028ea9f85ac869d6a7d83a733b1c03d0f3f90a088bd43"
+    },
+    "a4-qpdf.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/a4-qpdf.txt",
+      "bytes": 242,
+      "sha256": "819c737abe3fecec8b9528ec56e4c21aabd649433f20ba22b3d61fa0eb7c38b0"
+    },
+    "a4.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/a4.txt",
+      "bytes": 6302,
+      "sha256": "03500357df40556ccda7ee33944385295bfa25067de43288b7cc9082a6adaf04"
+    },
+    "letter-images.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/letter-images.txt",
+      "bytes": 372,
+      "sha256": "b680af130cf06fa35ef028ea9f85ac869d6a7d83a733b1c03d0f3f90a088bd43"
+    },
+    "letter-qpdf.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/letter-qpdf.txt",
+      "bytes": 246,
+      "sha256": "6d170881ef64eddad65ce0306f783a9a50b72343b92f1581fdde8a089f061fc0"
+    },
+    "letter.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/letter.txt",
+      "bytes": 6395,
+      "sha256": "b8a61d58c2d09fbe9f892be9f00454f6e87836132f9439ad5976c7655d3db62f"
+    },
+    "logical-source-map-qpdf.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/logical-source-map-qpdf.txt",
+      "bytes": 252,
+      "sha256": "877729294fba77aeb8289083f71be99cc11de5e2464b7def9ff368d909bfa20b"
+    },
+    "logical-source-map.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/logical-source-map.txt",
+      "bytes": 274,
+      "sha256": "4c2d9c8d8d71956fcacf84d62b4415aa4ef5ce580df1eb0dfbcfd5497242d64c"
+    },
+    "mapping-raster-comparison.json": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/mapping-raster-comparison.json",
+      "bytes": 1667,
+      "sha256": "46bafa7f480065f6de38313fba0be8845a87062c086d93d2c09dd144a2cb68c9"
+    },
+    "receipt.txt": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/pdf-media-parity/receipt.txt",
+      "bytes": 46,
+      "sha256": "df6eede06bc218ee8c4329341667dedf759a0a32ea4ee47fdf24270ccf697bc0"
+    },
+    "result.json": {
+      "source": "/tmp/avalonia-pdf-clusters-parity-final/result.json",
+      "bytes": 850,
+      "sha256": "ef813cd99fdeaccbafa52862944ab47f866a18bf57e66aff64fa557224f71722"
+    }
+  }
+}

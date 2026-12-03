@@ -1,0 +1,85 @@
+  OmarchyNotes.Core -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Core/bin/Release/net10.0/OmarchyNotes.Core.dll
+  OmarchyNotes.Exchange -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Exchange/bin/Release/net10.0/OmarchyNotes.Exchange.dll
+  Generator -> /home/jason/coding/omarchy-notes/avalonia/vendor/atspi/Generator/bin/Release/net10.0/OmarchyNotes.DBus.Generator.dll
+  AtSpi -> /home/jason/coding/omarchy-notes/avalonia/vendor/atspi/bin/Release/net10.0/Avalonia.FreeDesktop.AtSpi.dll
+  OmarchyNotes.Avalonia -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll
+  OmarchyNotes.Editor.Tests -> /home/jason/coding/omarchy-notes/avalonia/tests/OmarchyNotes.Editor.Tests/bin/Release/net10.0/OmarchyNotes.Editor.Tests.dll
+Test run for /home/jason/coding/omarchy-notes/avalonia/tests/OmarchyNotes.Editor.Tests/bin/Release/net10.0/OmarchyNotes.Editor.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.10]   Discovering: OmarchyNotes.Editor.Tests
+[xUnit.net 00:00:00.23]   Discovered:  OmarchyNotes.Editor.Tests
+[xUnit.net 00:00:00.35]   Starting:    OmarchyNotes.Editor.Tests
+  Passed OmarchyNotes.Editor.Tests.DirectPresenterTests.WrappedCaretRevealAndCompositionUseTheOuterDocumentViewport [471 ms]
+  Passed OmarchyNotes.Editor.Tests.ViewportSelectionTests.ParagraphMenuIsCreatedOnRequestAndStillFormatsTheSelectedText [82 ms]
+  Passed OmarchyNotes.Editor.Tests.ViewportSelectionTests.RecycledTextInputEditsItsNewParagraphAndKeepsTheOldParagraphUnchanged [88 ms]
+  Passed OmarchyNotes.Editor.Tests.ViewportSelectionTests.ScrollingDoesNotRetargetAnActiveCompositionToARecycledParagraph [78 ms]
+  Passed OmarchyNotes.Editor.Tests.ViewportSelectionTests.RecycledViewportRetainsReversedDocumentSelectionWithoutEditing [140 ms]
+  Passed OmarchyNotes.Editor.Tests.ModelCacheTests.ExactUtf8LimitIncludesUnchangedUnknownMetadataAndFailedEditKeepsCachesAndHistory [94 ms]
+  Passed OmarchyNotes.Editor.Tests.ModelCacheTests.LeafHistoryRetainsUnknownRootBlockAndRunDataThroughStructuralHistory [2 ms]
+  Passed OmarchyNotes.Editor.Tests.ModelCacheTests.CachedOffsetsStayExactAcrossLeafChangesStructuralEditsAndMixedUndoRedo [3 ms]
+  Passed OmarchyNotes.Editor.Tests.ModelCacheTests.ManyLeafEditsRetainRecentStepsWithoutChargingTheUnchangedDocumentPerStep [35 ms]
+  Passed OmarchyNotes.Editor.Tests.PasteFragmentTests.QuotationPasteKeepsNonQuotePrefixAndSuffixOutsideTheQuotation [5 ms]
+  Passed OmarchyNotes.Editor.Tests.PasteFragmentTests.EmptyTargetReceivesHeadingTableAndMediaWithoutAnInventedLeadingParagraph [1 ms]
+  Passed OmarchyNotes.Editor.Tests.PasteFragmentTests.TableAtEmptyTargetHasOnlyTheRequiredTrailingEditableParagraph [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.PasteFragmentTests.SelectionReplacementJoinsPrefixAndSuffixAndKeepsTheRustParagraphStyleRule [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.PasteFragmentTests.WholeTextSelectionRetainsTheOriginalFirstParagraphMetadataAndEmptyPasteIsANoop [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.RecyclingPaletteTests.RecycledParagraphUsesTheCurrentForegroundSelectionAndCaretPalette [71 ms]
+  Passed OmarchyNotes.Editor.Tests.CopyFragmentTests.FragmentSchemaDependsOnSelectedQuotesRatherThanUnselectedLibraryContent [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.CopyFragmentTests.SelectionWithinOneCellCopiesItsParagraphsNotTheContainingTable [1 ms]
+  Passed OmarchyNotes.Editor.Tests.CopyFragmentTests.MultiCellSelectionRetainsMergedTableAndUnknownCellMetadata [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.CopyFragmentTests.CopiedParagraphSeparatorRemainsMeaningfulAndEmptySelectionHasNoBlocks [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.KeyboardEnterAndUndoUseStructuredHistoryRatherThanNativePlainTextUndo [54 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.TypingInsideAFormattedRunPreservesUneditedRunsAndOpaqueProperties [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.UnsafeLinksAreRejectedAndSelectedLinksDoNotLoseMarks [1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.HistoryHasExplicitByteAndCountBounds [103 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.TypedMarkersHaveTheirOwnUndoStepAndQuoteUpgradeIsExplicit [1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.RepeatedGlyphNativeDiffUsesActualSelectionAndUndoRestoresTheOriginalCaret [2 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.ImageDecodeRunsOffUiAndDetachReattachKeepsTheOwnedPreviewAlive [37 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.PartialParagraphAndCrossParagraphReplacementPreservesMetadata [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.MergedTableStructureSurvivesTextAndHistoryAndStructuralTools [6 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.QuoteToolRequestsExplicitLibraryUpgradeWithoutMutatingTheDraft [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.CrossCellReplacementIsRejectedWithoutDiscardingAnyDraft [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.GraphemeDeletionDoesNotSplitCombiningMarksOrFamilyEmoji [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.VerticalNavigationKeepsColumnAcrossAnEmptyParagraphInBothDirections [66 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.NativeTextInputRendersRichRunsAndRetainsTheModelFormatting [56 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.RecentContiguousTypingCoalescesAndRedoIsInvalidatedByANewBranch [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.LightPaperTableHeadersAndHighlightedRunsHaveReadableInkContrast [10 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.LiteralFindWrapsWithoutCrossingParagraphOrCellBoundaries [3 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.RichCopyPasteRetainsMarksTablesMediaAndCreatesFreshBlockIds [6 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.EvictedEditorViewRestoresExplicitCaretTypingAndStableSelectionWithoutHistory [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.EnterListContinuationExitAndSoftBreakAreStructured [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.NativePreeditCancelRetainsCommittedSelectionAndCompositionCommitIsOneUndoStep [96 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.RustFormattingShortcutsAndWholeDocumentTypingRemainStructured [75 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.MarkSplitsOnlySelectedTextAndCaretToggleFormatsFutureTyping [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.NativeCommittedDiffRetainsStylesInsteadOfFlatteningTheBlock [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorTests.LoadAndGetterOwnTheirJsonWithoutDroppingUnknownMetadata [1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.RealBridgeTextHandlerReportsDocumentCaretSelectionAndUnicodeScalarOffsets [16 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.DocumentLinesIncludeSeparatorsSoReadingAdvancesAcrossEmptyAndNonemptyBlocks [8 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.WrappedLeafLineQueriesUseLocalLayoutIncludingItsEndBeforeTheNextBlock [18 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.NativeLeafProviderUsesActualSelectionAndRealTextLayoutGeometry [7 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.TablesExposeMergedCellCoordinatesSpansAndHeaderSemantics [7 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.ScalarConversionsRoundTripSupplementaryCombiningAndZwjWithoutSurrogateSplits [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.WireEventsDistinguishCaretNavigationSelectionAndScalarTextReplacement [5 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.DisabledRichTextReportsReadOnlyWithoutAnEditableStateAndRefusesMutations [8 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.RebindingAnUnchangedDocumentInvalidatesThePreviouslyCapturedLeafToken [5 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.AccessibilityEditsUseTheStructuredModelAndRejectStaleRevisionOrPreedit [11 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorAutomationTests.FocusedLeafRetainsFirstKeyDeltaAndReportsNavigationWithoutFalseSelection [25 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorGeometryTests.ModernClipboardOffersExactRustMimeBytesAndRichPasteKeepsTheSelectedRuns [12 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorGeometryTests.LongDocumentRealizesABoundedViewportAndRecycledParagraphsUseTheCurrentDraft [104 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorGeometryTests.PointerDragAcrossParagraphsMatchesLayoutHitTestingAndDoesNotEditTheDocument [37 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorGeometryTests.HomeAndEndUseTheActualWrappedVisualLine [29 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorGeometryTests.NativeMotionAndDeletionKeepCombiningAndZwjClustersIntactInMixedBidiText [29 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorGeometryTests.ShiftMotionContinuesAcrossParagraphsWithoutCollapsingTheDocumentSelection [21 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorMotionParityTests.DocumentWordMotionKeepsRustUnicodeSegmentBoundariesAcrossParagraphs [1 ms]
+[xUnit.net 00:00:02.60]   Finished:    OmarchyNotes.Editor.Tests
+  Passed OmarchyNotes.Editor.Tests.EditorMotionParityTests.CtrlArrowsCrossParagraphBoundariesAndExtendTheDocumentSelection [37 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorMotionParityTests.TabSelectsWholeMergedCellsAndAppendsOneUndoablePhysicalRow [2 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorMotionParityTests.AmbiguousCrossCellSelectionRejectsTabAndTableMutationWithoutLosingTheSelection [16 ms]
+  Passed OmarchyNotes.Editor.Tests.EditorMotionParityTests.RemovingTableReusesTheFollowingParagraphAndDeletingAxisSelectsTheNearestCell [< 1 ms]
+  Passed OmarchyNotes.Editor.Tests.ShapingCacheTests.MovingThePreeditInsertionCaretInvalidatesTheActualShapedRuns [13 ms]
+
+Test Run Successful.
+Total tests: 67
+     Passed: 67
+ Total time: 2.8893 Seconds

@@ -6,6 +6,7 @@ namespace OmarchyNotes.Avalonia;
 
 public sealed record Palette(uint Background, uint Foreground, uint Accent)
 {
+    public bool IsDark => Luminance(Background) < .4;
     public IBrush Editor => Brush(Background);
     public IBrush Navigation => Brush(Mix(Background, Extreme, .10));
     public IBrush List => Brush(Mix(Background, Extreme, .04));

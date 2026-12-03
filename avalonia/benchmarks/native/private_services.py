@@ -115,12 +115,21 @@ def run_orca(args, info, root, env):
     artifacts = Path(__file__).resolve().parents[2] / "artifacts"
     private_roots = (root, artifacts.resolve())
     started = app_identity(args.allowed_pid, env, private_roots)
+    # libatspi 2.62.2 chooses its direct X11 device only in the absence of
+    # WAYLAND_DISPLAY. The app and compositor environment remain unchanged.
+    # session() has already attested this process's DISPLAY/bus/socket namespace.
+    if args.keyboard_backend == "x11":
+        env = dict(env)
+        env.pop("WAYLAND_DISPLAY", None)
+        env.pop("ATSPI_USE_LEGACY_DEVICE", None)
+        env.pop("ATSPI_USE_A11Y_MANAGER_DEVICE", None)
     os.environ.clear()
     os.environ.update(env)
     # Import before executing the engine. These modules do not open a speech
     # transport; that is exclusively SpeechManager._init_server below.
-    from orca import debug, speech_manager, sound, speech_presenter, speech_generator, focus_manager, braille_presenter, event_manager, orca as engine
+    from orca import debug, speech_manager, sound, speech_presenter, speech_generator, focus_manager, braille_presenter, event_manager, input_event_manager, ax_device_manager, orca as engine
     from orca.ax_object import AXObject
+    from orca.ax_utilities_event import AXUtilitiesEvent
     from gi.repository import GLib, Atspi
 
     speech_manager.SPEECH_FACTORY_MODULES.clear()
@@ -142,11 +151,42 @@ def run_orca(args, info, root, env):
     status = {"orca_pid": os.getpid(), "app_pid": args.allowed_pid, "engine_activated": False,
               "object_events": 0, "owned_object_events": 0, "presentation_calls": 0,
               "owned_presentations": 0, "filtered_presentations": 0, "generated_object_calls": 0,
-              "utterances_recorded": 0, "audio_transport": "disabled"}
+              "utterances_recorded": 0, "audio_transport": "disabled",
+              "keyboard_events": 0, "owned_keyboard_events": 0, "filtered_keyboard_events": 0,
+              "diagnostic_rows": 0, "diagnostic_rows_dropped": 0, "diagnostic_errors": 0,
+              "keyboard_backend_requested": args.keyboard_backend,
+              "orca_wayland_display_set": "WAYLAND_DISPLAY" in os.environ,
+              "orca_x11_display": os.environ["DISPLAY"]}
+
+    def diagnostic(kind, **fields):
+        # Logs only the allowed app's events/keys. Bounded diagnostic output never
+        # changes Orca's focus, input cause, event filtering or presentation logic.
+        if status["diagnostic_rows"] >= 10000:
+            status["diagnostic_rows_dropped"] += 1
+            return
+        status["diagnostic_rows"] += 1
+        log.write(json.dumps({"monotonic_ns": time.monotonic_ns(), "kind": kind,
+                              "pid": args.allowed_pid, **fields}, ensure_ascii=False) + "\n")
+
+    def describe_owned(obj):
+        if obj is None or AXObject.get_process_id(obj) != args.allowed_pid:
+            return None
+        states = Atspi.Accessible.get_state_set(obj)
+        return {"object_key": hash(obj), "role": int(AXObject.get_role(obj)),
+                "name": AXObject.get_name(obj), "focused": states.contains(Atspi.StateType.FOCUSED),
+                "editable": states.contains(Atspi.StateType.EDITABLE),
+                "multiline": states.contains(Atspi.StateType.MULTI_LINE)}
 
     def write_status():
         focus = focus_manager.get_manager().get_locus_of_focus()
         status["focus_pid"] = AXObject.get_process_id(focus) if focus is not None else None
+        devices = ax_device_manager.get_manager()
+        device = devices._device
+        status["atspi_device_type"] = device.__gtype__.name if device is not None else None
+        status["keyboard_watcher_ids"] = [devices._key_pressed_id, devices._key_released_id]
+        if device is not None:
+            status["last_live_atspi_device_type"] = device.__gtype__.name
+            status["last_live_keyboard_watcher_ids"] = [devices._key_pressed_id, devices._key_released_id]
         status["utterances_recorded"] = count
         status["monotonic_ns"] = time.monotonic_ns()
         temporary = status_path.with_suffix(".tmp")
@@ -168,6 +208,14 @@ def run_orca(args, info, root, env):
         if AXObject.get_process_id(event.source) == args.allowed_pid:
             status["owned_object_events"] += 1
             status["last_owned_event_type"] = event.type
+            try:
+                focus = focus_manager.get_manager().get_locus_of_focus()
+                diagnostic("owned_object_event", type=event.type, detail1=event.detail1, detail2=event.detail2,
+                           source=describe_owned(event.source), locus=describe_owned(focus),
+                           source_is_locus=event.source == focus)
+            except Exception as error:
+                status["diagnostic_errors"] += 1
+                diagnostic("diagnostic_error", stage="object_event", error=type(error).__name__)
         return original_enqueue(self, event)
     event_manager.EventManager._enqueue_object_event = enqueue
     # The module constructs its singleton/listener during import, binding the
@@ -176,6 +224,32 @@ def run_orca(args, info, root, env):
     events = event_manager.get_manager()
     require(not events._script_listener_counts, "Event listener already registered before silent instrumentation")
     events._listener = Atspi.EventListener.new(events._enqueue_object_event)
+
+    original_keyboard = input_event_manager.InputEventManager.process_keyboard_event
+    def keyboard(self, device, pressed, keycode, keysym, modifiers, text):
+        status["keyboard_events"] += 1
+        result = original_keyboard(self, device, pressed, keycode, keysym, modifiers, text)
+        focus = focus_manager.get_manager().get_locus_of_focus()
+        if focus is not None and AXObject.get_process_id(focus) == args.allowed_pid:
+            status["owned_keyboard_events"] += 1
+            try:
+                diagnostic("owned_keyboard_event", pressed=pressed, keycode=keycode, keysym=keysym,
+                           modifiers=modifiers, text=text, processed=result, locus=describe_owned(focus))
+            except Exception as error:
+                status["diagnostic_errors"] += 1
+                diagnostic("diagnostic_error", stage="keyboard_event", error=type(error).__name__)
+        else:
+            status["filtered_keyboard_events"] += 1
+        return result
+    input_event_manager.InputEventManager.process_keyboard_event = keyboard
+
+    original_reason = AXUtilitiesEvent.get_text_event_reason
+    def text_reason(event):
+        result = original_reason(event)
+        if AXObject.get_process_id(event.source) == args.allowed_pid:
+            diagnostic("owned_text_event_reason", type=event.type, detail1=event.detail1, reason=str(result))
+        return result
+    AXUtilitiesEvent.get_text_event_reason = staticmethod(text_reason)
 
     def record(kind, obj, text):
         nonlocal count
@@ -245,9 +319,12 @@ def main():
     parser.add_argument("command", choices=("prepare", "run-orca", "run-fcitx"))
     parser.add_argument("--allowed-pid", type=int)
     parser.add_argument("--seconds", type=int, default=120)
+    parser.add_argument("--keyboard-backend", choices=("auto", "x11"), default="auto",
+                        help="Orca only: select libatspi's direct X11 watcher on the attested private display")
     args = parser.parse_args()
     require(__debug__, "Do not use optimized Python for private-session guards")
     require(1 <= args.seconds <= 600, "Duration must be 1..600 seconds")
+    require(args.keyboard_backend == "auto" or args.command == "run-orca", "Keyboard backend is only valid for run-orca")
     info, root, env = session(args.session_file)
     if args.command == "prepare":
         prepare(args, info, root, env)

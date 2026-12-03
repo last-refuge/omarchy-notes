@@ -1,0 +1,4 @@
+{
+  "excluded": true,
+  "reason": "Probe-only assertion requested Int64 for a returned JsonValue<Int32> blob count. Production backup completed; no application failure or source change. Fixed assertion to declared Int32 count. Restart all paired trials with final probe identity."
+}

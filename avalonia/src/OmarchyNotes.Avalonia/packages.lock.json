@@ -55,14 +55,6 @@
           "Tmds.DBus.Protocol": "0.94.1"
         }
       },
-      "Avalonia.FreeDesktop.AtSpi": {
-        "type": "Transitive",
-        "resolved": "12.2.1",
-        "contentHash": "voymEFbTDBY7C+Cob1YsRHMudT9qnRYeEWfOFM8LPjCWUoqXUhjM/cIcMs5pL4OyPhs9OQgCoE8vRfHggrXNUQ==",
-        "dependencies": {
-          "Avalonia": "12.2.1"
-        }
-      },
       "Avalonia.HarfBuzz": {
         "type": "Transitive",
         "resolved": "12.2.1",
@@ -190,6 +182,9 @@
         "type": "Transitive",
         "resolved": "0.94.1",
         "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
+      },
+      "Avalonia.FreeDesktop.AtSpi": {
+        "type": "Project"
       },
       "omarchynotes.core": {
         "type": "Project"

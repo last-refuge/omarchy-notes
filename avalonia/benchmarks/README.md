@@ -1,5 +1,59 @@
 # Isolated stack measurements
 
+For the current feature-parity working tree, `stack_efficiency_builds.py` is the
+expanded study. It freezes the actual C# product, including uncommitted new
+files, and the same pinned Rust revision into disposable copies. A prepare-only
+step makes the exact archived inputs available for independent runtime probes.
+
+```sh
+python3 avalonia/benchmarks/stack_efficiency_builds.py --output avalonia/benchmarks/runs/NEW-RUN --prepare-only
+# Run serially on a quiet machine; empty private caches require network access.
+python3 avalonia/benchmarks/stack_efficiency_builds.py --output avalonia/benchmarks/runs/NEW-RUN --resume
+python3 avalonia/benchmarks/stack_efficiency_ui.py avalonia/benchmarks/runs/NEW-RUN
+python3 avalonia/benchmarks/stack_efficiency_feedback.py avalonia/benchmarks/runs/NEW-RUN
+python3 avalonia/benchmarks/stack_efficiency_server.py avalonia/benchmarks/runs/NEW-RUN
+python3 avalonia/benchmarks/stack_efficiency_packaging.py avalonia/benchmarks/runs/NEW-RUN
+python3 avalonia/benchmarks/finalize_stack_efficiency.py avalonia/benchmarks/runs/NEW-RUN
+python3 avalonia/benchmarks/summarize_stack_efficiency.py avalonia/benchmarks/runs/NEW-RUN/report.json
+```
+
+The study uses three independent output-empty Release builds, one output-empty
+dev/Debug build, five no-op/app-edit/core-edit samples per profile, and five
+edit-plus-focused-test loops. The feedback supplement measures five expected
+compiler errors per stack, checks that no app binary was published, restores
+edited sources exactly, and measures Rust's separate `cargo check` fast path.
+Rust check produces metadata rather than a linked application. Diagnostic
+feedback ends at process exit after the error, not the first diagnostic byte.
+The unmodified third Release output remains available for native runtime tests.
+The UI supplement separately edits the actual GPUI notes-ui implementation and
+Avalonia MainWindow, rather than treating the thin Rust CLI entrypoint as normal
+UI development. Three UI samples per profile are retained. The server supplement
+measures C# with a warm Roslyn server on a unique explicit pipe and exact owned
+PID in a private temporary profile. It verifies server-use diagnostics and stops
+only that process. Its persistent-server CPU/RSS is recorded separately from
+build-child accounting; no aggregate peak-memory comparison is inferred for it.
+The packaging supplement generates RID-specific framework-dependent and
+self-contained untrimmed Linux-x64 outputs, validates base dependency versions,
+smokes both launchers, records their contents and native ELF dependencies, and
+strips two Rust executable copies without changing the retained original.
+`finalize_stack_efficiency.py` checks completed statuses, actual focused-test
+passes and original-file preservation, then publishes portable raw receipts,
+compressed logs, reproduction sources and evidence hashes under
+`docs/evidence/stack-efficiency/`.
+
+`build_resources.py` is an exec-isolated small collector, avoiding the old
+archive-controller launch memory floor described below. It reports exact
+command wall/user/system time and maximum individual-process RSS through
+`wait4`. Summed descendant RSS/PSS peaks are sampled lower bounds (by default
+RSS250ms/PSS1000ms); RSS double counts shared pages and short peaks may be missed.
+It discovers children from every owned process thread, includes subprocesses,
+and excludes the sampler. Sampling policy and sampler CPU time are retained in
+each receipt. These are descriptive workstation measurements with an observer,
+not a zero-overhead or hardware-energy measurement.
+
+The original committed-snapshot harness remains below for reproducing the
+earlier historical study.
+
 `compare_builds.py` defaults to printing a plan. It never builds or modifies the
 existing Rust checkout. A real run archives frozen Rust revision
 `248c22716dd0cf6fdf0940e8fc0b68b254821aa9` and an exact committed Avalonia

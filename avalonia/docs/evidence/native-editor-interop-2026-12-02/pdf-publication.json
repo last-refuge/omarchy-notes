@@ -1,0 +1,10 @@
+{
+  "path": "avalonia/artifacts/native-parity/large-editor-final/portal-export.pdf",
+  "sha256": "717196214085634a33c38d59de2a3938c777878aa19649b7421f58e308b1eae4",
+  "bytes": 694466,
+  "qpdf_exit": 0,
+  "qpdf_output": "checking avalonia/artifacts/native-parity/large-editor-final/portal-export.pdf\nPDF Version: 1.4\nFile is not encrypted\nFile is not linearized\nNo syntax or stream encoding errors found; the file may still contain\nerrors that qpdf cannot detect\n",
+  "candidate_sha256": "172f80e5607ef8320753afe582e995075ee69050e8fdf1f15a1e30d8eb45d5fb",
+  "bridge_sha256": "358dbfbcccabaa366ca5b9584c5d4251c63016e26b679527c80a5bf4d6d7e016",
+  "rust_reference_sha256": "7ccc40b5786e58689562870b842c5ae418f0d50e6a2ddc4f0e7b8f6efa6c2c0a"
+}

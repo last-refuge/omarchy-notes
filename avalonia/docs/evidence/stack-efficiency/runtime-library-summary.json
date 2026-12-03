@@ -1,0 +1,1471 @@
+{
+  "source": "/home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/results.json",
+  "complete": true,
+  "aggregation": "Median of per-process medians. Raw operation values remain in results.json. Iterations within one process are not independent process trials. No inferential confidence interval with only three trials.",
+  "sqlite_versions": {
+    "rust": [
+      "3.46.0"
+    ],
+    "csharp": [
+      "3.54.1"
+    ]
+  },
+  "measurements": {
+    "attachment_duplicate_content_32m": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          105.369348,
+          100.226482,
+          100.514747
+        ],
+        "median_ms": 100.514747,
+        "median_trial_p95_ms": 100.514747,
+        "trial_median_min_ms": 100.226482,
+        "trial_median_max_ms": 105.369348
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          59.3099,
+          59.5234,
+          59.5181
+        ],
+        "median_ms": 59.5181,
+        "median_trial_p95_ms": 59.5181,
+        "trial_median_min_ms": 59.3099,
+        "trial_median_max_ms": 59.5234
+      },
+      "csharp_over_rust_median": 0.5921330130791653
+    },
+    "attachment_import_32m": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          95.667504,
+          95.64814700000001,
+          92.531669
+        ],
+        "median_ms": 95.64814700000001,
+        "median_trial_p95_ms": 95.64814700000001,
+        "trial_median_min_ms": 92.531669,
+        "trial_median_max_ms": 95.667504
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          71.9816,
+          71.0466,
+          64.6085
+        ],
+        "median_ms": 71.0466,
+        "median_trial_p95_ms": 71.0466,
+        "trial_median_min_ms": 64.6085,
+        "trial_median_max_ms": 71.9816
+      },
+      "csharp_over_rust_median": 0.7427911802619657
+    },
+    "attachment_insert_save_1": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          1.3305,
+          1.4599520000000001,
+          1.28234
+        ],
+        "median_ms": 1.3305,
+        "median_trial_p95_ms": 1.3305,
+        "trial_median_min_ms": 1.28234,
+        "trial_median_max_ms": 1.4599520000000001
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          13.6001,
+          13.1432,
+          12.854
+        ],
+        "median_ms": 13.1432,
+        "median_trial_p95_ms": 13.1432,
+        "trial_median_min_ms": 12.854,
+        "trial_median_max_ms": 13.6001
+      },
+      "csharp_over_rust_median": 9.878391582111988,
+      "caveat": "C# Save explicitly rehashes referenced attachment bytes on every save; Rust Save validates the document and updates committed metadata without that same blob reread. Different validation work, not pure language/storage overhead."
+    },
+    "attachment_insert_save_2": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          1.56342,
+          1.295781,
+          1.2477289999999999
+        ],
+        "median_ms": 1.295781,
+        "median_trial_p95_ms": 1.295781,
+        "trial_median_min_ms": 1.2477289999999999,
+        "trial_median_max_ms": 1.56342
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          25.3429,
+          21.6712,
+          26.1348
+        ],
+        "median_ms": 25.3429,
+        "median_trial_p95_ms": 25.3429,
+        "trial_median_min_ms": 21.6712,
+        "trial_median_max_ms": 26.1348
+      },
+      "csharp_over_rust_median": 19.558011731920747,
+      "caveat": "C# Save explicitly rehashes referenced attachment bytes on every save; Rust Save validates the document and updates committed metadata without that same blob reread. Different validation work, not pure language/storage overhead."
+    },
+    "closed_library_backup_10050_plus_32m": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          165.54884,
+          164.50926099999998,
+          203.299327
+        ],
+        "median_ms": 165.54884,
+        "median_trial_p95_ms": 165.54884,
+        "trial_median_min_ms": 164.50926099999998,
+        "trial_median_max_ms": 203.299327
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          502.9686,
+          456.2302,
+          462.6368
+        ],
+        "median_ms": 462.6368,
+        "median_trial_p95_ms": 462.6368,
+        "trial_median_min_ms": 456.2302,
+        "trial_median_max_ms": 502.9686
+      },
+      "csharp_over_rust_median": 2.794563827810572,
+      "caveat": "Follows each production closed-library CLI setup: C# opens and validates LibraryStore before Backup; Rust backup acquires closed-library ownership directly."
+    },
+    "durable_create_typical": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          50,
+          50,
+          50
+        ],
+        "trial_medians_ms": [
+          1.1659745,
+          1.45916,
+          1.404826
+        ],
+        "median_ms": 1.404826,
+        "median_trial_p95_ms": 1.871165,
+        "trial_median_min_ms": 1.1659745,
+        "trial_median_max_ms": 1.45916
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          50,
+          50,
+          50
+        ],
+        "trial_medians_ms": [
+          1.6497,
+          1.5307,
+          1.6075
+        ],
+        "median_ms": 1.6075,
+        "median_trial_p95_ms": 8.6468,
+        "trial_median_min_ms": 1.5307,
+        "trial_median_max_ms": 1.6497
+      },
+      "csharp_over_rust_median": 1.1442698241632772
+    },
+    "durable_save_typical": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          50,
+          50,
+          50
+        ],
+        "trial_medians_ms": [
+          1.073769,
+          1.261501,
+          1.1096325
+        ],
+        "median_ms": 1.1096325,
+        "median_trial_p95_ms": 1.7655450000000001,
+        "trial_median_min_ms": 1.073769,
+        "trial_median_max_ms": 1.261501
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          50,
+          50,
+          50
+        ],
+        "trial_medians_ms": [
+          1.40475,
+          1.35745,
+          1.359
+        ],
+        "median_ms": 1.359,
+        "median_trial_p95_ms": 2.007,
+        "trial_median_min_ms": 1.35745,
+        "trial_median_max_ms": 1.40475
+      },
+      "csharp_over_rust_median": 1.2247298091935843
+    },
+    "fts_prefix_200": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          29.3318605,
+          28.415424,
+          28.8435975
+        ],
+        "median_ms": 28.8435975,
+        "median_trial_p95_ms": 29.31397,
+        "trial_median_min_ms": 28.415424,
+        "trial_median_max_ms": 29.3318605
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          39.382850000000005,
+          39.70535,
+          44.266999999999996
+        ],
+        "median_ms": 39.70535,
+        "median_trial_p95_ms": 40.5428,
+        "trial_median_min_ms": 39.382850000000005,
+        "trial_median_max_ms": 44.266999999999996
+      },
+      "csharp_over_rust_median": 1.3765741253323203
+    },
+    "fts_two_terms_200": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          31.7938585,
+          30.7044795,
+          30.716517
+        ],
+        "median_ms": 30.716517,
+        "median_trial_p95_ms": 31.634764000000004,
+        "trial_median_min_ms": 30.7044795,
+        "trial_median_max_ms": 31.7938585
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          50.4912,
+          44.3112,
+          47.72775
+        ],
+        "median_ms": 47.72775,
+        "median_trial_p95_ms": 54.0568,
+        "trial_median_min_ms": 44.3112,
+        "trial_median_max_ms": 50.4912
+      },
+      "csharp_over_rust_median": 1.5538138650290332
+    },
+    "inspect_backup_10050_plus_32m": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          59.878623,
+          58.421565,
+          59.132415
+        ],
+        "median_ms": 59.132415,
+        "median_trial_p95_ms": 59.132415,
+        "trial_median_min_ms": 58.421565,
+        "trial_median_max_ms": 59.878623
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          147.1106,
+          156.4875,
+          167.8901
+        ],
+        "median_ms": 156.4875,
+        "median_trial_p95_ms": 156.4875,
+        "trial_median_min_ms": 147.1106,
+        "trial_median_max_ms": 167.8901
+      },
+      "csharp_over_rust_median": 2.646391154496227
+    },
+    "large_model_construct": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          0.9914370000000001,
+          1.1380255000000001,
+          1.130679
+        ],
+        "median_ms": 1.130679,
+        "median_trial_p95_ms": 1.733646,
+        "trial_median_min_ms": 0.9914370000000001,
+        "trial_median_max_ms": 1.1380255000000001
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          23.49425,
+          23.45055,
+          35.3498
+        ],
+        "median_ms": 23.49425,
+        "median_trial_p95_ms": 42.6155,
+        "trial_median_min_ms": 23.45055,
+        "trial_median_max_ms": 35.3498
+      },
+      "csharp_over_rust_median": 20.778885961444406
+    },
+    "large_parse_validate": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          2.5026905,
+          2.6824575,
+          3.0969094999999998
+        ],
+        "median_ms": 2.6824575,
+        "median_trial_p95_ms": 2.829692,
+        "trial_median_min_ms": 2.5026905,
+        "trial_median_max_ms": 3.0969094999999998
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          19.326700000000002,
+          19.188000000000002,
+          22.156950000000002
+        ],
+        "median_ms": 19.326700000000002,
+        "median_trial_p95_ms": 35.0057,
+        "trial_median_min_ms": 19.188000000000002,
+        "trial_median_max_ms": 22.156950000000002
+      },
+      "csharp_over_rust_median": 7.204848539072848
+    },
+    "large_redo": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          9,
+          9,
+          9
+        ],
+        "trial_medians_ms": [
+          7.018575,
+          5.7963379999999995,
+          6.221327
+        ],
+        "median_ms": 6.221327,
+        "median_trial_p95_ms": 6.7403580000000005,
+        "trial_median_min_ms": 5.7963379999999995,
+        "trial_median_max_ms": 7.018575
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0101,
+          0.011,
+          0.0138
+        ],
+        "median_ms": 0.011,
+        "median_trial_p95_ms": 0.0118,
+        "trial_median_min_ms": 0.0101,
+        "trial_median_max_ms": 0.0138
+      },
+      "csharp_over_rust_median": 0.0017681115299035077,
+      "caveat": "Retained undo depth can differ; see checks/history limits and sample counts. Per-operation replay only, not equal total history retention."
+    },
+    "large_select_leaf_and_insert": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          5.5190745,
+          5.4875445,
+          5.7156455
+        ],
+        "median_ms": 5.5190745,
+        "median_trial_p95_ms": 7.154844,
+        "trial_median_min_ms": 5.4875445,
+        "trial_median_max_ms": 5.7156455
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0144,
+          0.015050000000000001,
+          0.023
+        ],
+        "median_ms": 0.015050000000000001,
+        "median_trial_p95_ms": 0.0206,
+        "trial_median_min_ms": 0.0144,
+        "trial_median_max_ms": 0.023
+      },
+      "csharp_over_rust_median": 0.0027269064768015
+    },
+    "large_serialize": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          0.4383595,
+          0.4910975000000001,
+          0.5097475
+        ],
+        "median_ms": 0.4910975000000001,
+        "median_trial_p95_ms": 0.835271,
+        "trial_median_min_ms": 0.4383595,
+        "trial_median_max_ms": 0.5097475
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          1.15895,
+          1.69735,
+          2.53895
+        ],
+        "median_ms": 1.69735,
+        "median_trial_p95_ms": 2.0062,
+        "trial_median_min_ms": 1.15895,
+        "trial_median_max_ms": 2.53895
+      },
+      "csharp_over_rust_median": 3.456238323347196
+    },
+    "large_undo": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          9,
+          9,
+          9
+        ],
+        "trial_medians_ms": [
+          6.299278999999999,
+          5.884226,
+          5.856451000000001
+        ],
+        "median_ms": 5.884226,
+        "median_trial_p95_ms": 7.357924,
+        "trial_median_min_ms": 5.856451000000001,
+        "trial_median_max_ms": 6.299278999999999
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0105,
+          0.0114,
+          0.01455
+        ],
+        "median_ms": 0.0114,
+        "median_trial_p95_ms": 0.0145,
+        "trial_median_min_ms": 0.0105,
+        "trial_median_max_ms": 0.01455
+      },
+      "csharp_over_rust_median": 0.001937383098473784,
+      "caveat": "Retained undo depth can differ; see checks/history limits and sample counts. Per-operation replay only, not equal total history retention."
+    },
+    "library_close": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          2.259014,
+          2.148478,
+          2.3339239999999997
+        ],
+        "median_ms": 2.259014,
+        "median_trial_p95_ms": 2.259014,
+        "trial_median_min_ms": 2.148478,
+        "trial_median_max_ms": 2.3339239999999997
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          2.2515,
+          2.1114,
+          2.2903
+        ],
+        "median_ms": 2.2515,
+        "median_trial_p95_ms": 2.2515,
+        "trial_median_min_ms": 2.1114,
+        "trial_median_max_ms": 2.2903
+      },
+      "csharp_over_rust_median": 0.9966737700607433
+    },
+    "library_open_validate_10000": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          80.36070500000001,
+          78.695853,
+          76.018843
+        ],
+        "median_ms": 78.695853,
+        "median_trial_p95_ms": 78.695853,
+        "trial_median_min_ms": 76.018843,
+        "trial_median_max_ms": 80.36070500000001
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          153.3686,
+          150.4489,
+          139.4235
+        ],
+        "median_ms": 150.4489,
+        "median_trial_p95_ms": 150.4489,
+        "trial_median_min_ms": 139.4235,
+        "trial_median_max_ms": 153.3686
+      },
+      "csharp_over_rust_median": 1.9117767234824943
+    },
+    "library_reopen_validate_10050": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          27.029577999999997,
+          25.783692000000002,
+          27.478137
+        ],
+        "median_ms": 27.029577999999997,
+        "median_trial_p95_ms": 27.029577999999997,
+        "trial_median_min_ms": 25.783692000000002,
+        "trial_median_max_ms": 27.478137
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          57.9695,
+          57.2193,
+          59.4961
+        ],
+        "median_ms": 57.9695,
+        "median_trial_p95_ms": 57.9695,
+        "trial_median_min_ms": 57.2193,
+        "trial_median_max_ms": 59.4961
+      },
+      "csharp_over_rust_median": 2.144669073264851
+    },
+    "medium_html_export": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          0.463013,
+          0.5100235,
+          0.5795615000000001
+        ],
+        "median_ms": 0.5100235,
+        "median_trial_p95_ms": 0.597936,
+        "trial_median_min_ms": 0.463013,
+        "trial_median_max_ms": 0.5795615000000001
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          4.7166999999999994,
+          4.6211,
+          7.2641
+        ],
+        "median_ms": 4.7166999999999994,
+        "median_trial_p95_ms": 9.302,
+        "trial_median_min_ms": 4.6211,
+        "trial_median_max_ms": 7.2641
+      },
+      "csharp_over_rust_median": 9.248005238974281,
+      "caveat": "Rust emits a fragment; C# emits a complete document wrapper. Output bytes retained; not identical HTML bytes."
+    },
+    "medium_markdown_export": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          1.64409,
+          1.7182485,
+          1.9481405
+        ],
+        "median_ms": 1.7182485,
+        "median_trial_p95_ms": 1.748145,
+        "trial_median_min_ms": 1.64409,
+        "trial_median_max_ms": 1.9481405
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          11.84845,
+          10.71035,
+          13.05245
+        ],
+        "median_ms": 11.84845,
+        "median_trial_p95_ms": 19.4939,
+        "trial_median_min_ms": 10.71035,
+        "trial_median_max_ms": 13.05245
+      },
+      "csharp_over_rust_median": 6.895655663310633
+    },
+    "medium_model_construct": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          0.6662085,
+          0.307457,
+          0.3456585
+        ],
+        "median_ms": 0.3456585,
+        "median_trial_p95_ms": 0.596602,
+        "trial_median_min_ms": 0.307457,
+        "trial_median_max_ms": 0.6662085
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          10,
+          10,
+          10
+        ],
+        "trial_medians_ms": [
+          13.4329,
+          8.669699999999999,
+          10.2051
+        ],
+        "median_ms": 10.2051,
+        "median_trial_p95_ms": 28.7657,
+        "trial_median_min_ms": 8.669699999999999,
+        "trial_median_max_ms": 13.4329
+      },
+      "csharp_over_rust_median": 29.52364834077565
+    },
+    "medium_parse_validate": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          0.758991,
+          0.8270660000000001,
+          0.9861230000000001
+        ],
+        "median_ms": 0.8270660000000001,
+        "median_trial_p95_ms": 1.312287,
+        "trial_median_min_ms": 0.758991,
+        "trial_median_max_ms": 0.9861230000000001
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          10.1978,
+          10.43095,
+          10.53465
+        ],
+        "median_ms": 10.43095,
+        "median_trial_p95_ms": 14.4615,
+        "trial_median_min_ms": 10.1978,
+        "trial_median_max_ms": 10.53465
+      },
+      "csharp_over_rust_median": 12.611992271475309
+    },
+    "medium_redo": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          29,
+          29,
+          29
+        ],
+        "trial_medians_ms": [
+          1.1092739999999999,
+          1.303304,
+          1.394511
+        ],
+        "median_ms": 1.303304,
+        "median_trial_p95_ms": 1.525117,
+        "trial_median_min_ms": 1.1092739999999999,
+        "trial_median_max_ms": 1.394511
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0121,
+          0.0095,
+          0.01205
+        ],
+        "median_ms": 0.01205,
+        "median_trial_p95_ms": 0.0137,
+        "trial_median_min_ms": 0.0095,
+        "trial_median_max_ms": 0.0121
+      },
+      "csharp_over_rust_median": 0.009245732384769785,
+      "caveat": "Retained undo depth can differ; see checks/history limits and sample counts. Per-operation replay only, not equal total history retention."
+    },
+    "medium_select_leaf_and_insert": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.84729,
+          0.8886179999999999,
+          1.1075115
+        ],
+        "median_ms": 0.8886179999999999,
+        "median_trial_p95_ms": 1.269718,
+        "trial_median_min_ms": 0.84729,
+        "trial_median_max_ms": 1.1075115
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.02005,
+          0.01815,
+          0.02345
+        ],
+        "median_ms": 0.02005,
+        "median_trial_p95_ms": 0.0248,
+        "trial_median_min_ms": 0.01815,
+        "trial_median_max_ms": 0.02345
+      },
+      "csharp_over_rust_median": 0.02256312611268284
+    },
+    "medium_serialize": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          0.12444050000000001,
+          0.134334,
+          0.1541875
+        ],
+        "median_ms": 0.134334,
+        "median_trial_p95_ms": 0.240122,
+        "trial_median_min_ms": 0.12444050000000001,
+        "trial_median_max_ms": 0.1541875
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          30,
+          30,
+          30
+        ],
+        "trial_medians_ms": [
+          2.0747,
+          1.3887999999999998,
+          1.22745
+        ],
+        "median_ms": 1.3887999999999998,
+        "median_trial_p95_ms": 1.8803,
+        "trial_median_min_ms": 1.22745,
+        "trial_median_max_ms": 2.0747
+      },
+      "csharp_over_rust_median": 10.33841023121473
+    },
+    "medium_undo": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          29,
+          29,
+          29
+        ],
+        "trial_medians_ms": [
+          1.0327439999999999,
+          1.118867,
+          1.369189
+        ],
+        "median_ms": 1.118867,
+        "median_trial_p95_ms": 1.291626,
+        "trial_median_min_ms": 1.0327439999999999,
+        "trial_median_max_ms": 1.369189
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.01255,
+          0.0109,
+          0.01325
+        ],
+        "median_ms": 0.01255,
+        "median_trial_p95_ms": 0.0157,
+        "trial_median_min_ms": 0.0109,
+        "trial_median_max_ms": 0.01325
+      },
+      "csharp_over_rust_median": 0.011216704040784115,
+      "caveat": "Retained undo depth can differ; see checks/history limits and sample counts. Per-operation replay only, not equal total history retention."
+    },
+    "metadata_page_200": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          7.0492045,
+          7.0384925,
+          6.9860489999999995
+        ],
+        "median_ms": 7.0384925,
+        "median_trial_p95_ms": 7.143523,
+        "trial_median_min_ms": 6.9860489999999995,
+        "trial_median_max_ms": 7.0492045
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          7.5507,
+          7.55425,
+          9.30375
+        ],
+        "median_ms": 7.55425,
+        "median_trial_p95_ms": 7.8297,
+        "trial_median_min_ms": 7.5507,
+        "trial_median_max_ms": 9.30375
+      },
+      "csharp_over_rust_median": 1.0732766995205294
+    },
+    "pdf_typical_a4_publish": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          5,
+          5,
+          5
+        ],
+        "trial_medians_ms": [
+          25.781242,
+          25.590913999999998,
+          40.42691000000001
+        ],
+        "median_ms": 25.781242,
+        "median_trial_p95_ms": 63.073559,
+        "trial_median_min_ms": 25.590913999999998,
+        "trial_median_max_ms": 40.42691000000001
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          5,
+          5,
+          5
+        ],
+        "trial_medians_ms": [
+          47.7476,
+          46.1075,
+          45.8347
+        ],
+        "median_ms": 46.1075,
+        "median_trial_p95_ms": 98.5371,
+        "trial_median_min_ms": 45.8347,
+        "trial_median_max_ms": 47.7476
+      },
+      "csharp_over_rust_median": 1.7884126761619943,
+      "caveat": "Distinct renderers/font metrics; compare extracted marker coverage and page counts. Five operations include first font/cache initialization; no PDF warmup. Rust explicitly fsyncs before publication; C# closes and renames without explicit fsync, so durability endpoints differ."
+    },
+    "read_all_10000_documents": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          23.156491000000003,
+          25.560699,
+          25.279141000000003
+        ],
+        "median_ms": 25.279141000000003,
+        "median_trial_p95_ms": 25.279141000000003,
+        "trial_median_min_ms": 23.156491000000003,
+        "trial_median_max_ms": 25.560699
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          174.172,
+          168.2097,
+          170.176
+        ],
+        "median_ms": 170.176,
+        "median_trial_p95_ms": 170.176,
+        "trial_median_min_ms": 168.2097,
+        "trial_median_max_ms": 174.172
+      },
+      "csharp_over_rust_median": 6.73187431487486,
+      "caveat": "Rust Store.load also reads folder metadata; C# ListNotes(limit:10000) reads notes. Both validate/decode10000 documents."
+    },
+    "restore_backup_10050_plus_32m": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          168.73481800000002,
+          162.300573,
+          164.012247
+        ],
+        "median_ms": 164.012247,
+        "median_trial_p95_ms": 164.012247,
+        "trial_median_min_ms": 162.300573,
+        "trial_median_max_ms": 168.73481800000002
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1,
+          1,
+          1
+        ],
+        "trial_medians_ms": [
+          410.8078,
+          336.8042,
+          322.8382
+        ],
+        "median_ms": 336.8042,
+        "median_trial_p95_ms": 336.8042,
+        "trial_median_min_ms": 322.8382,
+        "trial_median_max_ms": 410.8078
+      },
+      "csharp_over_rust_median": 2.053530795172875
+    },
+    "typical_html_export": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0061725,
+          0.0071595,
+          0.008176
+        ],
+        "median_ms": 0.0071595,
+        "median_trial_p95_ms": 0.007393,
+        "trial_median_min_ms": 0.0061725,
+        "trial_median_max_ms": 0.008176
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0894,
+          0.10275000000000001,
+          0.09645000000000001
+        ],
+        "median_ms": 0.09645000000000001,
+        "median_trial_p95_ms": 0.106,
+        "trial_median_min_ms": 0.0894,
+        "trial_median_max_ms": 0.10275000000000001
+      },
+      "csharp_over_rust_median": 13.471611146029751,
+      "caveat": "Rust emits a fragment; C# emits a complete document wrapper. Output bytes retained; not identical HTML bytes."
+    },
+    "typical_markdown_export": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0237225,
+          0.025107,
+          0.028745
+        ],
+        "median_ms": 0.025107,
+        "median_trial_p95_ms": 0.025836,
+        "trial_median_min_ms": 0.0237225,
+        "trial_median_max_ms": 0.028745
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.15284999999999999,
+          0.18664999999999998,
+          0.1764
+        ],
+        "median_ms": 0.1764,
+        "median_trial_p95_ms": 0.2075,
+        "trial_median_min_ms": 0.15284999999999999,
+        "trial_median_max_ms": 0.18664999999999998
+      },
+      "csharp_over_rust_median": 7.025929023778229
+    },
+    "typical_model_construct": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0057775,
+          0.0055645,
+          0.0049105
+        ],
+        "median_ms": 0.0055645,
+        "median_trial_p95_ms": 0.007735,
+        "trial_median_min_ms": 0.0049105,
+        "trial_median_max_ms": 0.0057775
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.1336,
+          0.1526,
+          0.12785000000000002
+        ],
+        "median_ms": 0.1336,
+        "median_trial_p95_ms": 0.1478,
+        "trial_median_min_ms": 0.12785000000000002,
+        "trial_median_max_ms": 0.1526
+      },
+      "csharp_over_rust_median": 24.009344954623057
+    },
+    "typical_parse_validate": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1000,
+          1000,
+          1000
+        ],
+        "trial_medians_ms": [
+          0.0169435,
+          0.017011000000000002,
+          0.0194795
+        ],
+        "median_ms": 0.017011000000000002,
+        "median_trial_p95_ms": 0.017911,
+        "trial_median_min_ms": 0.0169435,
+        "trial_median_max_ms": 0.0194795
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1000,
+          1000,
+          1000
+        ],
+        "trial_medians_ms": [
+          0.1284,
+          0.1505,
+          0.1591
+        ],
+        "median_ms": 0.1505,
+        "median_trial_p95_ms": 0.1908,
+        "trial_median_min_ms": 0.1284,
+        "trial_median_max_ms": 0.1591
+      },
+      "csharp_over_rust_median": 8.84721650696608
+    },
+    "typical_redo": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0092865,
+          0.0103395,
+          0.011903500000000001
+        ],
+        "median_ms": 0.0103395,
+        "median_trial_p95_ms": 0.010688,
+        "trial_median_min_ms": 0.0092865,
+        "trial_median_max_ms": 0.011903500000000001
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0148,
+          0.0166,
+          0.015
+        ],
+        "median_ms": 0.015,
+        "median_trial_p95_ms": 0.0154,
+        "trial_median_min_ms": 0.0148,
+        "trial_median_max_ms": 0.0166
+      },
+      "csharp_over_rust_median": 1.4507471347744088,
+      "caveat": "Retained undo depth can differ; see checks/history limits and sample counts. Per-operation replay only, not equal total history retention."
+    },
+    "typical_select_leaf_and_insert": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1000,
+          1000,
+          1000
+        ],
+        "trial_medians_ms": [
+          0.012859,
+          0.013791000000000001,
+          0.015459
+        ],
+        "median_ms": 0.013791000000000001,
+        "median_trial_p95_ms": 0.019483,
+        "trial_median_min_ms": 0.012859,
+        "trial_median_max_ms": 0.015459
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1000,
+          1000,
+          1000
+        ],
+        "trial_medians_ms": [
+          0.017,
+          0.0204,
+          0.021
+        ],
+        "median_ms": 0.0204,
+        "median_trial_p95_ms": 0.0232,
+        "trial_median_min_ms": 0.017,
+        "trial_median_max_ms": 0.021
+      },
+      "csharp_over_rust_median": 1.4792255819012399
+    },
+    "typical_serialize": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          1000,
+          1000,
+          1000
+        ],
+        "trial_medians_ms": [
+          0.002683,
+          0.0026469999999999996,
+          0.002973
+        ],
+        "median_ms": 0.002683,
+        "median_trial_p95_ms": 0.002888,
+        "trial_median_min_ms": 0.0026469999999999996,
+        "trial_median_max_ms": 0.002973
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          1000,
+          1000,
+          1000
+        ],
+        "trial_medians_ms": [
+          0.0286,
+          0.0315,
+          0.0232
+        ],
+        "median_ms": 0.0286,
+        "median_trial_p95_ms": 0.0304,
+        "trial_median_min_ms": 0.0232,
+        "trial_median_max_ms": 0.0315
+      },
+      "csharp_over_rust_median": 10.659709280655981
+    },
+    "typical_undo": {
+      "rust": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.009341499999999999,
+          0.010558,
+          0.0119985
+        ],
+        "median_ms": 0.010558,
+        "median_trial_p95_ms": 0.011389999999999999,
+        "trial_median_min_ms": 0.009341499999999999,
+        "trial_median_max_ms": 0.0119985
+      },
+      "csharp": {
+        "trials": 3,
+        "samples_per_trial": [
+          100,
+          100,
+          100
+        ],
+        "trial_medians_ms": [
+          0.0143,
+          0.0169,
+          0.0154
+        ],
+        "median_ms": 0.0154,
+        "median_trial_p95_ms": 0.0172,
+        "trial_median_min_ms": 0.0143,
+        "trial_median_max_ms": 0.0169
+      },
+      "csharp_over_rust_median": 1.4586095851487024,
+      "caveat": "Retained undo depth can differ; see checks/history limits and sample counts. Per-operation replay only, not equal total history retention."
+    }
+  }
+}

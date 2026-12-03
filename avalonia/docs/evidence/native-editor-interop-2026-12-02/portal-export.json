@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "app_pid": 860420,
+  "services": {
+    "gtk": {
+      "name": "org.freedesktop.impl.portal.desktop.gtk",
+      "unique": ":1.12",
+      "pid": 863287
+    },
+    "frontend": {
+      "name": "org.freedesktop.portal.Desktop",
+      "unique": ":1.13",
+      "pid": 863310
+    }
+  },
+  "events": [
+    {
+      "kind": "frontend_call",
+      "sender": ":1.8",
+      "app_pid": 860420,
+      "member": "SaveFile",
+      "parent_window": "x11:600010",
+      "title": "Export note",
+      "monotonic_ns": 182335140766653
+    },
+    {
+      "kind": "gtk_backend_call",
+      "member": "SaveFile",
+      "path": "/org/freedesktop/portal/desktop/request/1_8/Avalonia_182335122019456",
+      "backend_pid": 863287,
+      "monotonic_ns": 182335141556215
+    },
+    {
+      "kind": "request_handle",
+      "path": "/org/freedesktop/portal/desktop/request/1_8/Avalonia_182335122019456",
+      "monotonic_ns": 182335141722705
+    },
+    {
+      "kind": "response",
+      "path": "/org/freedesktop/portal/desktop/request/1_8/Avalonia_182335122019456",
+      "code": 0,
+      "uris": [
+        "file:///tmp/nava-0zruy7tu/portal-export.pdf"
+      ],
+      "backend_matched": true,
+      "monotonic_ns": 182356375555821
+    }
+  ],
+  "scope": "Actual app frontend FileChooser -> owned GTK portal backend -> matched Response. File publication/content must be checked separately by the controller."
+}

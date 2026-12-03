@@ -1,0 +1,12 @@
+Mapping source: office ffi é   日本語 世界 👩‍👩‍👧‍👦.
+Arabic: ‫مرحبا بالعالم‬.
+
+Hebrew: ‫אחד שתיים שלוש‬.
+
+Mixed brackets: abc (‫ עולם‬123 ‫ )שלום‬xyz; ‫) بالعالم‬42( ‫مرحبا‬.
+
+
+
+
+1
+

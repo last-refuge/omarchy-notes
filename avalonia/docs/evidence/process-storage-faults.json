@@ -1,9 +1,12 @@
 {
+  "source_condition": "Concurrent Avalonia parity worktree; not a clean Git checkpoint. No Rust files built or modified.",
+  "source_sha256": "513bdf6357ed17af7ca31bb087a0942a295a2b9917f0950da3b338764861cb4b",
+  "core_sha256": "a5a7c4e89a898d2fe11f71971b1a1a47bd8ffedb20e7b80ddca7675390af5445",
   "status": "passed",
-  "scratch": "/home/jason/coding/omarchy-notes/avalonia/.cache/process-faults/dbc8e72bcc3c49fc859ad4cf8d792c12",
-  "runtime": "/home/jason/coding/omarchy-notes/avalonia/.r/536cb6",
-  "app_sha256": "9f91ec37636e08c377db214163b817eda68415f5788ccfa73dbf0e57d0cfff7c",
-  "host_sha256": "8151edcda34c022e3870c4228890ec127daa16a691a01802204467a2d1188ad6",
+  "scratch": "/home/jason/coding/omarchy-notes/avalonia/.cache/process-faults/9daabf7f40dc4958a9c254742b7e6860",
+  "runtime": "/home/jason/coding/omarchy-notes/avalonia/.r/7e1ab6",
+  "app_sha256": "b743ef7c381463935e0f6d0ff2da68983c1c3dbbf10d308a811edbafcfe2fbe3",
+  "host_sha256": "fb5d50a177b1f4d763bb5388747cc965c50aa2844351220d2aaf870c825336d4",
   "results": [
     {
       "check": "SIGKILL after acknowledged commits survives WAL recovery and stale-owner reclaim",
@@ -12,27 +15,27 @@
         {
           "acknowledged": 0,
           "revision": 3,
-          "note": "b7103df4-05f8-4157-9363-107a39eb64a7"
+          "note": "907634df-6f86-4a69-808d-f85639ebd68f"
         },
         {
           "acknowledged": 1,
           "revision": 4,
-          "note": "b7103df4-05f8-4157-9363-107a39eb64a7"
+          "note": "907634df-6f86-4a69-808d-f85639ebd68f"
         },
         {
           "acknowledged": 2,
           "revision": 5,
-          "note": "b7103df4-05f8-4157-9363-107a39eb64a7"
+          "note": "907634df-6f86-4a69-808d-f85639ebd68f"
         },
         {
           "acknowledged": 3,
           "revision": 6,
-          "note": "b7103df4-05f8-4157-9363-107a39eb64a7"
+          "note": "907634df-6f86-4a69-808d-f85639ebd68f"
         },
         {
           "acknowledged": 4,
           "revision": 7,
-          "note": "b7103df4-05f8-4157-9363-107a39eb64a7"
+          "note": "907634df-6f86-4a69-808d-f85639ebd68f"
         }
       ]
     },
@@ -115,10 +118,5 @@
     "Actual full-filesystem exhaustion; deterministic SQLite SQLITE_FULL is checked separately.",
     "Native GUI window-open acknowledgements and desktop input are parent-owned checks."
   ],
-  "scope": "C# synthetic scratch profiles only; no Rust build, production profile, clipboard, audio or desktop input.",
-  "core_platform_source_sha256": "6429b860ce1833715910cedfeb7d0576574fa1d1dcccadd164a904504e24f693",
-  "source_condition": "Uncommitted Avalonia parity worktree; Core/Platform unchanged since successful process suite. Parent GUI/editor follow-ups continue. Binary hashes identify actual tested artifacts.",
-  "core_sha256": "d0e898d6a3b6e3b8abc60c55caa3048ee7233f74c8f7f841ff5c4daf0a663c2d",
-  "log": "avalonia/.cache/process-storage-faults-b.log",
-  "failed_previous_attempt": "process-storage-faults-failed-cleanup.json"
+  "scope": "C# synthetic scratch profiles only; no Rust build, production profile, clipboard, audio or desktop input."
 }

@@ -6,10 +6,12 @@ All new source, tests, assets, package metadata and build output live in this
 folder. The Rust application, Cargo workspace, installer and release files are
 unchanged.
 
-This is development version **0.1.0**. It builds and runs, with a native rich
-editor and the main application workflows implemented. Full equivalence is a
-verification gate, not an assertion based on matching a screenshot. See
-[the parity matrix](docs/PARITY.md) for evidence and remaining differences.
+This comparison version is **0.1.0**. The audited Rust 1.1.0 feature workflows
+are implemented and the final Release suite passes **161 tests**. Native
+clipboard, text input, accessibility, theme refresh and portal checks have
+recorded evidence. See [the parity matrix](docs/PARITY.md) and
+[validation](docs/VALIDATION.md) for the exact scope and measured performance
+differences; feature coverage does not imply identical backend performance.
 
 ## Build and run
 

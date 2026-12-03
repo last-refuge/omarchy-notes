@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "original_source_binary_and_live_profile_metadata_unchanged": true,
+  "baseline_differences": {},
+  "csharp_frozen_input_files": 333,
+  "csharp_frozen_input_mismatches": [],
+  "root_rust_target_absent": true,
+  "installed_rust_sha256": "7ccc40b5786e58689562870b842c5ae418f0d50e6a2ddc4f0e7b8f6efa6c2c0a",
+  "profile_verification": "Metadata only; live notebook contents never opened or hashed."
+}

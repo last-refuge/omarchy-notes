@@ -1,0 +1,33 @@
+{
+  "status": "passed_bounded_native_final_smoke",
+  "live_theme": {
+    "candidate_app_sha256": "b743ef7c381463935e0f6d0ff2da68983c1c3dbbf10d308a811edbafcfe2fbe3",
+    "private_fixture_only": true,
+    "dark_editor_rgb": "#202225",
+    "settled_light_editor_rgb": "#faf8f2",
+    "settling_seconds": 3,
+    "nonempty_selection_retained": [
+      0,
+      5
+    ],
+    "text_sha256": "18a7f0a952b3ab5f5400a483fbc5f7c29fa395c7e998472b56afc799c12bdf33",
+    "screenshots_visually_inspected": true
+  },
+  "latest_selection_fix": {
+    "app_sha256": "71f61c65e97f32f98aa8903c4c25dfc5fefe7ce71300f9d21c468571d115bd9d",
+    "actual_native_character_count": 47,
+    "native_selection_after_shift_containing_key_chord": [
+      0,
+      5
+    ],
+    "native_exact_single_character_length_not_claimed": true,
+    "exact_headless_shift_right_anchor0_head1_regression_passed": true,
+    "caret_selection_methods_roundtrip_passed": true
+  },
+  "cleanup": {
+    "managed_private_session_ended_normally": true,
+    "all_owned_apps_exited": true,
+    "private_scratch_removed": true
+  },
+  "scope": "Native X11/XWayland candidate, real AT-SPI, private core keyboard, private theme fixture; no host profile/theme/clipboard/input targets. Feature contracts are bounded tests, not universal platform or human certification."
+}

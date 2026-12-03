@@ -1,0 +1,81 @@
+{
+  "status": "passed_native_queries_and_requested_actions",
+  "app_pid": 860420,
+  "app_starttime": "18196081",
+  "accessibility_bus_peer_pid": 854130,
+  "text_sha256": "bb8cc7ed7f7c36814d339b1589155ee404f19df56c59fde796e0673c6bacb553",
+  "text_scalar_count": 124,
+  "wire_character_count": 124,
+  "caret": 0,
+  "selection_count": 0,
+  "selections": [],
+  "tables": [
+    {
+      "name": "Table with 2 rows and 2 columns",
+      "rows": 2,
+      "columns": 2,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "name": "Row 1, column 1, spans 1 rows and 2 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 2
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "name": "Row 1, column 1, spans 1 rows and 2 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 2
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "name": "Row 2, column 1, spans 1 rows and 1 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 1
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "name": "Row 2, column 2, spans 1 rows and 1 columns",
+          "role": "table cell",
+          "row_span": 1,
+          "column_span": 1
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "method": "Text.SetCaretOffset",
+      "offset": 2,
+      "observed": 2
+    },
+    {
+      "method": "Text.SetSelection",
+      "range": [
+        2,
+        4
+      ],
+      "observed": [
+        2,
+        4
+      ]
+    },
+    {
+      "method": "EditableText.InsertText",
+      "position": 124,
+      "utf8_bytes": 22
+    },
+    {
+      "method": "EditableText.DeleteText",
+      "restored_text_sha256": "bb8cc7ed7f7c36814d339b1589155ee404f19df56c59fde796e0673c6bacb553"
+    }
+  ],
+  "scope": "Actual private AT-SPI methods; no GUI key/pointer injection, services or audio. Human screen-reader acceptance is separate."
+}

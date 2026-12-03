@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks": [
+    "Markdown marks/lists/quotes/table semantic roundtrip",
+    "CommonMark reference/balanced/escaped links, nested emphasis, fenced code and literal roundtrip",
+    "Inert HTML, warnings, links, nested lists and merged cells",
+    "Reviewed folder import freezes source/body/assets and remaps selected note links",
+    "Whole import SQL rollback after a later note fails",
+    "Paged whole-library export, media copies, collision refusal and unchanged source",
+    "In-process Unicode shaped PDF, page flow, table grid and stored image",
+    "PDF inline/cell image order, attachment cards, whole-cell pagination and explicit nested/wide rejection",
+    "Cancellation before work and after staging preserves existing output and rolls back import SQL"
+  ],
+  "output": "/tmp/avalonia-feature-final-exchange"
+}

@@ -23,6 +23,23 @@ it does not supply a 100-sample p95. `--scenario editor` and `--scenario library
 can run the bounded phases separately. `--run --pdf-only --output NEW_DIRECTORY`
 generates actual current-exporter A4/Letter fixtures for separate visual review.
 
+CPU attribution is opt-in with `--cpu-regions`. It enables Avalonia's public
+diagnostic meter before framework initialization and writes raw histogram
+durations, callback timestamps, managed thread IDs and action markers to
+`cpu-regions.jsonl`. Default timing runs leave this switch and listener off.
+Keep attribution runs separate from ordinary before/after timings: instrumentation
+adds work. Nested regions overlap, callback windows do not establish input
+causality, and their durations must not be summed as end-to-end latency. See
+[the pinned timing definitions](../../docs/evidence/render-timing-hooks.md).
+
+`--framebuffer rgba|bgra` selects a separately labelled software framebuffer
+byte-order diagnostic. The default remains RGBA8888. Both variants retain the
+same 1440×960 viewport, premultiplied eight-bit channels, workloads and full-frame
+timers. Use the same frozen application/checker binaries for a pair. The
+[paired reports](../../docs/evidence/framebuffer-byte-order/pixel-equality.json)
+retain byte-identical first-frame PNG evidence; do not substitute the BGRA
+variant for an earlier RGBA result or call it native GPU presentation timing.
+
 `runtime.json` retains raw milliseconds, nearest-rank percentiles, process/managed
 memory, machine load, reached model revisions, achieved scroll offsets and editor
 retention. It is rewritten after bounded substeps, so a failed run keeps its

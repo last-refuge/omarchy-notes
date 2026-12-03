@@ -1,0 +1,40 @@
+{
+  "executed": 1,
+  "failed_step": null,
+  "observation": {
+    "ok": true,
+    "state": {
+      "app_name": "org.omarchy.Notes.Avalonia",
+      "capture_id": "capture_a97f410b16be4ae6ae5362ca7ff2c240_0000000000000007",
+      "coordinate_frame": "window",
+      "frame_scale": 0.8930555555555556,
+      "pid": 1627781,
+      "screenshot_frame_valid": true,
+      "screenshot_height": 893,
+      "screenshot_mime_type": "image/png",
+      "screenshot_original_width": 1440,
+      "screenshot_width": 1286,
+      "snapshot_id": "s0000000f",
+      "window_bounds": {
+        "height": 1000,
+        "width": 1440,
+        "x": 0,
+        "y": 0
+      },
+      "window_id": 6291472,
+      "window_title": "Omarchy Notes (Avalonia)"
+    },
+    "tool": "get_window_state"
+  },
+  "ok": true,
+  "screenshot_mime_type": "image/png",
+  "steps": [
+    {
+      "index": 0,
+      "message": "Pressed desktop hotkey super+escape.",
+      "ok": true,
+      "tool": "hotkey"
+    }
+  ],
+  "total": 1
+}

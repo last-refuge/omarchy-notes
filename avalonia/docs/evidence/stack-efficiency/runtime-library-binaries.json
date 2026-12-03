@@ -1,0 +1,49 @@
+{
+  "rust": {
+    "path": "/home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/release-3-rust/cargo-target/release/stack-runtime-probe",
+    "sha256": "5cac4d8429f6b91f376ebb569c3864702d99bcc9a5ac7abd71e9963c3ee86ac8"
+  },
+  "csharp": {
+    "path": "/home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/projects/csharp/bin/Release/net10.0/Probe.dll",
+    "sha256": "5fd79bbc97f3b58cc69a4b7fdd769fc288bafc02f9a723caaddae4b08e56d316"
+  },
+  "probe_sources": {
+    "run.py": "45ef7032b4cdc7051f029f590eb20e37728b09eea31f9af5ac6a59f3145bd6bc",
+    "rust.rs": "5941a9bccb49c2c5e2a315502d4f975df32d7be8b4e017dd2baa593afd2138ab",
+    "csharp.cs": "0e7ea34eb4348cb3784df35901f928ee8c01dc31c49e94faccb964dfac770e6a",
+    "README.md": "8209dc6e8fdbfd6c6c7e82145236cb5a0069ab893ca0c84d2834968538aef86f",
+    "summarize.py": "4f9e8b79d82b26b752d5aa44e1940f84844fcd7cc9080eba2e034256e587d0b0"
+  },
+  "commands": {
+    "rust": [
+      "cargo",
+      "build",
+      "--release",
+      "--offline",
+      "--manifest-path",
+      "/home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/projects/rust/Cargo.toml",
+      "-j",
+      "4"
+    ],
+    "csharp": [
+      "/home/jason/.dotnet/dotnet",
+      "build",
+      "/home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/projects/csharp/Probe.csproj",
+      "-c",
+      "Release",
+      "--disable-build-servers",
+      "-m:1",
+      "-nr:false",
+      "-p:NuGetAudit=false",
+      "-p:RestoreIgnoreFailedSources=true",
+      "-p:RestorePackagesPath=/home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-cache/nuget-packages"
+    ]
+  },
+  "rust_dependency_lock_added": [
+    [
+      "stack-runtime-probe",
+      "0.0.0",
+      "path"
+    ]
+  ]
+}

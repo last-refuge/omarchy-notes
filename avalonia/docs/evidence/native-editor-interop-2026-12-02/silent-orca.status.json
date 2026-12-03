@@ -1,0 +1,17 @@
+{
+  "orca_pid": 1036442,
+  "app_pid": 1002744,
+  "engine_activated": true,
+  "object_events": 18,
+  "owned_object_events": 17,
+  "presentation_calls": 3,
+  "owned_presentations": 2,
+  "filtered_presentations": 1,
+  "generated_object_calls": 0,
+  "utterances_recorded": 2,
+  "audio_transport": "disabled",
+  "focus_pid": 1002744,
+  "monotonic_ns": 182945356183421,
+  "last_owned_event_type": "object:text-selection-changed",
+  "engine_stopped": true
+}

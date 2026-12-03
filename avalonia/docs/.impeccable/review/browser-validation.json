@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "checks": {
+    "theme_switch": true,
+    "theme_persistence_after_reload": true,
+    "chapter_navigation_and_current_marker": true,
+    "mobile_contents_link_closes": true,
+    "mobile_contents_escape_closes": true,
+    "search_shortcut": true,
+    "calculator_five_reference_profiles": [
+      {
+        "profile": "debug-ui-roslyn-server",
+        "savedSeconds": 34.52790715993615
+      },
+      {
+        "profile": "debug-ui",
+        "savedSeconds": -9.427525760547724
+      },
+      {
+        "profile": "release-ui",
+        "savedSeconds": 484.33217450859956
+      },
+      {
+        "profile": "debug-cli",
+        "savedSeconds": -47.72401696041925
+      },
+      {
+        "profile": "release-cli",
+        "savedSeconds": 143.01267395028844
+      }
+    ],
+    "calculator_zero_blocking": true,
+    "calculator_zero_commands": true,
+    "build_fixed_debug_context": true,
+    "native_small_case_unresolved_tail_and_unrecorded_close": true,
+    "operation_search_match_empty_and_reset": true,
+    "operation_expand_39_and_collapse_10": true,
+    "horizontal_document_overflow": false,
+    "visible_console_errors": false,
+    "svg_disclosure_open_close": true,
+    "memory_chart_unit_description": true
+  },
+  "contrast": {
+    "scope": "Computed foreground and nearest opaque background of rendered text nodes in default light and dark states; no hover or print emulation",
+    "dark": [],
+    "light": []
+  },
+  "final_html_sha256": "19c867f462b53d7bb8ab59fc443bd8435736f96cb5961bb28a426397a4d48ee8"
+}

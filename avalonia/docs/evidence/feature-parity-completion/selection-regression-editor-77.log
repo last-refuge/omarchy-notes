@@ -1,0 +1,10 @@
+  OmarchyNotes.Core -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Core/bin/Release/net10.0/OmarchyNotes.Core.dll
+  OmarchyNotes.Exchange -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Exchange/bin/Release/net10.0/OmarchyNotes.Exchange.dll
+  Generator -> /home/jason/coding/omarchy-notes/avalonia/vendor/atspi/Generator/bin/Release/net10.0/OmarchyNotes.DBus.Generator.dll
+  AtSpi -> /home/jason/coding/omarchy-notes/avalonia/vendor/atspi/bin/Release/net10.0/Avalonia.FreeDesktop.AtSpi.dll
+  OmarchyNotes.Avalonia -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll
+  OmarchyNotes.Editor.Tests -> /home/jason/coding/omarchy-notes/avalonia/tests/OmarchyNotes.Editor.Tests/bin/Release/net10.0/OmarchyNotes.Editor.Tests.dll
+Test run for /home/jason/coding/omarchy-notes/avalonia/tests/OmarchyNotes.Editor.Tests/bin/Release/net10.0/OmarchyNotes.Editor.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    77, Skipped:     0, Total:    77, Duration: 2 s - OmarchyNotes.Editor.Tests.dll (net10.0)

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using static OmarchyNotes.Avalonia.Editor.EditorDocument;
@@ -40,15 +41,17 @@ public sealed partial class RichEditorModel
     public EditorHistoryUsage History => new(_undo.Count, _redo.Count, _historyBytes, _limited);
     public JsonObject Document => Clone(_document);
     internal JsonObject CurrentDocument => _document;
-    public IReadOnlyList<JsonObject> LeafBlocks => Leaves(_document).ToArray();
-    public string Text => PlainText(_document);
+    public IReadOnlyList<JsonObject> LeafBlocks => _inFullTransaction ? Leaves(_document).ToArray() : _leaves;
+    public string Text => _inFullTransaction ? PlainText(_document) : _plainText ??= string.Join('\n', _leafTexts);
+    public int TextLength => _inFullTransaction ? PlainText(_document).Length : _leafTexts.Length == 0 ? 0 : _leafStarts[^1] + _leafTexts[^1].Length;
+    public bool HasBlock(string id) => _inFullTransaction ? Leaves(_document).Any(b => String(b, "id") == id) : _leafOrdinals.ContainsKey(id);
     public JsonObject CurrentBlock => Block(Selection.Head.BlockId);
     public bool HasSelection => Selection.Anchor != Selection.Head;
     public string SelectedText { get { var (start, end) = Range; return Text[start..end]; } }
-    public string? SelectedLink => LinkAt(Selection.Head);
-    private sealed record HistoryEntry(byte[] Body, EditorSelection Selection, string Typing)
+    public string? SelectedLink => CurrentLink()?.Href;
+    private sealed record HistoryEntry(byte[] Body, string? BlockId, EditorSelection Selection, string Typing)
     {
-        public long Bytes => Body.LongLength + Typing.Length * 2L + (Selection.Anchor.BlockId.Length + Selection.Head.BlockId.Length) * 2L + 512;
+        public long Bytes => Body.LongLength + Typing.Length * 2L + (Selection.Anchor.BlockId.Length + Selection.Head.BlockId.Length + (BlockId?.Length ?? 0)) * 2L + 512;
     }
     public RichEditorModel(JsonObject? document = null)
     {
@@ -72,13 +75,9 @@ public sealed partial class RichEditorModel
             if (!LeafBlocksFrom(cell).Any()) (cell["blocks"] as JsonArray ?? throw new InvalidDataException("Missing cell blocks.")).Add(Paragraph());
         if (!Leaves(_document).Any()) Blocks(_document).Add(Paragraph());
     }
-    private void Reindex()
-    {
-        _leafIndex.Clear();
-        foreach (var block in Leaves(_document)) _leafIndex.Add(String(block, "id"), block);
-    }
     public JsonObject Block(string id)
     {
+        if (_inFullTransaction) return Leaves(_document).FirstOrDefault(b => String(b, "id") == id) ?? throw new InvalidOperationException("The selected block is no longer available.");
         if (_leafIndex.TryGetValue(id, out var block)) return block;
         // A transaction may introduce a new leaf before its commit rebuilds the index.
         Reindex();
@@ -86,12 +85,21 @@ public sealed partial class RichEditorModel
     }
     public int Global(EditorPosition position)
     {
+        if (!_inFullTransaction && _leafOrdinals.TryGetValue(position.BlockId, out var index)) return _leafStarts[index] + Clip(_leafTexts[index], position.Offset);
+        if (!_inFullTransaction) return 0;
         var offset = 0;
         foreach (var b in Leaves(_document)) { if (String(b, "id") == position.BlockId) return offset + Clip(TextOf(b), position.Offset); offset += TextOf(b).Length + 1; }
         return 0;
     }
     public EditorPosition Position(int global)
     {
+        if (!_inFullTransaction)
+        {
+            global = Math.Clamp(global, 0, TextLength);
+            var index = Array.BinarySearch(_leafStarts, global); if (index < 0) index = ~index - 1;
+            index = Math.Clamp(index, 0, _leaves.Length - 1);
+            return new(String(_leaves[index], "id"), Clip(_leafTexts[index], global - _leafStarts[index]));
+        }
         var blocks = LeafBlocks;
         for (var i = 0; i < blocks.Count; i++) { var text = TextOf(blocks[i]); if (global <= text.Length || i == blocks.Count - 1) return new(String(blocks[i], "id"), Clip(text, global)); global -= text.Length + 1; }
         throw new InvalidOperationException("No editable paragraph.");
@@ -139,22 +147,35 @@ public sealed partial class RichEditorModel
         }
         return new() { ["text"] = "" };
     }
-    private string? LinkAt(EditorPosition at)
+    private (JsonObject Block, int Start, int End, string Href)? CurrentLink()
     {
-        var offset = 0;
-        foreach (var span in (Block(at.BlockId)["spans"] as JsonArray ?? []).OfType<JsonObject>())
+        var range = Range; var at = Position(range.Start); var block = Block(at.BlockId); var start = Global(new EditorPosition(at.BlockId, 0));
+        if (range.End > start + TextOf(block).Length) return null;
+        var runs = new List<(int Start, int End, string Href)>(); var offset = 0;
+        foreach (var span in (block["spans"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var end = offset + SpanText(span).Length;
-            if (at.Offset >= offset && at.Offset <= end && span["href"] is JsonValue href && href.TryGetValue<string>(out var link)) return link;
+            if (span.ContainsKey("text") && end > offset && span["href"] is JsonValue href && href.TryGetValue<string>(out var link))
+            {
+                if (runs.Count > 0 && runs[^1].End == offset && runs[^1].Href == link) runs[^1] = (runs[^1].Start, end, link);
+                else runs.Add((offset, end, link));
+            }
             offset = end;
         }
+        // An exact hit takes precedence at adjacent-link boundaries. Only a
+        // collapsed caret may fall back to a link ending immediately before it.
+        var index = runs.FindIndex(run => run.Start <= at.Offset && at.Offset < run.End);
+        if (index < 0 && range.Start == range.End) index = runs.FindLastIndex(run => run.End == at.Offset);
+        if (index >= 0 && range.End - start <= runs[index].End)
+        { var run = runs[index]; return (block, run.Start, run.End, run.Href); }
         return null;
     }
-    private HistoryEntry Snapshot() => new(Encoding.UTF8.GetBytes(_document.ToJsonString()), Selection, _typing.ToJsonString());
+    private HistoryEntry Snapshot(string? blockId = null) => new(JsonSerializer.SerializeToUtf8Bytes(blockId is null ? _document : Block(blockId)), blockId, Selection, _typing.ToJsonString());
     private void Restore(HistoryEntry value)
     {
-        _document = JsonNode.Parse(value.Body)!.AsObject(); Selection = value.Selection; _typing = JsonNode.Parse(value.Typing)!.AsObject();
-        Reindex();
+        if (value.BlockId is null) { _document = JsonNode.Parse(value.Body)!.AsObject(); Reindex(value.Body.Length); }
+        else ReplaceIndexedLeaf(value.BlockId, JsonNode.Parse(value.Body)!.AsObject(), value.Body.Length);
+        Selection = value.Selection; _typing = JsonNode.Parse(value.Typing)!.AsObject();
         BreakTyping(); Revision++; RefreshFind(); SelectionChanged?.Invoke(this, EventArgs.Empty); Changed?.Invoke(this, EventArgs.Empty);
     }
     private void Clear(List<HistoryEntry> list) { foreach (var entry in list) _historyBytes -= entry.Bytes; list.Clear(); }
@@ -171,9 +192,10 @@ public sealed partial class RichEditorModel
     private void Commit(HistoryEntry before, bool coalesce = false)
     {
         Normalize(_document);
-        Validate(_document);
-        Reindex();
-        if (Encoding.UTF8.GetString(before.Body) == _document.ToJsonString()) return;
+        var after = JsonSerializer.SerializeToUtf8Bytes(_document);
+        Validate(_document, after.Length);
+        Reindex(after.Length);
+        if (before.Body.AsSpan().SequenceEqual(after)) return;
         Clear(_redo);
         if (!coalesce || _undo.Count == 0) Push(_undo, before);
         Revision++; RefreshFind(); SelectionChanged?.Invoke(this, EventArgs.Empty); Changed?.Invoke(this, EventArgs.Empty);
@@ -181,26 +203,28 @@ public sealed partial class RichEditorModel
     private void Transaction(Action action, bool coalesce = false)
     {
         var before = Snapshot();
-        try { action(); Commit(before, coalesce); }
-        catch { _document = JsonNode.Parse(before.Body)!.AsObject(); Reindex(); Selection = before.Selection; _typing = JsonNode.Parse(before.Typing)!.AsObject(); throw; }
+        try { _inFullTransaction = true; action(); _inFullTransaction = false; Commit(before, coalesce); }
+        catch { _inFullTransaction = false; _document = JsonNode.Parse(before.Body)!.AsObject(); Reindex(before.Body.Length); Selection = before.Selection; _typing = JsonNode.Parse(before.Typing)!.AsObject(); throw; }
     }
     public void BreakTyping() { _lastTypedAt = long.MinValue; _lastTypedEnd = -1; _markerUndo = false; }
     public void Undo()
     {
         if (!CanUndo) return;
-        var current = Snapshot(); var last = _undo[^1]; _undo.RemoveAt(_undo.Count - 1); _historyBytes -= last.Bytes;
+        var last = _undo[^1]; var current = Snapshot(last.BlockId); _undo.RemoveAt(_undo.Count - 1); _historyBytes -= last.Bytes;
         Push(_redo, current); Restore(last);
     }
     public void Redo()
     {
         if (!CanRedo) return;
-        var current = Snapshot(); var last = _redo[^1]; _redo.RemoveAt(_redo.Count - 1); _historyBytes -= last.Bytes;
+        var last = _redo[^1]; var current = Snapshot(last.BlockId); _redo.RemoveAt(_redo.Count - 1); _historyBytes -= last.Bytes;
         Push(_undo, current); Restore(last);
     }
     private void ReplaceCore(string text, bool soft = false)
     {
         var (start, end) = Range;
-        if (start == 0 && end == Text.Length && Selection.Anchor.BlockId != Selection.Head.BlockId)
+        if (start != end && start == 0 && end == Text.Length &&
+            (Blocks(_document).FirstOrDefault() is JsonObject firstRoot && String(firstRoot, "type") == "table" ||
+             Blocks(_document).LastOrDefault() is JsonObject lastRoot && String(lastRoot, "type") == "table"))
         { _document["blocks"] = new JsonArray(Paragraph()); var at = new EditorPosition(String(Leaves(_document).First(), "id"), 0); Caret(at); }
         var a = Selection.Anchor; var b = Selection.Head;
         if (Global(a) > Global(b)) (a, b) = (b, a);
@@ -235,7 +259,7 @@ public sealed partial class RichEditorModel
         var now = timestamp ?? Environment.TickCount64; var (start, end) = Range;
         var single = start == end && !text.Contains('\n') && !text.Contains('\r') && StringInfo.ParseCombiningCharacters(text).Length == 1;
         var coalesce = single && _lastTypedEnd == start && now >= _lastTypedAt && now - _lastTypedAt < 650;
-        Transaction(() => ReplaceCore(text), coalesce);
+        if (!TryReplaceLeaf(text, coalesce)) Transaction(() => ReplaceCore(text), coalesce);
         _lastTypedAt = single ? now : long.MinValue; _lastTypedEnd = single ? Global(Selection.Head) : -1;
         if (autoformat && single && text == " ") Autoformat();
     }
@@ -256,12 +280,21 @@ public sealed partial class RichEditorModel
                 oldText.AsSpan(b).SequenceEqual(newText.AsSpan(a + insertedLength)))
             { prefix = a; oldEnd = b; newEnd = a + insertedLength; }
         }
-        var insertion = newText[prefix..newEnd]; var before = Snapshot(); var now = Environment.TickCount64;
+        var insertion = newText[prefix..newEnd]; var now = Environment.TickCount64;
         var globalStart = Global(new(blockId, prefix));
         var single = prefix == oldEnd && !insertion.Contains('\n') && !insertion.Contains('\r') && StringInfo.ParseCombiningCharacters(insertion).Length == 1;
         var coalesce = single && _lastTypedEnd == globalStart && now >= _lastTypedAt && now - _lastTypedAt < 650;
-        try { Selection = new(new(blockId, prefix), new(blockId, oldEnd)); ReplaceCore(insertion); Commit(before, coalesce); }
-        catch { _document = JsonNode.Parse(before.Body)!.AsObject(); Reindex(); Selection = before.Selection; _typing = JsonNode.Parse(before.Typing)!.AsObject(); throw; }
+        var originalSelection = Selection;
+        Selection = new(new(blockId, prefix), new(blockId, oldEnd));
+        try
+        {
+            if (!TryReplaceLeaf(insertion, coalesce, originalSelection))
+            {
+                Selection = originalSelection;
+                Transaction(() => { Selection = new(new(blockId, prefix), new(blockId, oldEnd)); ReplaceCore(insertion); }, coalesce);
+            }
+        }
+        catch { Selection = originalSelection; throw; }
         _lastTypedAt = single ? now : long.MinValue; _lastTypedEnd = single ? Global(Selection.Head) : -1;
         if (single && insertion == " ") Autoformat();
     }
@@ -382,11 +415,19 @@ public sealed partial class RichEditorModel
     }
     public void RemoveLink()
     {
+        (JsonObject Block, int Start, int End)[] selected;
+        if (HasSelection) selected = SelectedLeaves().ToArray();
+        else if (CurrentLink() is { } link) selected = [(link.Block, link.Start, link.End)];
+        else return;
         Transaction(() =>
         {
-            var block = CurrentBlock; var spans = (JsonArray)(block["spans"]?.DeepClone() ?? new JsonArray()); var at = Selection.Head.Offset; var offset = 0;
-            foreach (var span in spans.OfType<JsonObject>()) { var end = offset + SpanText(span).Length; if (at >= offset && at <= end) span.Remove("href"); offset = end; }
-            block["spans"] = spans;
+            foreach (var (block, start, end) in selected)
+            {
+                var result = Slice(block["spans"] as JsonArray, 0, start); var middle = Slice(block["spans"] as JsonArray, start, end);
+                foreach (var span in middle.OfType<JsonObject>()) if (span.ContainsKey("text")) span.Remove("href");
+                Add(result, middle); Add(result, Slice(block["spans"] as JsonArray, end, TextOf(block).Length)); block["spans"] = result;
+            }
+            _typing.Remove("href");
         }); BreakTyping();
     }
     public static bool IsSafeLink(string href)

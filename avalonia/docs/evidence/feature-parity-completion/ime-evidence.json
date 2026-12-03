@@ -1,0 +1,25 @@
+{
+  "status": "passed_real_pinyin_commit_and_one_undo",
+  "candidate": "c6d67230f1062decb8bf0f8d0294f25e1b2ae531eba9c33518abe55b0f8d855b",
+  "bridge": "574921a7de0ffa51c523026ec920607e8d7d5a593e0462586583b225349294d5",
+  "original_text": "Alpha beta.\nSecond line.\nThird line.",
+  "preedit": {
+    "actual_private_fcitx_state": 2,
+    "underlined_ni_hao_and_candidate_popup_visually_inspected": true,
+    "committed_sql_revision": 1,
+    "committed_text_characters": 36
+  },
+  "commit": {
+    "keys": "actual private X11 core Ctrl+End, Ctrl+Space, n i h a o, Space",
+    "committed_text": "Alpha beta.\nSecond line.\nThird line.你好",
+    "actual_text_characters": 38,
+    "actual_sql_revision": 2,
+    "native_text_sha256": "9eca3d6337109b730584abef2ece1916884d001aff660fe50a25182a1eeb3dc4"
+  },
+  "one_undo": {
+    "actual_text_characters": 36,
+    "native_text_sha256": "cd96b08ea4b76d48915f5c90e0904bfb699e70076c4da336425d67027e44edb0",
+    "original_text_restored": true
+  },
+  "scope": "Actual native input method, committed SQLite query, read-only native AT-SPI query and visual preedit review. Save/close during preedit has automated control tests; the attempted extra native repeat was refused after the private session ended, so no native save/close result is inferred."
+}

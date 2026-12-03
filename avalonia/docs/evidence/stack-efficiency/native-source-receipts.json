@@ -1,0 +1,40 @@
+{
+  "small": {
+    "local_original_sha256": "9041ef9855ea6790f289a60849c7fabb2b20cd962397955e9c1ca55afab0ea95",
+    "portable_sha256": "8b33d2f93e3cb01af634b1834e42e039cfbbce2c80b6f7fdccdd39d52f66602b",
+    "harness": null,
+    "normalization": "Only checkout/home absolute path strings replaced with $CHECKOUT/$HOME.",
+    "source_snapshot_sha256": "2a46b7ddf9cb4c2a7e08f0ade5f8dd8bf28c1ccbbc0f491b004b302d62883c6d",
+    "source_snapshot": "runtime-reproduction-harness.tar.gz:source-versions/native_review-small-source.py"
+  },
+  "library": {
+    "local_original_sha256": "01419e96de33cb83d839cbe574e20bf3c2bf26970f400a2eaa5aa8a0ac155cef",
+    "portable_sha256": "e45286a76532139bf4a8c8a7c09aab6d6a1bb294793d4c26ce2da38f5f589848",
+    "harness": {
+      "native_review_sha256": "0098b5503055cde4139aab2b69a2d44c9a5a84691c83404409c2217628fb21c2",
+      "event_observer_sha256": "4f8f00dd778af0c5eaaf2b07625b8033a52bb5f8798bc5b9bdfa8356ad948922"
+    },
+    "normalization": "Only checkout/home absolute path strings replaced with $CHECKOUT/$HOME.",
+    "source_snapshot": "runtime-reproduction-harness.tar.gz:source-versions/native_review-final-source.py"
+  },
+  "large": {
+    "local_original_sha256": "4c1de04077486ffd3f0e4c2b1e2c4e7d9f7e93958aef338a750bbf20e0efaf99",
+    "portable_sha256": "45731881b8696ad7be812ccb2a78dec020c37aaa40b17f7d923779d86ad27aaa",
+    "harness": {
+      "native_review_sha256": "0098b5503055cde4139aab2b69a2d44c9a5a84691c83404409c2217628fb21c2",
+      "event_observer_sha256": "4f8f00dd778af0c5eaaf2b07625b8033a52bb5f8798bc5b9bdfa8356ad948922"
+    },
+    "normalization": "Only checkout/home absolute path strings replaced with $CHECKOUT/$HOME.",
+    "source_snapshot": "runtime-reproduction-harness.tar.gz:source-versions/native_review-final-source.py"
+  },
+  "diagnostic": {
+    "local_original_sha256": "76896ce788e8087ba8ad98d60f1c1a67cb095140c8c567a79a9c78e91b00137a",
+    "portable_sha256": "a18dba40064ca45fc71c387fcff4958d44a7fcd54d4364e0a7193efcb3497ab5",
+    "harness": {
+      "native_review_sha256": "c9156bf63f6cfa51d8da6209c6becc7c4e61b269ffc659a62d2cb37e34404772",
+      "event_observer_sha256": "4f8f00dd778af0c5eaaf2b07625b8033a52bb5f8798bc5b9bdfa8356ad948922"
+    },
+    "normalization": "Only checkout/home absolute path strings replaced with $CHECKOUT/$HOME.",
+    "source_snapshot": "runtime-reproduction-harness.tar.gz:source-versions/native_review-diagnostic-source.py"
+  }
+}

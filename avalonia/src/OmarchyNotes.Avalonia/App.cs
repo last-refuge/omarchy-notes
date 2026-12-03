@@ -14,6 +14,7 @@ public sealed class App : Application
     private Preferences preferences = new();
     private DispatcherTimer? themeTimer;
     private bool themeReading;
+    private string? preferenceWarning;
     public override void Initialize() => Styles.Add(new FluentTheme());
     public override void OnFrameworkInitializationCompleted()
     {
@@ -21,8 +22,8 @@ public sealed class App : Application
         {
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
             try { preferences = Preferences.Load(); }
-            catch (Exception e) { Console.Error.WriteLine("Using default preferences: " + e.Message); }
-            try { preferences.LoadLibraryView(Program.Store.Root); } catch (Exception e) { Console.Error.WriteLine("Folder view settings could not be loaded: " + e.Message); }
+            catch (Exception e) { preferenceWarning = "Using default preferences. The original settings were preserved: " + e.Message; Console.Error.WriteLine(preferenceWarning); }
+            try { preferences.LoadLibraryView(Program.Store.Root); } catch (Exception e) { preferenceWarning = "Folder view settings were preserved and could not be loaded: " + e.Message; Console.Error.WriteLine(preferenceWarning); }
             if (Program.Options.Quick) OpenQuick(); else OpenMain(Program.Options.NoteId, Program.Options.New);
             desktop.MainWindow = main ?? quick;
             themeTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -61,6 +62,7 @@ public sealed class App : Application
         }
         var target = main;
         await target.Ready;
+        if (preferenceWarning != null) target.ReportStatus(preferenceWarning);
         if (target.WindowState == WindowState.Minimized) target.WindowState = WindowState.Normal;
         target.Activate();
         if (create)
@@ -93,6 +95,7 @@ public sealed class App : Application
         }
         var target = quick;
         await target.Ready;
+        if (preferenceWarning != null) target.ReportStatus(preferenceWarning);
         if (target.WindowState == WindowState.Minimized) target.WindowState = WindowState.Normal;
         target.Activate();
         return new() { ["window"] = "quick", ["note_id"] = target.ActiveNoteId };
@@ -133,4 +136,13 @@ public sealed class App : Application
         foreach (var window in new[] { main, quick, initiating }.OfType<MainWindow>().Distinct()) window.InvalidateDeletedSessions(deleted);
     }
     public void RefreshMain() { if (main != null) _ = main.RefreshNotes(); }
+    internal MainWindow[] RecoveryWindows(MainWindow initiating) => new[] { main, quick, initiating }.OfType<MainWindow>().Distinct().ToArray();
+    internal void RefreshPresentation(MainWindow initiating)
+    {
+        foreach (var window in new[] { main, quick }.OfType<MainWindow>().Where(w => w != initiating)) window.ApplyPresentation();
+    }
+    internal void RefreshQuotationAvailability(MainWindow initiating)
+    {
+        foreach (var window in new[] { main, quick }.OfType<MainWindow>().Where(w => w != initiating)) window.RefreshQuotationAvailability();
+    }
 }

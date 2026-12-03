@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "verification_pid_namespace": "pid:[4026531836]",
+  "owned_processes_before_cleanup": [
+    {
+      "pid": 1268071,
+      "name": "dbus-daemon",
+      "create_time": 1796321139.55
+    },
+    {
+      "pid": 1268072,
+      "name": "Hyprland",
+      "create_time": 1796321139.61
+    },
+    {
+      "pid": 1268219,
+      "name": "Xwayland",
+      "create_time": 1796321139.93
+    },
+    {
+      "pid": 1268234,
+      "name": "at-spi-bus-launcher",
+      "create_time": 1796321140.03
+    },
+    {
+      "pid": 1268240,
+      "name": "at-spi2-registryd",
+      "create_time": 1796321140.04
+    },
+    {
+      "pid": 1268241,
+      "name": "cua-driver",
+      "create_time": 1796321140.04
+    },
+    {
+      "pid": 1268242,
+      "name": "cua-driver",
+      "create_time": 1796321140.04
+    },
+    {
+      "pid": 1268244,
+      "name": "dbus-broker-launch",
+      "create_time": 1796321140.04
+    },
+    {
+      "pid": 1268253,
+      "name": "dbus-broker",
+      "create_time": 1796321140.05
+    }
+  ],
+  "owned_processes_still_alive": [],
+  "private_scratch_removed": true,
+  "supervisor_children": [
+    {
+      "name": "private-dbus",
+      "pid": 1268071,
+      "exit_code": 0
+    },
+    {
+      "name": "nested-hyprland",
+      "pid": 1268072,
+      "exit_code": 0
+    },
+    {
+      "name": "private-atspi-registry",
+      "pid": 1268240,
+      "exit_code": -15
+    },
+    {
+      "name": "private-cua-driver",
+      "pid": 1268241,
+      "exit_code": -15
+    },
+    {
+      "name": "private-cua-x11-driver",
+      "pid": 1268242,
+      "exit_code": -15
+    }
+  ],
+  "scope": "Host-process-namespace verification of exact owned test process identities; no host application signalled."
+}

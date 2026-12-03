@@ -13,4 +13,8 @@
     <Project Path="tests/OmarchyNotes.Core.Tests/OmarchyNotes.Core.Tests.csproj" />
     <Project Path="tests/OmarchyNotes.Editor.Tests/OmarchyNotes.Editor.Tests.csproj" />
   </Folder>
+  <Folder Name="/vendor/">
+    <Project Path="vendor/atspi/AtSpi.csproj" />
+    <Project Path="vendor/atspi/Generator/Generator.csproj" />
+  </Folder>
 </Solution>

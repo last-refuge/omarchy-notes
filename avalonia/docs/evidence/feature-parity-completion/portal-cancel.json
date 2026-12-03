@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "app_pid": 1460660,
+  "services": {
+    "gtk": {
+      "name": "org.freedesktop.impl.portal.desktop.gtk",
+      "unique": ":1.13",
+      "pid": 1460024
+    },
+    "frontend": {
+      "name": "org.freedesktop.portal.Desktop",
+      "unique": ":1.14",
+      "pid": 1460034
+    }
+  },
+  "events": [
+    {
+      "kind": "frontend_call",
+      "sender": ":1.15",
+      "app_pid": 1460660,
+      "member": "OpenFile",
+      "parent_window": "x11:800010",
+      "title": "Insert images",
+      "monotonic_ns": 185155770982323
+    },
+    {
+      "kind": "gtk_backend_call",
+      "member": "OpenFile",
+      "path": "/org/freedesktop/portal/desktop/request/1_15/Avalonia_185155760878845",
+      "backend_pid": 1460024,
+      "monotonic_ns": 185155771995526
+    },
+    {
+      "kind": "request_handle",
+      "path": "/org/freedesktop/portal/desktop/request/1_15/Avalonia_185155760878845",
+      "monotonic_ns": 185155772144915
+    },
+    {
+      "kind": "response",
+      "path": "/org/freedesktop/portal/desktop/request/1_15/Avalonia_185155760878845",
+      "code": 1,
+      "uris": [],
+      "backend_matched": true,
+      "monotonic_ns": 185196943995906
+    }
+  ],
+  "scope": "Actual app frontend FileChooser -> owned GTK portal backend -> matched Response. File publication/content must be checked separately by the controller."
+}

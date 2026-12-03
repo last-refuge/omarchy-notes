@@ -1,0 +1,27 @@
+{
+  "status": "final_direct_presenter_editor_workload_complete",
+  "diagnostics_enabled": false,
+  "source_files": 224,
+  "source_changed_since_recorded_manifest": [],
+  "application_sha256": "9f922db8cc5d78e734d36cecb49932fddbd6fcc36d7129b824c2f047d11555d7",
+  "runtime_check_sha256": "c2593c44f953745085292cda56a5fe7a917101a7263145309f6b22fd1728c044",
+  "report_sha256": "4df652b7458e692e2fd4314637b7df65f5113c31c07f51b5c6c0e2f86af36c75",
+  "manifest_sha256": "0131032f07ca1697ba4ab4db0db1b5448037d2b2f0d5ed2e294d8b30566173d7",
+  "raw_source_revision_label": "9e8d9bd1d21028fc24b99b3a091ef54b74166de9",
+  "source_condition": "dirty final parity worktree; direct presenter plus padded actual-caret reveal; exact source manifest and assembly hashes recorded",
+  "note": "The revision label is not a clean-source identity; use exact manifest and binary hashes. Historical/instrumented/preceding OFF runs remain unchanged.",
+  "counts": {
+    "typical_edits": 1000,
+    "large_edits": 100,
+    "distinct_scroll_offsets": 100
+  },
+  "full_frame_gates": {
+    "typical_p95_16ms": "passed",
+    "typical_p99_50ms": "passed",
+    "large_p95_33ms": "passed",
+    "large_max_100ms": "passed",
+    "first_viewport_500ms": "passed",
+    "scroll_p95_8ms": "failed"
+  },
+  "log": "/tmp/avalonia-parity-direct-presenter.log"
+}

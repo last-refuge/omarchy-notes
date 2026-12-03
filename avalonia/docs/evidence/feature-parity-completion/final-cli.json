@@ -1,0 +1,180 @@
+{
+  "status": "passed",
+  "operations": [
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--capture",
+        "A C# thought\r\nSome details.",
+        "--request-id",
+        "22cd3e5e-415b-4a64-8529-0306920eb3b8"
+      ],
+      "exit_code": 0,
+      "stdout": "Saved note 0a0ec797-7309-47f5-9cf8-8034c3579d55\nCapture request 22cd3e5e-415b-4a64-8529-0306920eb3b8\n",
+      "stderr": "Capture request: 22cd3e5e-415b-4a64-8529-0306920eb3b8\n"
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--capture",
+        "A C# thought\nSome details.",
+        "--request-id",
+        "22cd3e5e-415b-4a64-8529-0306920eb3b8"
+      ],
+      "exit_code": 0,
+      "stdout": "Saved note 0a0ec797-7309-47f5-9cf8-8034c3579d55\nCapture request 22cd3e5e-415b-4a64-8529-0306920eb3b8\n",
+      "stderr": "Capture request: 22cd3e5e-415b-4a64-8529-0306920eb3b8\n"
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--capture",
+        "Different text",
+        "--request-id",
+        "22cd3e5e-415b-4a64-8529-0306920eb3b8"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Capture request: 22cd3e5e-415b-4a64-8529-0306920eb3b8\nOmarchy Notes (Avalonia): That request ID belongs to different text. Use the original text or a new ID.\nCheck --capture-status 22cd3e5e-415b-4a64-8529-0306920eb3b8 before retrying. Retry the original text with --request-id 22cd3e5e-415b-4a64-8529-0306920eb3b8 to avoid duplicates.\n"
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--capture-status",
+        "22cd3e5e-415b-4a64-8529-0306920eb3b8"
+      ],
+      "exit_code": 0,
+      "stdout": "Saved note 0a0ec797-7309-47f5-9cf8-8034c3579d55\nCapture request 22cd3e5e-415b-4a64-8529-0306920eb3b8\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/missing-library",
+        "--capture-status",
+        "2019ded0-74a2-4337-8d28-a83584adbfa7"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Omarchy Notes (Avalonia): No committed capture found for 2019ded0-74a2-4337-8d28-a83584adbfa7 at the time of this check. A running request may still finish. Retry only with this request ID and original text.\n"
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/missing-library",
+        "--note",
+        "386c860b-122d-4962-8c6f-2aeb00570907"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Omarchy Notes (Avalonia): That library does not exist. No note was opened.\n"
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--backup",
+        "/tmp/nava-cli-t81uxutl/backup"
+      ],
+      "exit_code": 0,
+      "stdout": "/tmp/nava-cli-t81uxutl/backup\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "--inspect-backup",
+        "/tmp/nava-cli-t81uxutl/backup"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"path\": \"/tmp/nava-cli-t81uxutl/backup\",\n  \"manifest\": {\n    \"format\": \"omarchy-notes-backup\",\n    \"formatVersion\": 1,\n    \"appVersion\": \"0.1.0-avalonia\",\n    \"schemaVersion\": 2,\n    \"createdAt\": 1796254386321,\n    \"notes\": 1,\n    \"blobs\": 0,\n    \"bytes\": 106496,\n    \"databaseSha256\": \"30817ba497e3fac295586974f43d23e97e85132af17c611039d37b0ba09a3478\",\n    \"committedRevisions\": {\n      \"0a0ec797-7309-47f5-9cf8-8034c3579d55\": 1\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/restored",
+        "--restore",
+        "/tmp/nava-cli-t81uxutl/backup"
+      ],
+      "exit_code": 0,
+      "stdout": "/tmp/nava-cli-t81uxutl/restored\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/restored",
+        "--capture-status",
+        "22cd3e5e-415b-4a64-8529-0306920eb3b8"
+      ],
+      "exit_code": 0,
+      "stdout": "Saved note 0a0ec797-7309-47f5-9cf8-8034c3579d55\nCapture request 22cd3e5e-415b-4a64-8529-0306920eb3b8\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--restore",
+        "/tmp/nava-cli-t81uxutl/backup"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Omarchy Notes (Avalonia): Choose a new destination folder; existing data will not be replaced.\n"
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--capture",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "Saved note c9ecf4f8-a96a-4ca9-89bf-2cf77e8f4c71\nCapture request 48f9b522-6e21-4a40-82e9-952d34e7beeb\n",
+      "stderr": "Capture request: 48f9b522-6e21-4a40-82e9-952d34e7beeb\n"
+    },
+    {
+      "arguments": [
+        "--capture",
+        "ambiguous",
+        "--backup",
+        "/tmp/nava-cli-t81uxutl/bad"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Omarchy Notes (Avalonia): Choose one capture, backup, restore or window action.\n"
+    },
+    {
+      "arguments": [
+        "--data-dir",
+        "/tmp/nava-cli-t81uxutl/library",
+        "--simulate-save-failure",
+        "--capture",
+        "Failure stays uncommitted"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Capture request: c2182212-5cc9-455c-a966-9bb4dd17f37b\nOmarchy Notes (Avalonia): Simulated storage failure. Your unsaved work is unchanged.\nCheck --capture-status c2182212-5cc9-455c-a966-9bb4dd17f37b before retrying. Retry the original text with --request-id c2182212-5cc9-455c-a966-9bb4dd17f37b to avoid duplicates.\n"
+    },
+    {
+      "arguments": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "omarchy-notes-avalonia 0.1.0 (Rust 1.1.0 parity implementation)\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "Omarchy Notes (C# / Avalonia)\n\nUsage: omarchy-notes-avalonia [OPTIONS]\n  --data-dir PATH       Open this implementation\u2019s separate library\n  --demo                Disposable sample library\n  --new                 Create a note\n  --note UUID           Open a note\n  --quick-note          Open or activate Quick Note\n  --reference | --light Override appearance for this launch\n  --capture TEXT        Durable capture (- reads UTF-8 stdin)\n  --request-id UUID     Idempotent capture retry\n  --capture-status UUID Read a durable capture receipt\n  --backup NEW_PATH     Verified library backup (close this app first)\n  --inspect-backup PATH Verify a backup\n  --restore PATH        Restore to an explicit new --data-dir\n  --simulate-save-failure Exercise save recovery in a scratch library\n  --version | --help\n\nDefault data: $XDG_DATA_HOME/omarchy-notes-avalonia\nDefault config: $XDG_CONFIG_HOME/omarchy-notes-avalonia\nThe live Rust profile is never opened. Use a verified copy for comparison.\n",
+      "stderr": ""
+    }
+  ]
+}

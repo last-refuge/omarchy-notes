@@ -1,0 +1,4 @@
+Unhandled exception. System.InvalidOperationException: A value of type 'System.Int32' cannot be converted to a 'System.Int64'.
+   at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_NodeUnableToConvert(Type sourceType, Type destinationType)
+   at System.Text.Json.Nodes.JsonValue`1.GetValue[T]()
+   at Program.Main(String[] arguments) in /home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/projects/csharp/Program.cs:line 132

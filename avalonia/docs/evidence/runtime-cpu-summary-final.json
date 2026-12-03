@@ -1,0 +1,220 @@
+{
+  "status": "observed; inspect unchanged budgets and method limits",
+  "first_viewport_ms": 134.0047,
+  "full_scopes": {
+    "typical_edits": {
+      "samples": 1000,
+      "p50_ms": 12.7914,
+      "p95_ms": 13.6954,
+      "p99_ms": 14.2452,
+      "max_ms": 29.6422
+    },
+    "large_edits": {
+      "samples": 100,
+      "p50_ms": 31.9977,
+      "p95_ms": 39.6741,
+      "p99_ms": 41.6017,
+      "max_ms": 43.0582
+    },
+    "large_scroll": {
+      "samples": 100,
+      "p50_ms": 18.5286,
+      "p95_ms": 23.0911,
+      "p99_ms": 25.9222,
+      "max_ms": 32.7397
+    },
+    "large_scroll_layout": {
+      "samples": 100,
+      "p50_ms": 3.5362,
+      "p95_ms": 8.2842,
+      "p99_ms": 10.762699999999999,
+      "max_ms": 32.3751
+    },
+    "large_scroll_raster": {
+      "samples": 100,
+      "p50_ms": 14.696200000000001,
+      "p95_ms": 15.5075,
+      "p99_ms": 15.7581,
+      "max_ms": 15.8167
+    }
+  },
+  "cpu_sums_per_action": {
+    "typical_edit": {
+      "avalonia.ui.input.time": {
+        "count": 1000,
+        "p50_ms": 0.6851729999999999,
+        "p95_ms": 1.045623,
+        "max_ms": 11.913269
+      },
+      "avalonia.ui.measure.time": {
+        "count": 1000,
+        "p50_ms": 0.09024499999999999,
+        "p95_ms": 0.18672,
+        "max_ms": 0.30439499999999997
+      },
+      "avalonia.ui.arrange.time": {
+        "count": 1000,
+        "p50_ms": 0.002544,
+        "p95_ms": 0.054099999999999995,
+        "max_ms": 0.19422
+      },
+      "avalonia.ui.render.time": {
+        "count": 1000,
+        "p50_ms": 0.01389,
+        "p95_ms": 0.072083,
+        "max_ms": 0.540069
+      },
+      "avalonia.comp.update.time": {
+        "count": 1000,
+        "p50_ms": 0.007598,
+        "p95_ms": 0.021806999999999997,
+        "max_ms": 0.132652
+      },
+      "avalonia.comp.render.time": {
+        "count": 1000,
+        "p50_ms": 9.564884,
+        "p95_ms": 10.108193,
+        "max_ms": 12.062408
+      }
+    },
+    "large_navigation": {
+      "avalonia.ui.input.time": {
+        "count": 100,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 0
+      },
+      "avalonia.ui.measure.time": {
+        "count": 100,
+        "p50_ms": 8.952579,
+        "p95_ms": 20.853915999999998,
+        "max_ms": 26.504780999999998
+      },
+      "avalonia.ui.arrange.time": {
+        "count": 100,
+        "p50_ms": 0.453412,
+        "p95_ms": 0.590289,
+        "max_ms": 7.712238999999999
+      },
+      "avalonia.ui.render.time": {
+        "count": 100,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 0
+      },
+      "avalonia.comp.update.time": {
+        "count": 100,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 0
+      },
+      "avalonia.comp.render.time": {
+        "count": 100,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 0
+      }
+    },
+    "large_edit": {
+      "avalonia.ui.input.time": {
+        "count": 100,
+        "p50_ms": 1.779884,
+        "p95_ms": 8.795319,
+        "max_ms": 10.679428999999999
+      },
+      "avalonia.ui.measure.time": {
+        "count": 100,
+        "p50_ms": 0.07747299999999999,
+        "p95_ms": 0.08719099999999999,
+        "max_ms": 5.022182999999999
+      },
+      "avalonia.ui.arrange.time": {
+        "count": 100,
+        "p50_ms": 0.055995,
+        "p95_ms": 0.07131799999999999,
+        "max_ms": 0.17029899999999998
+      },
+      "avalonia.ui.render.time": {
+        "count": 100,
+        "p50_ms": 0.6062979999999999,
+        "p95_ms": 0.7485589999999999,
+        "max_ms": 7.244806
+      },
+      "avalonia.comp.update.time": {
+        "count": 100,
+        "p50_ms": 0.048196,
+        "p95_ms": 0.05462999999999999,
+        "max_ms": 0.06323399999999998
+      },
+      "avalonia.comp.render.time": {
+        "count": 100,
+        "p50_ms": 22.334004,
+        "p95_ms": 25.300068,
+        "max_ms": 25.637947
+      }
+    },
+    "large_scroll": {
+      "avalonia.ui.input.time": {
+        "count": 100,
+        "p50_ms": 0,
+        "p95_ms": 0,
+        "max_ms": 0
+      },
+      "avalonia.ui.measure.time": {
+        "count": 100,
+        "p50_ms": 2.9617240000000002,
+        "p95_ms": 7.471048,
+        "max_ms": 15.075572999999999
+      },
+      "avalonia.ui.arrange.time": {
+        "count": 100,
+        "p50_ms": 0.15473499999999998,
+        "p95_ms": 0.31359699999999996,
+        "max_ms": 0.46108899999999997
+      },
+      "avalonia.ui.render.time": {
+        "count": 100,
+        "p50_ms": 0.27388,
+        "p95_ms": 0.37821099999999996,
+        "max_ms": 3.18592
+      },
+      "avalonia.comp.update.time": {
+        "count": 100,
+        "p50_ms": 0.024687,
+        "p95_ms": 0.031222000000000003,
+        "max_ms": 0.041392
+      },
+      "avalonia.comp.render.time": {
+        "count": 100,
+        "p50_ms": 11.956467,
+        "p95_ms": 12.708019,
+        "max_ms": 13.085547
+      }
+    }
+  },
+  "managed_thread_ids": {
+    "avalonia.ui.measure.time": [
+      4
+    ],
+    "avalonia.ui.arrange.time": [
+      4
+    ],
+    "avalonia.ui.render.time": [
+      4
+    ],
+    "avalonia.comp.update.time": [
+      4
+    ],
+    "avalonia.comp.render.time": [
+      4
+    ],
+    "avalonia.ui.input.time": [
+      4
+    ]
+  },
+  "zero_scope_errors": true,
+  "measurements": 11772,
+  "dropped": 0,
+  "raw_jsonl_sha256": "b28b1e5bdea0aafb8eeab9c3b3c21e9a0f6e04ee4f3abb6dc22e769f7058a68b",
+  "method": "Per-action inclusive sums grouped by callback reception; regions may overlap and render samples can straddle actions. Not scene-only/display/native latency."
+}

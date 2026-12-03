@@ -1,0 +1,520 @@
+scope,operation,stack,unit,sample_or_process_count,median,minimum,maximum,raw_values
+build,dependency_restore_cold,rust,seconds,1,58.57955848900019,58.57955848900019,58.57955848900019,[58.57955848900019]
+build,dependency_restore_cold,csharp,seconds,1,5.887124144996051,5.887124144996051,5.887124144996051,[5.887124144996051]
+build resource,dependency_restore_cold user_seconds,rust,seconds,1,39.755374,39.755374,39.755374,[39.755374]
+build resource,dependency_restore_cold system_seconds,rust,seconds,1,2.028765,2.028765,2.028765,[2.028765]
+build resource,dependency_restore_cold max_rss_kib,rust,KiB,1,477160,477160,477160,[477160]
+build resource,dependency_restore_cold sampled_peak_tree_rss_kib,rust,KiB,1,477160,477160,477160,[477160]
+build resource,dependency_restore_cold sampled_peak_tree_pss_kib,rust,KiB,1,475241,475241,475241,[475241]
+build resource,dependency_restore_cold sampler_cpu_seconds,rust,seconds,1,15.083393034999993,15.083393034999993,15.083393034999993,[15.083393034999993]
+build resource,dependency_restore_cold cpu_total_seconds,rust,seconds,1,41.784139,41.784139,41.784139,[41.784139]
+build resource,dependency_restore_cold user_seconds,csharp,seconds,1,7.107988,7.107988,7.107988,[7.107988]
+build resource,dependency_restore_cold system_seconds,csharp,seconds,1,1.660288,1.660288,1.660288,[1.660288]
+build resource,dependency_restore_cold max_rss_kib,csharp,KiB,1,218252,218252,218252,[218252]
+build resource,dependency_restore_cold sampled_peak_tree_rss_kib,csharp,KiB,1,217864,217864,217864,[217864]
+build resource,dependency_restore_cold sampled_peak_tree_pss_kib,csharp,KiB,1,152877,152877,152877,[152877]
+build resource,dependency_restore_cold sampler_cpu_seconds,csharp,seconds,1,0.025159344999999986,0.025159344999999986,0.025159344999999986,[0.025159344999999986]
+build resource,dependency_restore_cold cpu_total_seconds,csharp,seconds,1,8.768276,8.768276,8.768276,[8.768276]
+build,release_clean_build,rust,seconds,3,237.06521315898863,231.04655103298137,248.40201841498492,"[237.06521315898863, 248.40201841498492, 231.04655103298137]"
+build,release_clean_build,csharp,seconds,3,6.776421198010212,6.677254228998208,6.797787874995265,"[6.776421198010212, 6.677254228998208, 6.797787874995265]"
+build resource,release_clean_build user_seconds,rust,seconds,3,900.799686,878.234118,944.102552,"[900.799686, 944.102552, 878.234118]"
+build resource,release_clean_build system_seconds,rust,seconds,3,45.399063,44.379955,46.355334,"[44.379955, 46.355334, 45.399063]"
+build resource,release_clean_build max_rss_kib,rust,KiB,3,1260448,1259668,1260692,"[1260448, 1259668, 1260692]"
+build resource,release_clean_build sampled_peak_tree_rss_kib,rust,KiB,3,2893012,2813320,3126472,"[2893012, 2813320, 3126472]"
+build resource,release_clean_build sampled_peak_tree_pss_kib,rust,KiB,3,2630601,2472065,2747713,"[2630601, 2472065, 2747713]"
+build resource,release_clean_build sampler_cpu_seconds,rust,seconds,3,6.255673481999989,5.5292306930000015,101.13769576300011,"[101.13769576300011, 6.255673481999989, 5.5292306930000015]"
+build resource,release_clean_build cpu_total_seconds,rust,seconds,3,945.179641,923.6331809999999,990.4578859999999,"[945.179641, 990.4578859999999, 923.6331809999999]"
+build resource,release_clean_build user_seconds,csharp,seconds,3,8.957146,8.605325,9.141913,"[8.605325, 8.957146, 9.141913]"
+build resource,release_clean_build system_seconds,csharp,seconds,3,0.787524,0.767388,0.8381029999999999,"[0.8381029999999999, 0.787524, 0.767388]"
+build resource,release_clean_build max_rss_kib,csharp,KiB,3,309732,309036,314444,"[309732, 314444, 309036]"
+build resource,release_clean_build sampled_peak_tree_rss_kib,csharp,KiB,3,813900,768636,821236,"[821236, 768636, 813900]"
+build resource,release_clean_build sampled_peak_tree_pss_kib,csharp,KiB,3,508238,505536,518487,"[505536, 518487, 508238]"
+build resource,release_clean_build sampler_cpu_seconds,csharp,seconds,3,0.1191233,0.11530065700000001,0.12515797699999998,"[0.11530065700000001, 0.1191233, 0.12515797699999998]"
+build resource,release_clean_build cpu_total_seconds,csharp,seconds,3,9.74467,9.443428,9.909301000000001,"[9.443428, 9.74467, 9.909301000000001]"
+build,release_noop,rust,seconds,5,0.2606269340030849,0.25354239900480025,0.3835654589929618,"[0.3835654589929618, 0.26722983398940414, 0.25354239900480025, 0.2606269340030849, 0.2592631099978462]"
+build,release_noop,csharp,seconds,5,0.9141443650005385,0.8631640639796387,0.9255718950007576,"[0.9255718950007576, 0.9143624590069521, 0.8631640639796387, 0.9141443650005385, 0.8842193869932089]"
+build resource,release_noop user_seconds,rust,seconds,5,0.18490099999999998,0.183671,0.190799,"[0.18490099999999998, 0.183671, 0.186044, 0.18462399999999998, 0.190799]"
+build resource,release_noop system_seconds,rust,seconds,5,0.076628,0.067415,0.119824,"[0.119824, 0.08336299999999999, 0.067415, 0.076628, 0.067646]"
+build resource,release_noop max_rss_kib,rust,KiB,5,136320,136288,136720,"[136320, 136288, 136720, 136292, 136528]"
+build resource,release_noop sampled_peak_tree_rss_kib,rust,KiB,5,101580,816,136164,"[101580, 135992, 1896, 136164, 816]"
+build resource,release_noop sampled_peak_tree_pss_kib,rust,KiB,5,263,16,804,"[16, 263, 804, 472, 262]"
+build resource,release_noop sampler_cpu_seconds,rust,seconds,5,0.0005041019999999993,0.0004139349999999972,0.0006774920000000018,"[0.0005379890000000026, 0.0005041019999999993, 0.0006774920000000018, 0.0004139349999999972, 0.00044611099999999904]"
+build resource,release_noop cpu_total_seconds,rust,seconds,5,0.261252,0.253459,0.30472499999999997,"[0.30472499999999997, 0.267034, 0.253459, 0.261252, 0.258445]"
+build resource,release_noop user_seconds,csharp,seconds,5,0.669025,0.6136499999999999,0.673314,"[0.673314, 0.671477, 0.6136499999999999, 0.669025, 0.6438809999999999]"
+build resource,release_noop system_seconds,csharp,seconds,5,0.119942,0.10604799999999999,0.12468499999999999,"[0.10604799999999999, 0.119942, 0.12468499999999999, 0.118825, 0.121871]"
+build resource,release_noop max_rss_kib,csharp,KiB,5,142044,141988,142576,"[142044, 141988, 141996, 142300, 142576]"
+build resource,release_noop sampled_peak_tree_rss_kib,csharp,KiB,5,373020,367836,373944,"[367836, 372684, 373944, 373020, 373724]"
+build resource,release_noop sampled_peak_tree_pss_kib,csharp,KiB,5,188,164,233,"[164, 233, 233, 188, 187]"
+build resource,release_noop sampler_cpu_seconds,csharp,seconds,5,0.002583988999999995,0.0022798960000000104,0.0026242240000000083,"[0.0026242240000000083, 0.0022798960000000104, 0.0023023560000000054, 0.0026036400000000043, 0.002583988999999995]"
+build resource,release_noop cpu_total_seconds,csharp,seconds,5,0.779362,0.738335,0.791419,"[0.779362, 0.791419, 0.738335, 0.7878499999999999, 0.7657519999999999]"
+build,release_app_edit,rust,seconds,5,1.1321940060006455,0.9973002689948771,1.2277345710026566,"[0.9973002689948771, 1.0354983900033403, 1.1335725609969813, 1.1321940060006455, 1.2277345710026566]"
+build,release_app_edit,csharp,seconds,5,2.446639428992057,2.3489657820027787,2.6481847430113703,"[2.3489657820027787, 2.4136511289980263, 2.544365039007971, 2.6481847430113703, 2.446639428992057]"
+build resource,release_app_edit user_seconds,rust,seconds,5,1.705687,1.594908,1.790077,"[1.594908, 1.639718, 1.705687, 1.785851, 1.790077]"
+build resource,release_app_edit system_seconds,rust,seconds,5,1.847408,1.411138,2.014332,"[1.847408, 1.411138, 2.014332, 1.82171, 1.973961]"
+build resource,release_app_edit max_rss_kib,rust,KiB,5,1261304,1260444,1261728,"[1261264, 1261728, 1261452, 1261304, 1260444]"
+build resource,release_app_edit sampled_peak_tree_rss_kib,rust,KiB,5,1479892,1189204,1557788,"[1238324, 1189204, 1557788, 1552552, 1479892]"
+build resource,release_app_edit sampled_peak_tree_pss_kib,rust,KiB,5,1464859,323,1532614,"[323, 134037, 1532614, 1529755, 1464859]"
+build resource,release_app_edit sampler_cpu_seconds,rust,seconds,5,0.012001006999999994,0.0019005490000000014,0.013958161999999996,"[0.0019005490000000014, 0.0035666590000000067, 0.013958161999999996, 0.013484263999999996, 0.012001006999999994]"
+build resource,release_app_edit cpu_total_seconds,rust,seconds,5,3.607561,3.050856,3.764038,"[3.442316, 3.050856, 3.7200189999999997, 3.607561, 3.764038]"
+build resource,release_app_edit user_seconds,csharp,seconds,5,4.511773,4.484218,4.889413,"[4.484218, 4.511773, 4.645889, 4.889413, 4.486848]"
+build resource,release_app_edit system_seconds,csharp,seconds,5,0.485873,0.44770099999999996,0.514564,"[0.485873, 0.44770099999999996, 0.45214, 0.49372699999999997, 0.514564]"
+build resource,release_app_edit max_rss_kib,csharp,KiB,5,309960,308332,319764,"[309960, 308388, 314304, 319764, 308332]"
+build resource,release_app_edit sampled_peak_tree_rss_kib,csharp,KiB,5,680548,679568,692680,"[680000, 679568, 688100, 692680, 680548]"
+build resource,release_app_edit sampled_peak_tree_pss_kib,csharp,KiB,5,461442,460572,466910,"[460659, 460572, 466910, 465502, 461442]"
+build resource,release_app_edit sampler_cpu_seconds,csharp,seconds,5,0.02297115200000001,0.01987426199999999,0.030284151000000016,"[0.02794199399999999, 0.030284151000000016, 0.02297115200000001, 0.02186198999999999, 0.01987426199999999]"
+build resource,release_app_edit cpu_total_seconds,csharp,seconds,5,5.001412,4.959474,5.38314,"[4.970091, 4.959474, 5.098029, 5.38314, 5.001412]"
+build,release_core_edit,rust,seconds,5,22.214691383007448,21.637129706999986,23.16131988700363,"[21.861186832014937, 22.35529696199228, 21.637129706999986, 23.16131988700363, 22.214691383007448]"
+build,release_core_edit,csharp,seconds,5,2.002124865015503,1.951903125998797,2.013109669002006,"[2.000603176013101, 2.013109669002006, 2.002449207007885, 2.002124865015503, 1.951903125998797]"
+build resource,release_core_edit user_seconds,rust,seconds,5,80.816859,78.431937,84.217401,"[79.340257, 81.010169, 78.431937, 84.217401, 80.816859]"
+build resource,release_core_edit system_seconds,rust,seconds,5,3.666308,3.515456,3.846238,"[3.666308, 3.515456, 3.533837, 3.685119, 3.846238]"
+build resource,release_core_edit max_rss_kib,rust,KiB,5,1261012,1260328,1262184,"[1262184, 1260628, 1261012, 1261964, 1260328]"
+build resource,release_core_edit sampled_peak_tree_rss_kib,rust,KiB,5,1542124,1364124,1596084,"[1542124, 1540760, 1596084, 1364124, 1557040]"
+build resource,release_core_edit sampled_peak_tree_pss_kib,rust,KiB,5,1236837,1208106,1255734,"[1236837, 1255734, 1246663, 1214403, 1208106]"
+build resource,release_core_edit sampler_cpu_seconds,rust,seconds,5,0.3362630810000001,0.323013343,0.36273640300000004,"[0.323013343, 0.36273640300000004, 0.33032188999999984, 0.3537895930000004, 0.3362630810000001]"
+build resource,release_core_edit cpu_total_seconds,rust,seconds,5,84.525625,81.96577400000001,87.90252,"[83.006565, 84.525625, 81.96577400000001, 87.90252, 84.663097]"
+build resource,release_core_edit user_seconds,csharp,seconds,5,2.542623,2.45249,2.5730079999999997,"[2.551011, 2.5730079999999997, 2.542623, 2.498477, 2.45249]"
+build resource,release_core_edit system_seconds,csharp,seconds,5,0.32934399999999997,0.301809,0.343646,"[0.32934399999999997, 0.343646, 0.32517799999999997, 0.33591499999999996, 0.301809]"
+build resource,release_core_edit max_rss_kib,csharp,KiB,5,180516,179784,180996,"[180904, 180320, 179784, 180516, 180996]"
+build resource,release_core_edit sampled_peak_tree_rss_kib,csharp,KiB,5,551004,545736,551272,"[551100, 551004, 550068, 551272, 545736]"
+build resource,release_core_edit sampled_peak_tree_pss_kib,csharp,KiB,5,257119,256019,257246,"[257123, 257119, 256019, 257246, 256815]"
+build resource,release_core_edit sampler_cpu_seconds,csharp,seconds,5,0.01269388900000002,0.011685162999999998,0.016491384999999997,"[0.016491384999999997, 0.01269388900000002, 0.012759528999999999, 0.012528181999999992, 0.011685162999999998]"
+build resource,release_core_edit cpu_total_seconds,csharp,seconds,5,2.867801,2.754299,2.916654,"[2.8803549999999998, 2.916654, 2.867801, 2.834392, 2.754299]"
+build,dependency_restore_warm,csharp,seconds,2,0.7303469840117032,0.7197423330217134,0.7409516350016929,"[0.7197423330217134, 0.7409516350016929]"
+build resource,dependency_restore_warm user_seconds,csharp,seconds,2,0.7867014999999999,0.7793709999999999,0.794032,"[0.794032, 0.7793709999999999]"
+build resource,dependency_restore_warm system_seconds,csharp,seconds,2,0.11117749999999998,0.08604099999999999,0.136314,"[0.08604099999999999, 0.136314]"
+build resource,dependency_restore_warm max_rss_kib,csharp,KiB,2,156616.0,156548,156684,"[156548, 156684]"
+build resource,dependency_restore_warm sampled_peak_tree_rss_kib,csharp,KiB,2,129928.0,129916,129940,"[129916, 129940]"
+build resource,dependency_restore_warm sampled_peak_tree_pss_kib,csharp,KiB,2,211.5,206,217,"[206, 217]"
+build resource,dependency_restore_warm sampler_cpu_seconds,csharp,seconds,2,0.0009807345000000037,0.0009003030000000051,0.0010611660000000023,"[0.0009003030000000051, 0.0010611660000000023]"
+build resource,dependency_restore_warm cpu_total_seconds,csharp,seconds,2,0.8978789999999999,0.880073,0.9156849999999999,"[0.880073, 0.9156849999999999]"
+build,debug_restore,csharp,seconds,1,0.7268252210051287,0.7268252210051287,0.7268252210051287,[0.7268252210051287]
+build resource,debug_restore user_seconds,csharp,seconds,1,0.798389,0.798389,0.798389,[0.798389]
+build resource,debug_restore system_seconds,csharp,seconds,1,0.11645799999999999,0.11645799999999999,0.11645799999999999,[0.11645799999999999]
+build resource,debug_restore max_rss_kib,csharp,KiB,1,156640,156640,156640,[156640]
+build resource,debug_restore sampled_peak_tree_rss_kib,csharp,KiB,1,130396,130396,130396,[130396]
+build resource,debug_restore sampled_peak_tree_pss_kib,csharp,KiB,1,229,229,229,[229]
+build resource,debug_restore sampler_cpu_seconds,csharp,seconds,1,0.0009970039999999958,0.0009970039999999958,0.0009970039999999958,[0.0009970039999999958]
+build resource,debug_restore cpu_total_seconds,csharp,seconds,1,0.914847,0.914847,0.914847,[0.914847]
+build,debug_clean_build,rust,seconds,1,72.29296352999518,72.29296352999518,72.29296352999518,[72.29296352999518]
+build,debug_clean_build,csharp,seconds,1,6.756606604001718,6.756606604001718,6.756606604001718,[6.756606604001718]
+build resource,debug_clean_build user_seconds,csharp,seconds,1,8.891351,8.891351,8.891351,[8.891351]
+build resource,debug_clean_build system_seconds,csharp,seconds,1,0.741288,0.741288,0.741288,[0.741288]
+build resource,debug_clean_build max_rss_kib,csharp,KiB,1,311820,311820,311820,[311820]
+build resource,debug_clean_build sampled_peak_tree_rss_kib,csharp,KiB,1,830528,830528,830528,[830528]
+build resource,debug_clean_build sampled_peak_tree_pss_kib,csharp,KiB,1,515818,515818,515818,[515818]
+build resource,debug_clean_build sampler_cpu_seconds,csharp,seconds,1,0.125579575,0.125579575,0.125579575,[0.125579575]
+build resource,debug_clean_build cpu_total_seconds,csharp,seconds,1,9.632639000000001,9.632639000000001,9.632639000000001,[9.632639000000001]
+build resource,debug_clean_build user_seconds,rust,seconds,1,249.278787,249.278787,249.278787,[249.278787]
+build resource,debug_clean_build system_seconds,rust,seconds,1,37.524675,37.524675,37.524675,[37.524675]
+build resource,debug_clean_build max_rss_kib,rust,KiB,1,1931720,1931720,1931720,[1931720]
+build resource,debug_clean_build sampled_peak_tree_rss_kib,rust,KiB,1,2697652,2697652,2697652,[2697652]
+build resource,debug_clean_build sampled_peak_tree_pss_kib,rust,KiB,1,2166478,2166478,2166478,[2166478]
+build resource,debug_clean_build sampler_cpu_seconds,rust,seconds,1,1.4647854750000007,1.4647854750000007,1.4647854750000007,[1.4647854750000007]
+build resource,debug_clean_build cpu_total_seconds,rust,seconds,1,286.80346199999997,286.80346199999997,286.80346199999997,[286.80346199999997]
+build,debug_noop,rust,seconds,5,0.23988177799037658,0.23250025699962862,0.25950142298825085,"[0.25950142298825085, 0.24704318499425426, 0.23988177799037658, 0.23250025699962862, 0.23467055699438788]"
+build,debug_noop,csharp,seconds,5,0.9055267890216783,0.8803812289843336,0.9428392400150187,"[0.9428392400150187, 0.8803812289843336, 0.8865366870013531, 0.9175191780086607, 0.9055267890216783]"
+build resource,debug_noop user_seconds,csharp,seconds,5,0.66121,0.634367,0.69029,"[0.69029, 0.634367, 0.64283, 0.6766059999999999, 0.66121]"
+build resource,debug_noop system_seconds,csharp,seconds,5,0.120658,0.109415,0.125494,"[0.109415, 0.11531799999999999, 0.12195299999999999, 0.125494, 0.120658]"
+build resource,debug_noop max_rss_kib,csharp,KiB,5,142096,142032,142624,"[142624, 142256, 142096, 142092, 142032]"
+build resource,debug_noop sampled_peak_tree_rss_kib,csharp,KiB,5,369648,368064,373148,"[368064, 373148, 370932, 369648, 368616]"
+build resource,debug_noop sampled_peak_tree_pss_kib,csharp,KiB,5,173,157,233,"[157, 157, 215, 233, 173]"
+build resource,debug_noop sampler_cpu_seconds,csharp,seconds,5,0.00230810800000001,0.0020902209999999963,0.0026158739999999833,"[0.0026158739999999833, 0.0024143029999999857, 0.00230810800000001, 0.0020902209999999963, 0.0021199839999999984]"
+build resource,debug_noop cpu_total_seconds,csharp,seconds,5,0.781868,0.749685,0.8020999999999999,"[0.799705, 0.749685, 0.764783, 0.8020999999999999, 0.781868]"
+build resource,debug_noop user_seconds,rust,seconds,5,0.16866299999999998,0.15697,0.17602099999999998,"[0.16866299999999998, 0.17602099999999998, 0.174341, 0.15697, 0.167714]"
+build resource,debug_noop system_seconds,rust,seconds,5,0.07103,0.065168,0.079512,"[0.079512, 0.07103, 0.065168, 0.07524399999999999, 0.066519]"
+build resource,debug_noop max_rss_kib,rust,KiB,5,136480,136328,136844,"[136480, 136396, 136844, 136328, 136716]"
+build resource,debug_noop sampled_peak_tree_rss_kib,rust,KiB,5,1584,1380,136188,"[136188, 1380, 1584, 1548, 1628]"
+build resource,debug_noop sampled_peak_tree_pss_kib,rust,KiB,5,391,16,583,"[16, 328, 392, 583, 391]"
+build resource,debug_noop sampler_cpu_seconds,rust,seconds,5,0.00020355799999999952,0.00018911199999999823,0.0004352530000000035,"[0.0004352530000000035, 0.0002013359999999964, 0.00021290599999999882, 0.00020355799999999952, 0.00018911199999999823]"
+build resource,debug_noop cpu_total_seconds,rust,seconds,5,0.239509,0.23221399999999998,0.24817499999999998,"[0.24817499999999998, 0.24705099999999997, 0.239509, 0.23221399999999998, 0.234233]"
+build,debug_app_edit,rust,seconds,5,1.2611904299992602,1.2342898809874896,1.3945739550108556,"[1.2342898809874896, 1.2404668950184714, 1.2611904299992602, 1.3945739550108556, 1.3670426520111505]"
+build,debug_app_edit,csharp,seconds,5,2.4424591040005907,2.3785010039864574,2.58250384600251,"[2.3785010039864574, 2.4094880990160163, 2.4424591040005907, 2.469643197982805, 2.58250384600251]"
+build resource,debug_app_edit user_seconds,csharp,seconds,5,4.535054,4.410546,4.635865,"[4.410546, 4.535054, 4.513171, 4.56218, 4.635865]"
+build resource,debug_app_edit system_seconds,csharp,seconds,5,0.468807,0.445941,0.492954,"[0.445941, 0.450619, 0.47772899999999996, 0.492954, 0.468807]"
+build resource,debug_app_edit max_rss_kib,csharp,KiB,5,314388,312224,315088,"[314388, 315088, 312720, 312224, 314520]"
+build resource,debug_app_edit sampled_peak_tree_rss_kib,csharp,KiB,5,686668,677352,690616,"[686960, 686668, 677352, 681960, 690616]"
+build resource,debug_app_edit sampled_peak_tree_pss_kib,csharp,KiB,5,461823,449756,469178,"[467940, 469178, 459069, 461823, 449756]"
+build resource,debug_app_edit sampler_cpu_seconds,csharp,seconds,5,0.026779150000000015,0.021241961999999996,0.028976464,"[0.028976464, 0.024692175999999982, 0.026779150000000015, 0.028244403000000022, 0.021241961999999996]"
+build resource,debug_app_edit cpu_total_seconds,csharp,seconds,5,4.9909,4.856487,5.104672,"[4.856487, 4.985672999999999, 4.9909, 5.055134, 5.104672]"
+build resource,debug_app_edit user_seconds,rust,seconds,5,1.803502,1.765939,1.939931,"[1.803502, 1.765939, 1.8007279999999999, 1.8643969999999999, 1.939931]"
+build resource,debug_app_edit system_seconds,rust,seconds,5,2.134179,1.863391,2.628701,"[2.083851, 1.863391, 2.134179, 2.628701, 2.241025]"
+build resource,debug_app_edit max_rss_kib,rust,KiB,5,1934248,1932460,1934688,"[1934324, 1934688, 1933632, 1934248, 1932460]"
+build resource,debug_app_edit sampled_peak_tree_rss_kib,rust,KiB,5,2100944,1987184,2183940,"[2183940, 2167160, 2100944, 1987184, 2028264]"
+build resource,debug_app_edit sampled_peak_tree_pss_kib,rust,KiB,5,2079513,1967989,2163594,"[2163594, 2146690, 2079513, 1967989, 2007193]"
+build resource,debug_app_edit sampler_cpu_seconds,rust,seconds,5,0.015903887,0.014573664999999993,0.01601336300000001,"[0.01601336300000001, 0.015903887, 0.015174915000000004, 0.014573664999999993, 0.015923640000000003]"
+build resource,debug_app_edit cpu_total_seconds,rust,seconds,5,3.934907,3.62933,4.493098,"[3.887353, 3.62933, 3.934907, 4.493098, 4.180956]"
+build,debug_core_edit,rust,seconds,5,2.534714918001555,2.486909758998081,2.5614980399841443,"[2.5570325320004486, 2.486909758998081, 2.534714918001555, 2.5614980399841443, 2.530625051993411]"
+build,debug_core_edit,csharp,seconds,5,1.916396907006856,1.8975235020043328,1.9589296560152434,"[1.9589296560152434, 1.934137656004168, 1.8975235020043328, 1.909445355006028, 1.916396907006856]"
+build resource,debug_core_edit user_seconds,csharp,seconds,5,2.47076,2.435519,2.544342,"[2.544342, 2.435519, 2.455972, 2.47076, 2.482513]"
+build resource,debug_core_edit system_seconds,csharp,seconds,5,0.32301199999999997,0.283402,0.36241199999999996,"[0.32301199999999997, 0.36241199999999996, 0.33438, 0.301718, 0.283402]"
+build resource,debug_core_edit max_rss_kib,csharp,KiB,5,180880,180488,202088,"[202088, 180880, 181732, 180828, 180488]"
+build resource,debug_core_edit sampled_peak_tree_rss_kib,csharp,KiB,5,546624,544488,572924,"[572924, 545640, 546956, 544488, 546624]"
+build resource,debug_core_edit sampled_peak_tree_pss_kib,csharp,KiB,5,259894,259195,260088,"[259195, 260088, 259894, 259467, 259962]"
+build resource,debug_core_edit sampler_cpu_seconds,csharp,seconds,5,0.015156236999999996,0.011533099999999998,0.01620609,"[0.011533099999999998, 0.015156236999999996, 0.013296678999999999, 0.015791511000000008, 0.01620609]"
+build resource,debug_core_edit cpu_total_seconds,csharp,seconds,5,2.790352,2.765915,2.8673539999999997,"[2.8673539999999997, 2.797931, 2.790352, 2.772478, 2.765915]"
+build resource,debug_core_edit user_seconds,rust,seconds,5,3.041269,3.010955,3.074579,"[3.051734, 3.010955, 3.012719, 3.074579, 3.041269]"
+build resource,debug_core_edit system_seconds,rust,seconds,5,2.751811,2.414142,3.071687,"[2.771678, 2.414142, 2.751811, 3.071687, 2.616743]"
+build resource,debug_core_edit max_rss_kib,rust,KiB,5,1932548,1929780,1934652,"[1934152, 1929780, 1934652, 1931112, 1932548]"
+build resource,debug_core_edit sampled_peak_tree_rss_kib,rust,KiB,5,2077736,2051784,2113044,"[2051784, 2113044, 2108616, 2064760, 2077736]"
+build resource,debug_core_edit sampled_peak_tree_pss_kib,rust,KiB,5,1676196,1640206,1708983,"[1643376, 1703271, 1708983, 1640206, 1676196]"
+build resource,debug_core_edit sampler_cpu_seconds,rust,seconds,5,0.018064673999999996,0.017377625000000008,0.022686756999999988,"[0.01774169200000001, 0.017377625000000008, 0.022686756999999988, 0.018546872, 0.018064673999999996]"
+build resource,debug_core_edit cpu_total_seconds,rust,seconds,5,5.764530000000001,5.425097,6.146266,"[5.823412, 5.425097, 5.764530000000001, 6.146266, 5.658011999999999]"
+build,test_restore,csharp,seconds,1,1.1802987470000517,1.1802987470000517,1.1802987470000517,[1.1802987470000517]
+build resource,test_restore user_seconds,csharp,seconds,1,1.202043,1.202043,1.202043,[1.202043]
+build resource,test_restore system_seconds,csharp,seconds,1,0.21476699999999999,0.21476699999999999,0.21476699999999999,[0.21476699999999999]
+build resource,test_restore max_rss_kib,csharp,KiB,1,186524,186524,186524,[186524]
+build resource,test_restore sampled_peak_tree_rss_kib,csharp,KiB,1,164704,164704,164704,[164704]
+build resource,test_restore sampled_peak_tree_pss_kib,csharp,KiB,1,107293,107293,107293,[107293]
+build resource,test_restore sampler_cpu_seconds,csharp,seconds,1,0.004132323,0.004132323,0.004132323,[0.004132323]
+build resource,test_restore cpu_total_seconds,csharp,seconds,1,1.41681,1.41681,1.41681,[1.41681]
+build,test_first_compile_and_run,rust,seconds,1,4.8493886179931,4.8493886179931,4.8493886179931,[4.8493886179931]
+build,test_first_compile_and_run,csharp,seconds,1,1.9888575919903815,1.9888575919903815,1.9888575919903815,[1.9888575919903815]
+build resource,test_first_compile_and_run user_seconds,csharp,seconds,1,2.772269,2.772269,2.772269,[2.772269]
+build resource,test_first_compile_and_run system_seconds,csharp,seconds,1,0.253975,0.253975,0.253975,[0.253975]
+build resource,test_first_compile_and_run max_rss_kib,csharp,KiB,1,171696,171696,171696,[171696]
+build resource,test_first_compile_and_run sampled_peak_tree_rss_kib,csharp,KiB,1,306768,306768,306768,[306768]
+build resource,test_first_compile_and_run sampled_peak_tree_pss_kib,csharp,KiB,1,175526,175526,175526,[175526]
+build resource,test_first_compile_and_run sampler_cpu_seconds,csharp,seconds,1,0.010920416000000002,0.010920416000000002,0.010920416000000002,[0.010920416000000002]
+build resource,test_first_compile_and_run cpu_total_seconds,csharp,seconds,1,3.026244,3.026244,3.026244,[3.026244]
+build resource,test_first_compile_and_run user_seconds,rust,seconds,1,12.168554,12.168554,12.168554,[12.168554]
+build resource,test_first_compile_and_run system_seconds,rust,seconds,1,2.389693,2.389693,2.389693,[2.389693]
+build resource,test_first_compile_and_run max_rss_kib,rust,KiB,1,288396,288396,288396,[288396]
+build resource,test_first_compile_and_run sampled_peak_tree_rss_kib,rust,KiB,1,713736,713736,713736,[713736]
+build resource,test_first_compile_and_run sampled_peak_tree_pss_kib,rust,KiB,1,437247,437247,437247,[437247]
+build resource,test_first_compile_and_run sampler_cpu_seconds,rust,seconds,1,0.03833946999999998,0.03833946999999998,0.03833946999999998,[0.03833946999999998]
+build resource,test_first_compile_and_run cpu_total_seconds,rust,seconds,1,14.558247,14.558247,14.558247,[14.558247]
+build,core_edit_test_loop,rust,seconds,5,0.4808130279998295,0.46315139599028043,0.4846441409899853,"[0.48440827798913233, 0.4846441409899853, 0.47504777199355885, 0.46315139599028043, 0.4808130279998295]"
+build,core_edit_test_loop,csharp,seconds,5,2.0868987489957362,2.020751497009769,2.1299689869920257,"[2.020751497009769, 2.0868987489957362, 2.1299689869920257, 2.034173088002717, 2.1070980730000883]"
+build resource,core_edit_test_loop user_seconds,csharp,seconds,5,3.045178,2.94566,3.148197,"[2.94566, 3.045178, 3.148197, 2.987452, 3.058401]"
+build resource,core_edit_test_loop system_seconds,csharp,seconds,5,0.337451,0.30272699999999997,0.396418,"[0.331385, 0.30272699999999997, 0.354315, 0.337451, 0.396418]"
+build resource,core_edit_test_loop max_rss_kib,csharp,KiB,5,181520,180620,181772,"[181772, 181556, 181520, 180620, 181232]"
+build resource,core_edit_test_loop sampled_peak_tree_rss_kib,csharp,KiB,5,312928,312384,313268,"[312928, 313268, 312880, 312384, 313004]"
+build resource,core_edit_test_loop sampled_peak_tree_pss_kib,csharp,KiB,5,187782,180476,189744,"[187251, 180476, 187782, 189744, 189340]"
+build resource,core_edit_test_loop sampler_cpu_seconds,csharp,seconds,5,0.010746866,0.009858112999999988,0.011580197999999993,"[0.009858112999999988, 0.010746866, 0.011580197999999993, 0.010512938000000006, 0.011411674000000017]"
+build resource,core_edit_test_loop cpu_total_seconds,csharp,seconds,5,3.347905,3.277045,3.5025120000000003,"[3.277045, 3.347905, 3.5025120000000003, 3.3249030000000004, 3.454819]"
+build resource,core_edit_test_loop user_seconds,rust,seconds,5,0.512077,0.490031,0.535355,"[0.535355, 0.52098, 0.512077, 0.490031, 0.5095529999999999]"
+build resource,core_edit_test_loop system_seconds,rust,seconds,5,0.34248999999999996,0.27962,0.359091,"[0.352736, 0.27962, 0.324635, 0.359091, 0.34248999999999996]"
+build resource,core_edit_test_loop max_rss_kib,rust,KiB,5,210920,210352,212716,"[212716, 210352, 210920, 210868, 211788]"
+build resource,core_edit_test_loop sampled_peak_tree_rss_kib,rust,KiB,5,403348,402640,435132,"[402640, 412088, 402792, 435132, 403348]"
+build resource,core_edit_test_loop sampled_peak_tree_pss_kib,rust,KiB,5,403,231,1043,"[327, 403, 1043, 507, 231]"
+build resource,core_edit_test_loop sampler_cpu_seconds,rust,seconds,5,0.0007060839999999957,0.0005945460000000083,0.0007669039999999988,"[0.0006490150000000028, 0.0007669039999999988, 0.0007318529999999976, 0.0007060839999999957, 0.0005945460000000083]"
+build resource,core_edit_test_loop cpu_total_seconds,rust,seconds,5,0.8491219999999999,0.8006,0.888091,"[0.888091, 0.8006, 0.836712, 0.8491219999999999, 0.8520429999999999]"
+build,release_ui_setup,rust,seconds,1,0.25160638301167637,0.25160638301167637,0.25160638301167637,[0.25160638301167637]
+build,release_ui_setup,csharp,seconds,1,1.0248210050049238,1.0248210050049238,1.0248210050049238,[1.0248210050049238]
+build resource,release_ui_setup user_seconds,rust,seconds,1,0.176178,0.176178,0.176178,[0.176178]
+build resource,release_ui_setup system_seconds,rust,seconds,1,0.07250999999999999,0.07250999999999999,0.07250999999999999,[0.07250999999999999]
+build resource,release_ui_setup max_rss_kib,rust,KiB,1,136512,136512,136512,[136512]
+build resource,release_ui_setup sampled_peak_tree_rss_kib,rust,KiB,1,796,796,796,[796]
+build resource,release_ui_setup sampled_peak_tree_pss_kib,rust,KiB,1,257,257,257,[257]
+build resource,release_ui_setup sampler_cpu_seconds,rust,seconds,1,0.0003892139999999919,0.0003892139999999919,0.0003892139999999919,[0.0003892139999999919]
+build resource,release_ui_setup cpu_total_seconds,rust,seconds,1,0.248688,0.248688,0.248688,[0.248688]
+build resource,release_ui_setup user_seconds,csharp,seconds,1,0.740598,0.740598,0.740598,[0.740598]
+build resource,release_ui_setup system_seconds,csharp,seconds,1,0.144017,0.144017,0.144017,[0.144017]
+build resource,release_ui_setup max_rss_kib,csharp,KiB,1,142276,142276,142276,[142276]
+build resource,release_ui_setup sampled_peak_tree_rss_kib,csharp,KiB,1,375456,375456,375456,[375456]
+build resource,release_ui_setup sampled_peak_tree_pss_kib,csharp,KiB,1,198088,198088,198088,[198088]
+build resource,release_ui_setup sampler_cpu_seconds,csharp,seconds,1,0.009167582,0.009167582,0.009167582,[0.009167582]
+build resource,release_ui_setup cpu_total_seconds,csharp,seconds,1,0.8846149999999999,0.8846149999999999,0.8846149999999999,[0.8846149999999999]
+build,release_ui_edit,rust,seconds,3,9.689561609993689,9.275618663028581,10.749267507984769,"[9.275618663028581, 9.689561609993689, 10.749267507984769]"
+build,release_ui_edit,csharp,seconds,3,2.4710195190273225,2.4357616099878214,2.5135165299871005,"[2.5135165299871005, 2.4710195190273225, 2.4357616099878214]"
+build resource,release_ui_edit user_seconds,rust,seconds,3,27.489412,26.143341,31.035977,"[26.143341, 27.489412, 31.035977]"
+build resource,release_ui_edit system_seconds,rust,seconds,3,2.8929739999999997,2.441284,3.142726,"[2.441284, 2.8929739999999997, 3.142726]"
+build resource,release_ui_edit max_rss_kib,rust,KiB,3,1260336,1259816,1260980,"[1259816, 1260336, 1260980]"
+build resource,release_ui_edit sampled_peak_tree_rss_kib,rust,KiB,3,1439736,1072504,1547008,"[1439736, 1072504, 1547008]"
+build resource,release_ui_edit sampled_peak_tree_pss_kib,rust,KiB,3,1014232,1003039,1437769,"[1437769, 1014232, 1003039]"
+build resource,release_ui_edit sampler_cpu_seconds,rust,seconds,3,0.09902229599999995,0.09265723899999997,0.11293321399999992,"[0.09902229599999995, 0.09265723899999997, 0.11293321399999992]"
+build resource,release_ui_edit cpu_total_seconds,rust,seconds,3,30.382386,28.584625,34.178703,"[28.584625, 30.382386, 34.178703]"
+build resource,release_ui_edit user_seconds,csharp,seconds,3,4.606964,4.488701,4.641955,"[4.641955, 4.606964, 4.488701]"
+build resource,release_ui_edit system_seconds,csharp,seconds,3,0.44576299999999996,0.413911,0.44899999999999995,"[0.44576299999999996, 0.413911, 0.44899999999999995]"
+build resource,release_ui_edit max_rss_kib,csharp,KiB,3,313348,297772,314608,"[297772, 313348, 314608]"
+build resource,release_ui_edit sampled_peak_tree_rss_kib,csharp,KiB,3,684904,670116,686652,"[670116, 684904, 686652]"
+build resource,release_ui_edit sampled_peak_tree_pss_kib,csharp,KiB,3,465908,439863,467980,"[439863, 465908, 467980]"
+build resource,release_ui_edit sampler_cpu_seconds,csharp,seconds,3,0.02729146099999999,0.024153380999999988,0.029519095000000002,"[0.029519095000000002, 0.024153380999999988, 0.02729146099999999]"
+build resource,release_ui_edit cpu_total_seconds,csharp,seconds,3,5.020874999999999,4.937701,5.087718000000001,"[5.087718000000001, 5.020874999999999, 4.937701]"
+build,debug_ui_setup,rust,seconds,1,2.723373796005035,2.723373796005035,2.723373796005035,[2.723373796005035]
+build,debug_ui_setup,csharp,seconds,1,0.9325368980062194,0.9325368980062194,0.9325368980062194,[0.9325368980062194]
+build resource,debug_ui_setup user_seconds,csharp,seconds,1,0.6515719999999999,0.6515719999999999,0.6515719999999999,[0.6515719999999999]
+build resource,debug_ui_setup system_seconds,csharp,seconds,1,0.13053099999999998,0.13053099999999998,0.13053099999999998,[0.13053099999999998]
+build resource,debug_ui_setup max_rss_kib,csharp,KiB,1,142384,142384,142384,[142384]
+build resource,debug_ui_setup sampled_peak_tree_rss_kib,csharp,KiB,1,370540,370540,370540,[370540]
+build resource,debug_ui_setup sampled_peak_tree_pss_kib,csharp,KiB,1,232,232,232,[232]
+build resource,debug_ui_setup sampler_cpu_seconds,csharp,seconds,1,0.0029483670000000073,0.0029483670000000073,0.0029483670000000073,[0.0029483670000000073]
+build resource,debug_ui_setup cpu_total_seconds,csharp,seconds,1,0.7821029999999999,0.7821029999999999,0.7821029999999999,[0.7821029999999999]
+build resource,debug_ui_setup user_seconds,rust,seconds,1,3.107807,3.107807,3.107807,[3.107807]
+build resource,debug_ui_setup system_seconds,rust,seconds,1,3.308288,3.308288,3.308288,[3.308288]
+build resource,debug_ui_setup max_rss_kib,rust,KiB,1,1931768,1931768,1931768,[1931768]
+build resource,debug_ui_setup sampled_peak_tree_rss_kib,rust,KiB,1,2210360,2210360,2210360,[2210360]
+build resource,debug_ui_setup sampled_peak_tree_pss_kib,rust,KiB,1,1674784,1674784,1674784,[1674784]
+build resource,debug_ui_setup sampler_cpu_seconds,rust,seconds,1,0.018556118000000003,0.018556118000000003,0.018556118000000003,[0.018556118000000003]
+build resource,debug_ui_setup cpu_total_seconds,rust,seconds,1,6.416095,6.416095,6.416095,[6.416095]
+build,debug_ui_edit,rust,seconds,3,2.267779359011911,2.2191180879890453,2.2981453580141533,"[2.2981453580141533, 2.2191180879890453, 2.267779359011911]"
+build,debug_ui_edit,csharp,seconds,3,2.4916357530164532,2.4310000460245647,2.534492916020099,"[2.4310000460245647, 2.4916357530164532, 2.534492916020099]"
+build resource,debug_ui_edit user_seconds,csharp,seconds,3,4.574224,4.53846,4.677666,"[4.53846, 4.574224, 4.677666]"
+build resource,debug_ui_edit system_seconds,csharp,seconds,3,0.471485,0.427817,0.48430199999999995,"[0.48430199999999995, 0.471485, 0.427817]"
+build resource,debug_ui_edit max_rss_kib,csharp,KiB,3,316480,315036,316628,"[315036, 316628, 316480]"
+build resource,debug_ui_edit sampled_peak_tree_rss_kib,csharp,KiB,3,691480,688504,694640,"[688504, 694640, 691480]"
+build resource,debug_ui_edit sampled_peak_tree_pss_kib,csharp,KiB,3,460651,453230,468895,"[468895, 453230, 460651]"
+build resource,debug_ui_edit sampler_cpu_seconds,csharp,seconds,3,0.02399646099999999,0.021086597999999984,0.02435150399999999,"[0.02435150399999999, 0.02399646099999999, 0.021086597999999984]"
+build resource,debug_ui_edit cpu_total_seconds,csharp,seconds,3,5.045709,5.022761999999999,5.105483,"[5.022761999999999, 5.045709, 5.105483]"
+build resource,debug_ui_edit user_seconds,rust,seconds,3,2.5290559999999997,2.518516,2.669455,"[2.669455, 2.518516, 2.5290559999999997]"
+build resource,debug_ui_edit system_seconds,rust,seconds,3,3.038615,2.33477,3.354927,"[3.038615, 2.33477, 3.354927]"
+build resource,debug_ui_edit max_rss_kib,rust,KiB,3,1927112,1926172,1933640,"[1926172, 1933640, 1927112]"
+build resource,debug_ui_edit sampled_peak_tree_rss_kib,rust,KiB,3,2110484,2085472,2181980,"[2085472, 2181980, 2110484]"
+build resource,debug_ui_edit sampled_peak_tree_pss_kib,rust,KiB,3,2088761,2071915,2157513,"[2071915, 2157513, 2088761]"
+build resource,debug_ui_edit sampler_cpu_seconds,rust,seconds,3,0.027357527999999985,0.02359303999999999,0.030101983999999984,"[0.02359303999999999, 0.027357527999999985, 0.030101983999999984]"
+build resource,debug_ui_edit cpu_total_seconds,rust,seconds,3,5.70807,4.853286,5.883983,"[5.70807, 4.853286, 5.883983]"
+build,feedback_setup_build,rust,seconds,1,2.1434794410015456,2.1434794410015456,2.1434794410015456,[2.1434794410015456]
+build,feedback_setup_build,csharp,seconds,1,2.7537284510035533,2.7537284510035533,2.7537284510035533,[2.7537284510035533]
+build resource,feedback_setup_build user_seconds,csharp,seconds,1,4.8754729999999995,4.8754729999999995,4.8754729999999995,[4.8754729999999995]
+build resource,feedback_setup_build system_seconds,csharp,seconds,1,0.46427799999999997,0.46427799999999997,0.46427799999999997,[0.46427799999999997]
+build resource,feedback_setup_build max_rss_kib,csharp,KiB,1,311452,311452,311452,[311452]
+build resource,feedback_setup_build sampled_peak_tree_rss_kib,csharp,KiB,1,688048,688048,688048,[688048]
+build resource,feedback_setup_build sampled_peak_tree_pss_kib,csharp,KiB,1,425149,425149,425149,[425149]
+build resource,feedback_setup_build sampler_cpu_seconds,csharp,seconds,1,0.02775477400000001,0.02775477400000001,0.02775477400000001,[0.02775477400000001]
+build resource,feedback_setup_build cpu_total_seconds,csharp,seconds,1,5.339751,5.339751,5.339751,[5.339751]
+build resource,feedback_setup_build user_seconds,rust,seconds,1,2.501654,2.501654,2.501654,[2.501654]
+build resource,feedback_setup_build system_seconds,rust,seconds,1,3.518276,3.518276,3.518276,[3.518276]
+build resource,feedback_setup_build max_rss_kib,rust,KiB,1,1931008,1931008,1931008,[1931008]
+build resource,feedback_setup_build sampled_peak_tree_rss_kib,rust,KiB,1,2181488,2181488,2181488,[2181488]
+build resource,feedback_setup_build sampled_peak_tree_pss_kib,rust,KiB,1,2167547,2167547,2167547,[2167547]
+build resource,feedback_setup_build sampler_cpu_seconds,rust,seconds,1,0.025355792999999995,0.025355792999999995,0.025355792999999995,[0.025355792999999995]
+build resource,feedback_setup_build cpu_total_seconds,rust,seconds,1,6.0199300000000004,6.0199300000000004,6.0199300000000004,[6.0199300000000004]
+build,compiler_error_feedback,rust,seconds,5,0.3148677560093347,0.3099481319950428,0.34561975600081496,"[0.34561975600081496, 0.3099481319950428, 0.31764501199359074, 0.3148677560093347, 0.3118539279967081]"
+build,compiler_error_feedback,csharp,seconds,5,2.1250237119966187,2.0898997510084882,2.1778507699782494,"[2.1778507699782494, 2.171307883982081, 2.1239361859916244, 2.1250237119966187, 2.0898997510084882]"
+build resource,compiler_error_feedback user_seconds,csharp,seconds,5,4.236663,4.20325,4.308005,"[4.308005, 4.236663, 4.205956, 4.306395, 4.20325]"
+build resource,compiler_error_feedback system_seconds,csharp,seconds,5,0.39164,0.37488699999999997,0.400005,"[0.391729, 0.400005, 0.39164, 0.37488699999999997, 0.379921]"
+build resource,compiler_error_feedback max_rss_kib,csharp,KiB,5,302780,301060,307104,"[302780, 303696, 307104, 301408, 301060]"
+build resource,compiler_error_feedback sampled_peak_tree_rss_kib,csharp,KiB,5,680488,679144,685480,"[680488, 681660, 685480, 679544, 679144]"
+build resource,compiler_error_feedback sampled_peak_tree_pss_kib,csharp,KiB,5,461489,459842,466331,"[461489, 462945, 466331, 460104, 459842]"
+build resource,compiler_error_feedback sampler_cpu_seconds,csharp,seconds,5,0.018625979,0.018292193999999998,0.026197075999999993,"[0.018610437999999993, 0.022053338999999998, 0.018292193999999998, 0.018625979, 0.026197075999999993]"
+build resource,compiler_error_feedback cpu_total_seconds,csharp,seconds,5,4.636668,4.583171,4.699733999999999,"[4.699733999999999, 4.636668, 4.597595999999999, 4.681282, 4.583171]"
+build resource,compiler_error_feedback user_seconds,rust,seconds,5,0.205394,0.184074,0.20733,"[0.20733, 0.184074, 0.205394, 0.20685099999999998, 0.19074]"
+build resource,compiler_error_feedback system_seconds,rust,seconds,5,0.12322699999999999,0.11021399999999999,0.133479,"[0.133479, 0.127523, 0.115412, 0.11021399999999999, 0.12322699999999999]"
+build resource,compiler_error_feedback max_rss_kib,rust,KiB,5,288292,287800,288664,"[287800, 288428, 288196, 288664, 288292]"
+build resource,compiler_error_feedback sampled_peak_tree_rss_kib,rust,KiB,5,290776,242916,327972,"[242916, 327972, 262696, 290776, 299612]"
+build resource,compiler_error_feedback sampled_peak_tree_pss_kib,rust,KiB,5,699,327,1056,"[699, 707, 1056, 327, 327]"
+build resource,compiler_error_feedback sampler_cpu_seconds,rust,seconds,5,0.0006038569999999993,0.00046284200000000497,0.0007253219999999935,"[0.0006114600000000012, 0.0007253219999999935, 0.0006038569999999993, 0.00046284200000000497, 0.0005043949999999978]"
+build resource,compiler_error_feedback cpu_total_seconds,rust,seconds,5,0.317065,0.311597,0.340809,"[0.340809, 0.311597, 0.320806, 0.317065, 0.313967]"
+build,cargo_check_initial_setup,rust,seconds,1,40.024246010987554,40.024246010987554,40.024246010987554,[40.024246010987554]
+build resource,cargo_check_initial_setup user_seconds,rust,seconds,1,134.216054,134.216054,134.216054,[134.216054]
+build resource,cargo_check_initial_setup system_seconds,rust,seconds,1,21.042487,21.042487,21.042487,[21.042487]
+build resource,cargo_check_initial_setup max_rss_kib,rust,KiB,1,873192,873192,873192,[873192]
+build resource,cargo_check_initial_setup sampled_peak_tree_rss_kib,rust,KiB,1,2189660,2189660,2189660,[2189660]
+build resource,cargo_check_initial_setup sampled_peak_tree_pss_kib,rust,KiB,1,1804559,1804559,1804559,[1804559]
+build resource,cargo_check_initial_setup sampler_cpu_seconds,rust,seconds,1,0.6022383799999995,0.6022383799999995,0.6022383799999995,[0.6022383799999995]
+build resource,cargo_check_initial_setup cpu_total_seconds,rust,seconds,1,155.258541,155.258541,155.258541,[155.258541]
+build,cargo_check_app_edit,rust,seconds,5,0.3132702200091444,0.30137910501798615,0.32593799399910495,"[0.3210743890085723, 0.31127677799668163, 0.30137910501798615, 0.3132702200091444, 0.32593799399910495]"
+build resource,cargo_check_app_edit user_seconds,rust,seconds,5,0.197872,0.19272,0.21112499999999998,"[0.199321, 0.196705, 0.19272, 0.21112499999999998, 0.197872]"
+build resource,cargo_check_app_edit system_seconds,rust,seconds,5,0.11594399999999999,0.10388,0.125646,"[0.12300399999999999, 0.11594399999999999, 0.109578, 0.10388, 0.125646]"
+build resource,cargo_check_app_edit max_rss_kib,rust,KiB,5,212384,211872,213164,"[213164, 212384, 211872, 212232, 212504]"
+build resource,cargo_check_app_edit sampled_peak_tree_rss_kib,rust,KiB,5,240168,223284,285200,"[228204, 240168, 285200, 259808, 223284]"
+build resource,cargo_check_app_edit sampled_peak_tree_pss_kib,rust,KiB,5,323,197,387,"[254, 323, 327, 387, 197]"
+build resource,cargo_check_app_edit sampler_cpu_seconds,rust,seconds,5,0.0005788230000000061,0.0004480389999999973,0.0006472210000000034,"[0.0004480389999999973, 0.0006472210000000034, 0.000495804999999995, 0.0006386320000000001, 0.0005788230000000061]"
+build resource,cargo_check_app_edit cpu_total_seconds,rust,seconds,5,0.315005,0.302298,0.323518,"[0.322325, 0.31264899999999995, 0.302298, 0.315005, 0.323518]"
+build,cargo_check_ui_edit,rust,seconds,3,0.6791756839957088,0.670900791999884,0.6943424930213951,"[0.6943424930213951, 0.670900791999884, 0.6791756839957088]"
+build resource,cargo_check_ui_edit user_seconds,rust,seconds,3,0.49599,0.486552,0.503452,"[0.503452, 0.49599, 0.486552]"
+build resource,cargo_check_ui_edit system_seconds,rust,seconds,3,0.191178,0.17401799999999998,0.194124,"[0.191178, 0.17401799999999998, 0.194124]"
+build resource,cargo_check_ui_edit max_rss_kib,rust,KiB,3,381924,381724,381960,"[381924, 381724, 381960]"
+build resource,cargo_check_ui_edit sampled_peak_tree_rss_kib,rust,KiB,3,502300,499860,509632,"[502300, 509632, 499860]"
+build resource,cargo_check_ui_edit sampled_peak_tree_pss_kib,rust,KiB,3,387,257,399,"[257, 387, 399]"
+build resource,cargo_check_ui_edit sampler_cpu_seconds,rust,seconds,3,0.0008760339999999978,0.0008387120000000053,0.0009891120000000073,"[0.0008760339999999978, 0.0009891120000000073, 0.0008387120000000053]"
+build resource,cargo_check_ui_edit cpu_total_seconds,rust,seconds,3,0.680676,0.6700079999999999,0.69463,"[0.69463, 0.6700079999999999, 0.680676]"
+build,roslyn_server_warmup,csharp,seconds,1,2.461594452004647,2.461594452004647,2.461594452004647,[2.461594452004647]
+build resource,roslyn_server_warmup user_seconds,csharp,seconds,1,0.781118,0.781118,0.781118,[0.781118]
+build resource,roslyn_server_warmup system_seconds,csharp,seconds,1,0.174535,0.174535,0.174535,[0.174535]
+build resource,roslyn_server_warmup max_rss_kib,csharp,KiB,1,221312,221312,221312,[221312]
+build resource,roslyn_server_warmup sampled_peak_tree_rss_kib,csharp,KiB,1,379864,379864,379864,[379864]
+build resource,roslyn_server_warmup sampled_peak_tree_pss_kib,csharp,KiB,1,198327,198327,198327,[198327]
+build resource,roslyn_server_warmup sampler_cpu_seconds,csharp,seconds,1,0.022216403000000003,0.022216403000000003,0.022216403000000003,[0.022216403000000003]
+build resource,roslyn_server_warmup server_user_seconds,csharp,seconds,1,4.6899999999999995,4.6899999999999995,4.6899999999999995,[4.6899999999999995]
+build resource,roslyn_server_warmup server_system_seconds,csharp,seconds,1,0.32,0.32,0.32,[0.32]
+build resource,roslyn_server_warmup server_rss_after_kib,csharp,KiB,1,334240,334240,334240,[334240]
+build resource,roslyn_server_warmup user_seconds_with_owned_server,csharp,KiB,1,5.471118,5.471118,5.471118,[5.471118]
+build resource,roslyn_server_warmup system_seconds_with_owned_server,csharp,KiB,1,0.494535,0.494535,0.494535,[0.494535]
+build resource,roslyn_server_warmup cpu_total_seconds,csharp,seconds,1,0.955653,0.955653,0.955653,[0.955653]
+build,roslyn_server_noop,csharp,seconds,5,0.8839203169918619,0.8731054499803577,0.9076228860067204,"[0.8951463109988254, 0.9076228860067204, 0.8839203169918619, 0.8778791840013582, 0.8731054499803577]"
+build resource,roslyn_server_noop user_seconds,csharp,seconds,5,0.6458119999999999,0.6345,0.650467,"[0.6373909999999999, 0.6458119999999999, 0.650334, 0.6345, 0.650467]"
+build resource,roslyn_server_noop system_seconds,csharp,seconds,5,0.124663,0.105722,0.133785,"[0.133785, 0.124663, 0.109929, 0.125998, 0.105722]"
+build resource,roslyn_server_noop max_rss_kib,csharp,KiB,5,142052,141996,142288,"[142020, 142052, 142288, 141996, 142276]"
+build resource,roslyn_server_noop sampled_peak_tree_rss_kib,csharp,KiB,5,372248,370516,374376,"[371728, 370516, 374376, 372248, 373452]"
+build resource,roslyn_server_noop sampled_peak_tree_pss_kib,csharp,KiB,5,191,183,214,"[214, 191, 183, 191, 188]"
+build resource,roslyn_server_noop sampler_cpu_seconds,csharp,seconds,5,0.0029534969999999994,0.002109762000000001,0.003133188000000002,"[0.002251281000000001, 0.002109762000000001, 0.003133188000000002, 0.0029534969999999994, 0.0030349069999999964]"
+build resource,roslyn_server_noop server_user_seconds,csharp,seconds,5,0.0,0.0,0.10000000000000053,"[0.10000000000000053, 0.009999999999999787, 0.0, 0.0, 0.0]"
+build resource,roslyn_server_noop server_system_seconds,csharp,seconds,5,0.0,0.0,0.0,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+build resource,roslyn_server_noop server_rss_after_kib,csharp,KiB,5,335652,335652,335652,"[335652, 335652, 335652, 335652, 335652]"
+build resource,roslyn_server_noop user_seconds_with_owned_server,csharp,KiB,5,0.650467,0.6345,0.7373910000000005,"[0.7373910000000005, 0.6558119999999997, 0.650334, 0.6345, 0.650467]"
+build resource,roslyn_server_noop system_seconds_with_owned_server,csharp,KiB,5,0.124663,0.105722,0.133785,"[0.133785, 0.124663, 0.109929, 0.125998, 0.105722]"
+build resource,roslyn_server_noop cpu_total_seconds,csharp,seconds,5,0.7604979999999999,0.756189,0.7711759999999999,"[0.7711759999999999, 0.7704749999999999, 0.7602629999999999, 0.7604979999999999, 0.756189]"
+build,roslyn_server_app_edit,csharp,seconds,5,2.0007773629913572,1.7737322479952127,2.9481618580175564,"[1.7737322479952127, 1.8581301149970386, 2.0007773629913572, 2.194504501996562, 2.9481618580175564]"
+build resource,roslyn_server_app_edit user_seconds,csharp,seconds,5,0.916056,0.778137,2.00845,"[0.778137, 0.842197, 0.91711, 0.916056, 2.00845]"
+build resource,roslyn_server_app_edit system_seconds,csharp,seconds,5,0.18370699999999998,0.161491,0.255526,"[0.166403, 0.161491, 0.18370699999999998, 0.18817499999999998, 0.255526]"
+build resource,roslyn_server_app_edit max_rss_kib,csharp,KiB,5,220564,220436,229296,"[220564, 220648, 220436, 220556, 229296]"
+build resource,roslyn_server_app_edit sampled_peak_tree_rss_kib,csharp,KiB,5,400356,377912,420944,"[377912, 420944, 379508, 400356, 419960]"
+build resource,roslyn_server_app_edit sampled_peak_tree_pss_kib,csharp,KiB,5,194665,194632,219618,"[194655, 194665, 194632, 219618, 203059]"
+build resource,roslyn_server_app_edit sampler_cpu_seconds,csharp,seconds,5,0.01337806100000001,0.010734236000000008,0.029547451999999988,"[0.01337806100000001, 0.011530155000000007, 0.010734236000000008, 0.022314905999999995, 0.029547451999999988]"
+build resource,roslyn_server_app_edit server_user_seconds,csharp,seconds,5,4.99,4.500000000000002,5.59,"[4.99, 4.699999999999999, 4.500000000000002, 5.100000000000001, 5.59]"
+build resource,roslyn_server_app_edit server_system_seconds,csharp,seconds,5,0.06,0.05999999999999994,0.08000000000000007,"[0.06, 0.06, 0.06, 0.05999999999999994, 0.08000000000000007]"
+build resource,roslyn_server_app_edit server_rss_after_kib,csharp,KiB,5,455080,403412,519840,"[403412, 430424, 455080, 479580, 519840]"
+build resource,roslyn_server_app_edit user_seconds_with_owned_server,csharp,KiB,5,5.768137,5.417110000000002,7.59845,"[5.768137, 5.542196999999999, 5.417110000000002, 6.016056000000002, 7.59845]"
+build resource,roslyn_server_app_edit system_seconds_with_owned_server,csharp,KiB,5,0.24370699999999998,0.221491,0.33552600000000005,"[0.226403, 0.221491, 0.24370699999999998, 0.24817499999999992, 0.33552600000000005]"
+build resource,roslyn_server_app_edit cpu_total_seconds,csharp,seconds,5,1.100817,0.9445399999999999,2.263976,"[0.9445399999999999, 1.003688, 1.100817, 1.104231, 2.263976]"
+build,roslyn_server_core_edit,csharp,seconds,5,1.2200864990008995,1.1652812040119898,1.288482529023895,"[1.288482529023895, 1.2200864990008995, 1.273645072011277, 1.1652812040119898, 1.2165879560052417]"
+build resource,roslyn_server_core_edit user_seconds,csharp,seconds,5,0.763254,0.735536,0.7967219999999999,"[0.763254, 0.735536, 0.77072, 0.755907, 0.7967219999999999]"
+build resource,roslyn_server_core_edit system_seconds,csharp,seconds,5,0.14096799999999998,0.125667,0.147401,"[0.125667, 0.138051, 0.144573, 0.14096799999999998, 0.147401]"
+build resource,roslyn_server_core_edit max_rss_kib,csharp,KiB,5,145440,144064,146040,"[146036, 146040, 145440, 144072, 144064]"
+build resource,roslyn_server_core_edit sampled_peak_tree_rss_kib,csharp,KiB,5,369476,368624,383780,"[379744, 368624, 383780, 369476, 368756]"
+build resource,roslyn_server_core_edit sampled_peak_tree_pss_kib,csharp,KiB,5,189513,189125,189966,"[189513, 189234, 189125, 189966, 189545]"
+build resource,roslyn_server_core_edit sampler_cpu_seconds,csharp,seconds,5,0.007776909999999998,0.007059365000000005,0.008649079999999983,"[0.007776909999999998, 0.008649079999999983, 0.008030035000000005, 0.007621243000000007, 0.007059365000000005]"
+build resource,roslyn_server_core_edit server_user_seconds,csharp,seconds,5,1.3999999999999986,1.3200000000000003,1.6500000000000057,"[1.3999999999999986, 1.519999999999996, 1.6500000000000057, 1.3200000000000003, 1.3999999999999986]"
+build resource,roslyn_server_core_edit server_system_seconds,csharp,seconds,5,0.029999999999999916,0.010000000000000009,0.030000000000000027,"[0.020000000000000018, 0.029999999999999916, 0.030000000000000027, 0.030000000000000027, 0.010000000000000009]"
+build resource,roslyn_server_core_edit server_rss_after_kib,csharp,KiB,5,594252,533668,598372,"[533668, 563392, 594252, 596044, 598372]"
+build resource,roslyn_server_core_edit user_seconds_with_owned_server,csharp,KiB,5,2.1967219999999985,2.0759070000000004,2.4207200000000055,"[2.1632539999999985, 2.2555359999999958, 2.4207200000000055, 2.0759070000000004, 2.1967219999999985]"
+build resource,roslyn_server_core_edit system_seconds_with_owned_server,csharp,KiB,5,0.16805099999999992,0.14566700000000002,0.17457300000000003,"[0.14566700000000002, 0.16805099999999992, 0.17457300000000003, 0.170968, 0.157401]"
+build resource,roslyn_server_core_edit cpu_total_seconds,csharp,seconds,5,0.896875,0.873587,0.9441229999999999,"[0.888921, 0.873587, 0.9152929999999999, 0.896875, 0.9441229999999999]"
+build,roslyn_server_ui_edit,csharp,seconds,3,1.5722291500132997,1.542626502981875,1.6499577600043267,"[1.5722291500132997, 1.6499577600043267, 1.542626502981875]"
+build resource,roslyn_server_ui_edit user_seconds,csharp,seconds,3,0.905245,0.900953,0.91481,"[0.900953, 0.91481, 0.905245]"
+build resource,roslyn_server_ui_edit system_seconds,csharp,seconds,3,0.189641,0.182562,0.19807,"[0.189641, 0.19807, 0.182562]"
+build resource,roslyn_server_ui_edit max_rss_kib,csharp,KiB,3,221004,220480,221120,"[220480, 221120, 221004]"
+build resource,roslyn_server_ui_edit sampled_peak_tree_rss_kib,csharp,KiB,3,447592,405868,458960,"[447592, 405868, 458960]"
+build resource,roslyn_server_ui_edit sampled_peak_tree_pss_kib,csharp,KiB,3,194175,194022,194224,"[194022, 194224, 194175]"
+build resource,roslyn_server_ui_edit sampler_cpu_seconds,csharp,seconds,3,0.009270645999999994,0.00886201000000001,0.011156208,"[0.009270645999999994, 0.011156208, 0.00886201000000001]"
+build resource,roslyn_server_ui_edit server_user_seconds,csharp,seconds,3,2.5600000000000023,2.4299999999999997,3.0899999999999963,"[2.5600000000000023, 3.0899999999999963, 2.4299999999999997]"
+build resource,roslyn_server_ui_edit server_system_seconds,csharp,seconds,3,0.040000000000000036,0.030000000000000027,0.05999999999999994,"[0.030000000000000027, 0.05999999999999994, 0.040000000000000036]"
+build resource,roslyn_server_ui_edit server_rss_after_kib,csharp,KiB,3,606312,587596,622032,"[606312, 587596, 622032]"
+build resource,roslyn_server_ui_edit user_seconds_with_owned_server,csharp,KiB,3,3.460953000000002,3.3352449999999996,4.004809999999996,"[3.460953000000002, 4.004809999999996, 3.3352449999999996]"
+build resource,roslyn_server_ui_edit system_seconds_with_owned_server,csharp,KiB,3,0.22256200000000004,0.21964100000000003,0.2580699999999999,"[0.21964100000000003, 0.2580699999999999, 0.22256200000000004]"
+build resource,roslyn_server_ui_edit cpu_total_seconds,csharp,seconds,3,1.090594,1.087807,1.11288,"[1.090594, 1.11288, 1.087807]"
+production APIs,attachment_duplicate_content_32m,rust,ms,3,100.514747,100.226482,105.369348,"[105.369348, 100.226482, 100.514747]"
+production APIs,attachment_duplicate_content_32m,csharp,ms,3,59.5181,59.3099,59.5234,"[59.3099, 59.5234, 59.5181]"
+production APIs,attachment_import_32m,rust,ms,3,95.64814700000001,92.531669,95.667504,"[95.667504, 95.64814700000001, 92.531669]"
+production APIs,attachment_import_32m,csharp,ms,3,71.0466,64.6085,71.9816,"[71.9816, 71.0466, 64.6085]"
+production APIs,attachment_insert_save_1,rust,ms,3,1.3305,1.28234,1.4599520000000001,"[1.3305, 1.4599520000000001, 1.28234]"
+production APIs,attachment_insert_save_1,csharp,ms,3,13.1432,12.854,13.6001,"[13.6001, 13.1432, 12.854]"
+production APIs,attachment_insert_save_2,rust,ms,3,1.295781,1.2477289999999999,1.56342,"[1.56342, 1.295781, 1.2477289999999999]"
+production APIs,attachment_insert_save_2,csharp,ms,3,25.3429,21.6712,26.1348,"[25.3429, 21.6712, 26.1348]"
+production APIs,closed_library_backup_10050_plus_32m,rust,ms,3,165.54884,164.50926099999998,203.299327,"[165.54884, 164.50926099999998, 203.299327]"
+production APIs,closed_library_backup_10050_plus_32m,csharp,ms,3,462.6368,456.2302,502.9686,"[502.9686, 456.2302, 462.6368]"
+production APIs,durable_create_typical,rust,ms,3,1.404826,1.1659745,1.45916,"[1.1659745, 1.45916, 1.404826]"
+production APIs,durable_create_typical,csharp,ms,3,1.6075,1.5307,1.6497,"[1.6497, 1.5307, 1.6075]"
+production APIs,durable_save_typical,rust,ms,3,1.1096325,1.073769,1.261501,"[1.073769, 1.261501, 1.1096325]"
+production APIs,durable_save_typical,csharp,ms,3,1.359,1.35745,1.40475,"[1.40475, 1.35745, 1.359]"
+production APIs,fts_prefix_200,rust,ms,3,28.8435975,28.415424,29.3318605,"[29.3318605, 28.415424, 28.8435975]"
+production APIs,fts_prefix_200,csharp,ms,3,39.70535,39.382850000000005,44.266999999999996,"[39.382850000000005, 39.70535, 44.266999999999996]"
+production APIs,fts_two_terms_200,rust,ms,3,30.716517,30.7044795,31.7938585,"[31.7938585, 30.7044795, 30.716517]"
+production APIs,fts_two_terms_200,csharp,ms,3,47.72775,44.3112,50.4912,"[50.4912, 44.3112, 47.72775]"
+production APIs,inspect_backup_10050_plus_32m,rust,ms,3,59.132415,58.421565,59.878623,"[59.878623, 58.421565, 59.132415]"
+production APIs,inspect_backup_10050_plus_32m,csharp,ms,3,156.4875,147.1106,167.8901,"[147.1106, 156.4875, 167.8901]"
+production APIs,large_model_construct,rust,ms,3,1.130679,0.9914370000000001,1.1380255000000001,"[0.9914370000000001, 1.1380255000000001, 1.130679]"
+production APIs,large_model_construct,csharp,ms,3,23.49425,23.45055,35.3498,"[23.49425, 23.45055, 35.3498]"
+production APIs,large_parse_validate,rust,ms,3,2.6824575,2.5026905,3.0969094999999998,"[2.5026905, 2.6824575, 3.0969094999999998]"
+production APIs,large_parse_validate,csharp,ms,3,19.326700000000002,19.188000000000002,22.156950000000002,"[19.326700000000002, 19.188000000000002, 22.156950000000002]"
+production APIs,large_redo,rust,ms,3,6.221327,5.7963379999999995,7.018575,"[7.018575, 5.7963379999999995, 6.221327]"
+production APIs,large_redo,csharp,ms,3,0.011,0.0101,0.0138,"[0.0101, 0.011, 0.0138]"
+production APIs,large_select_leaf_and_insert,rust,ms,3,5.5190745,5.4875445,5.7156455,"[5.5190745, 5.4875445, 5.7156455]"
+production APIs,large_select_leaf_and_insert,csharp,ms,3,0.015050000000000001,0.0144,0.023,"[0.0144, 0.015050000000000001, 0.023]"
+production APIs,large_serialize,rust,ms,3,0.4910975000000001,0.4383595,0.5097475,"[0.4383595, 0.4910975000000001, 0.5097475]"
+production APIs,large_serialize,csharp,ms,3,1.69735,1.15895,2.53895,"[1.15895, 1.69735, 2.53895]"
+production APIs,large_undo,rust,ms,3,5.884226,5.856451000000001,6.299278999999999,"[6.299278999999999, 5.884226, 5.856451000000001]"
+production APIs,large_undo,csharp,ms,3,0.0114,0.0105,0.01455,"[0.0105, 0.0114, 0.01455]"
+production APIs,library_close,rust,ms,3,2.259014,2.148478,2.3339239999999997,"[2.259014, 2.148478, 2.3339239999999997]"
+production APIs,library_close,csharp,ms,3,2.2515,2.1114,2.2903,"[2.2515, 2.1114, 2.2903]"
+production APIs,library_open_validate_10000,rust,ms,3,78.695853,76.018843,80.36070500000001,"[80.36070500000001, 78.695853, 76.018843]"
+production APIs,library_open_validate_10000,csharp,ms,3,150.4489,139.4235,153.3686,"[153.3686, 150.4489, 139.4235]"
+production APIs,library_reopen_validate_10050,rust,ms,3,27.029577999999997,25.783692000000002,27.478137,"[27.029577999999997, 25.783692000000002, 27.478137]"
+production APIs,library_reopen_validate_10050,csharp,ms,3,57.9695,57.2193,59.4961,"[57.9695, 57.2193, 59.4961]"
+production APIs,medium_html_export,rust,ms,3,0.5100235,0.463013,0.5795615000000001,"[0.463013, 0.5100235, 0.5795615000000001]"
+production APIs,medium_html_export,csharp,ms,3,4.7166999999999994,4.6211,7.2641,"[4.7166999999999994, 4.6211, 7.2641]"
+production APIs,medium_markdown_export,rust,ms,3,1.7182485,1.64409,1.9481405,"[1.64409, 1.7182485, 1.9481405]"
+production APIs,medium_markdown_export,csharp,ms,3,11.84845,10.71035,13.05245,"[11.84845, 10.71035, 13.05245]"
+production APIs,medium_model_construct,rust,ms,3,0.3456585,0.307457,0.6662085,"[0.6662085, 0.307457, 0.3456585]"
+production APIs,medium_model_construct,csharp,ms,3,10.2051,8.669699999999999,13.4329,"[13.4329, 8.669699999999999, 10.2051]"
+production APIs,medium_parse_validate,rust,ms,3,0.8270660000000001,0.758991,0.9861230000000001,"[0.758991, 0.8270660000000001, 0.9861230000000001]"
+production APIs,medium_parse_validate,csharp,ms,3,10.43095,10.1978,10.53465,"[10.1978, 10.43095, 10.53465]"
+production APIs,medium_redo,rust,ms,3,1.303304,1.1092739999999999,1.394511,"[1.1092739999999999, 1.303304, 1.394511]"
+production APIs,medium_redo,csharp,ms,3,0.01205,0.0095,0.0121,"[0.0121, 0.0095, 0.01205]"
+production APIs,medium_select_leaf_and_insert,rust,ms,3,0.8886179999999999,0.84729,1.1075115,"[0.84729, 0.8886179999999999, 1.1075115]"
+production APIs,medium_select_leaf_and_insert,csharp,ms,3,0.02005,0.01815,0.02345,"[0.02005, 0.01815, 0.02345]"
+production APIs,medium_serialize,rust,ms,3,0.134334,0.12444050000000001,0.1541875,"[0.12444050000000001, 0.134334, 0.1541875]"
+production APIs,medium_serialize,csharp,ms,3,1.3887999999999998,1.22745,2.0747,"[2.0747, 1.3887999999999998, 1.22745]"
+production APIs,medium_undo,rust,ms,3,1.118867,1.0327439999999999,1.369189,"[1.0327439999999999, 1.118867, 1.369189]"
+production APIs,medium_undo,csharp,ms,3,0.01255,0.0109,0.01325,"[0.01255, 0.0109, 0.01325]"
+production APIs,metadata_page_200,rust,ms,3,7.0384925,6.9860489999999995,7.0492045,"[7.0492045, 7.0384925, 6.9860489999999995]"
+production APIs,metadata_page_200,csharp,ms,3,7.55425,7.5507,9.30375,"[7.5507, 7.55425, 9.30375]"
+production APIs,pdf_typical_a4_publish,rust,ms,3,25.781242,25.590913999999998,40.42691000000001,"[25.781242, 25.590913999999998, 40.42691000000001]"
+production APIs,pdf_typical_a4_publish,csharp,ms,3,46.1075,45.8347,47.7476,"[47.7476, 46.1075, 45.8347]"
+production APIs,read_all_10000_documents,rust,ms,3,25.279141000000003,23.156491000000003,25.560699,"[23.156491000000003, 25.560699, 25.279141000000003]"
+production APIs,read_all_10000_documents,csharp,ms,3,170.176,168.2097,174.172,"[174.172, 168.2097, 170.176]"
+production APIs,restore_backup_10050_plus_32m,rust,ms,3,164.012247,162.300573,168.73481800000002,"[168.73481800000002, 162.300573, 164.012247]"
+production APIs,restore_backup_10050_plus_32m,csharp,ms,3,336.8042,322.8382,410.8078,"[410.8078, 336.8042, 322.8382]"
+production APIs,typical_html_export,rust,ms,3,0.0071595,0.0061725,0.008176,"[0.0061725, 0.0071595, 0.008176]"
+production APIs,typical_html_export,csharp,ms,3,0.09645000000000001,0.0894,0.10275000000000001,"[0.0894, 0.10275000000000001, 0.09645000000000001]"
+production APIs,typical_markdown_export,rust,ms,3,0.025107,0.0237225,0.028745,"[0.0237225, 0.025107, 0.028745]"
+production APIs,typical_markdown_export,csharp,ms,3,0.1764,0.15284999999999999,0.18664999999999998,"[0.15284999999999999, 0.18664999999999998, 0.1764]"
+production APIs,typical_model_construct,rust,ms,3,0.0055645,0.0049105,0.0057775,"[0.0057775, 0.0055645, 0.0049105]"
+production APIs,typical_model_construct,csharp,ms,3,0.1336,0.12785000000000002,0.1526,"[0.1336, 0.1526, 0.12785000000000002]"
+production APIs,typical_parse_validate,rust,ms,3,0.017011000000000002,0.0169435,0.0194795,"[0.0169435, 0.017011000000000002, 0.0194795]"
+production APIs,typical_parse_validate,csharp,ms,3,0.1505,0.1284,0.1591,"[0.1284, 0.1505, 0.1591]"
+production APIs,typical_redo,rust,ms,3,0.0103395,0.0092865,0.011903500000000001,"[0.0092865, 0.0103395, 0.011903500000000001]"
+production APIs,typical_redo,csharp,ms,3,0.015,0.0148,0.0166,"[0.0148, 0.0166, 0.015]"
+production APIs,typical_select_leaf_and_insert,rust,ms,3,0.013791000000000001,0.012859,0.015459,"[0.012859, 0.013791000000000001, 0.015459]"
+production APIs,typical_select_leaf_and_insert,csharp,ms,3,0.0204,0.017,0.021,"[0.017, 0.0204, 0.021]"
+production APIs,typical_serialize,rust,ms,3,0.002683,0.0026469999999999996,0.002973,"[0.002683, 0.0026469999999999996, 0.002973]"
+production APIs,typical_serialize,csharp,ms,3,0.0286,0.0232,0.0315,"[0.0286, 0.0315, 0.0232]"
+production APIs,typical_undo,rust,ms,3,0.010558,0.009341499999999999,0.0119985,"[0.009341499999999999, 0.010558, 0.0119985]"
+production APIs,typical_undo,csharp,ms,3,0.0154,0.0143,0.0169,"[0.0143, 0.0169, 0.0154]"
+native,2-note library launch,csharp,ms,5,799.150708,773.823274,816.273792,"[816.273792, 799.150708, 791.787702, 773.823274, 805.406219]"
+native,2-note library CLI switch raster,csharp,ms,100,87.44166799999999,74.089895,139.269747,"[119.790111, 114.672271, 105.558993, 116.287296, 92.138585, 91.76042, 103.932682, 93.416025, 97.211929, 97.260034, 113.510462, 95.221891, 102.33837, 112.220421, 106.971248, 104.104999, 93.451088, 93.509647, 98.504074, 84.61271, 139.269747, 85.337654, 98.958487, 92.827044, 95.685993, 80.31017, 81.291873, 80.169531, 86.131072, 91.578354, 97.909821, 84.30895, 93.166946, 81.039954, 78.608636, 101.491218, 88.705956, 101.754575, 83.366487, 96.777613, 96.135145, 93.531969, 80.428339, 81.94969, 83.22031, 79.861204, 99.374277, 75.511289, 86.034145, 96.27333, 91.775713, 79.728497, 85.674634, 90.995451, 83.943317, 78.286993, 88.730779, 92.693288, 78.381681, 80.432309, 81.91656, 83.098224, 93.012102, 82.749328, 76.9238, 85.054388, 77.155867, 84.977313, 97.639256, 75.492676, 87.098667, 91.291409, 83.577908, 76.206541, 85.365463, 80.322482, 92.832144, 83.589266, 84.815727, 78.004249, 98.408956, 90.233592, 83.576412, 77.908502, 86.313229, 93.05841, 81.992596, 78.910701, 87.784669, 89.171969, 86.481605, 98.66341, 75.373043, 76.211843, 83.33227, 80.762158, 79.597862, 96.752693, 101.23968, 74.089895]"
+native resource,2-note library RSS,csharp,MiB,1,222.94921875,222.94921875,222.94921875,[222.94921875]
+native resource,2-note library PSS,csharp,MiB,1,152.015625,152.015625,152.015625,[152.015625]
+native resource,2-note library private,csharp,MiB,1,140.5234375,140.5234375,140.5234375,[140.5234375]
+native resource,2-note library threads,csharp,count,1,22,22,22,[22]
+native resource,2-note library file descriptors,csharp,count,1,153,153,153,[153]
+native resource,2-note library idle CPU,csharp,percent of one core,1,0.34993010910697275,0.34993010910697275,0.34993010910697275,[0.34993010910697275]
+native,2-note library launch,rust,ms,5,174.075001,166.962719,295.74484,"[166.962719, 295.74484, 183.376435, 172.95441, 174.075001]"
+native,2-note library CLI switch raster,rust,ms,100,81.1367695,55.992427,2996.268612,"[1893.241616, 2996.268612, 1999.873079, 2003.559958, 2002.819305, 1813.694618, 100.039948, 65.22227, 84.178441, 65.862975, 85.252538, 65.32777, 84.318442, 67.730105, 82.956351, 66.159328, 84.163107, 66.228287, 83.144435, 1001.242184, 1357.531852, 95.194568, 85.943009, 66.276174, 84.73045, 65.362038, 80.891529, 69.189393, 85.079632, 65.214903, 86.408573, 61.348356, 86.05093, 67.547007, 85.028231, 62.407206, 87.939174, 64.783024, 84.940683, 65.622679, 76.902358, 73.010136, 82.158899, 68.048005, 84.409843, 64.00561, 83.299857, 65.515269, 87.552077, 66.494789, 83.23705, 75.706028, 74.628496, 79.915856, 69.515079, 84.380009, 66.500731, 83.822991, 55.992427, 89.660763, 67.364444, 82.586042, 69.59482, 77.91318, 72.557122, 85.586622, 57.319405, 84.633592, 66.088127, 83.946369, 66.50895, 84.092191, 65.265056, 83.69538, 68.610135, 87.790175, 59.227638, 89.32187, 63.355372, 79.422586, 68.447307, 85.580361, 65.878124, 87.713616, 59.425333, 87.300709, 68.873194, 81.38201, 66.181953, 81.94124, 67.641285, 85.444376, 65.522832, 82.85184, 64.541636, 86.622764, 67.024777, 83.116934, 66.528081, 84.283442]"
+native resource,2-note library RSS,rust,MiB,1,135.79296875,135.79296875,135.79296875,[135.79296875]
+native resource,2-note library PSS,rust,MiB,1,66.205078125,66.205078125,66.205078125,[66.205078125]
+native resource,2-note library private,rust,MiB,1,62.26171875,62.26171875,62.26171875,[62.26171875]
+native resource,2-note library threads,rust,count,1,40,40,40,[40]
+native resource,2-note library file descriptors,rust,count,1,52,52,52,[52]
+native resource,2-note library idle CPU,rust,percent of one core,1,0.5998742390657382,0.5998742390657382,0.5998742390657382,[0.5998742390657382]
+native,"10,000-note library launch",csharp,ms,3,1098.543677,1092.264797,1137.437553,"[1098.543677, 1092.264797, 1137.437553]"
+native,"10,000-note library CLI switch raster",csharp,ms,100,90.618034,73.746171,122.676119,"[101.313481, 122.676119, 90.340095, 94.990671, 84.229688, 100.921357, 105.845104, 98.847178, 95.375344, 101.367384, 92.925599, 97.877633, 112.787852, 97.085167, 97.622133, 101.326077, 92.461729, 96.031982, 99.689704, 96.806412, 95.825495, 98.790335, 99.583816, 89.50602, 79.943918, 77.647693, 79.021349, 83.715275, 79.289235, 96.228295, 94.018347, 85.337068, 100.759889, 100.249434, 73.746171, 82.485665, 84.713663, 93.326228, 80.470693, 96.285445, 94.713523, 83.928349, 83.708007, 95.643123, 94.840297, 77.218806, 88.282852, 96.277154, 96.395897, 91.000359, 86.017528, 91.631357, 79.771543, 77.63323, 105.608864, 91.252612, 99.968105, 91.579825, 79.33535, 86.57687, 92.447914, 78.440758, 80.085168, 83.158226, 100.40086, 77.166571, 80.021824, 75.772079, 88.680805, 75.144445, 87.918237, 96.545644, 74.602067, 82.822706, 78.332165, 95.805977, 81.90352, 82.468212, 76.063293, 85.360926, 76.525259, 81.700812, 87.630538, 90.895973, 101.552067, 93.52774, 98.024159, 84.01036, 87.031289, 79.056732, 81.931351, 81.439592, 83.943473, 76.758446, 87.830456, 91.488387, 92.499537, 91.721441, 103.424304, 82.849514]"
+native,"10,000-note library observed Ctrl+Q to exit",csharp,ms,3,47.204569,42.179642,52.548956,"[42.179642, 52.548956, 47.204569]"
+native resource,"10,000-note library RSS",csharp,MiB,1,260.8828125,260.8828125,260.8828125,[260.8828125]
+native resource,"10,000-note library PSS",csharp,MiB,1,190.0458984375,190.0458984375,190.0458984375,[190.0458984375]
+native resource,"10,000-note library private",csharp,MiB,1,178.56640625,178.56640625,178.56640625,[178.56640625]
+native resource,"10,000-note library threads",csharp,count,1,22,22,22,[22]
+native resource,"10,000-note library file descriptors",csharp,count,1,153,153,153,[153]
+native resource,"10,000-note library idle CPU",csharp,percent of one core,1,0.3498514409209706,0.3498514409209706,0.3498514409209706,[0.3498514409209706]
+native,"10,000-note library launch",rust,ms,3,258.361539,246.759416,309.46109,"[246.759416, 309.46109, 258.361539]"
+native,"10,000-note library CLI switch raster",rust,ms,100,78.0311535,55.361257,91.232429,"[55.361257, 67.629078, 67.042251, 78.951686, 87.06908, 70.505573, 75.784318, 88.324453, 68.778325, 74.444242, 90.177491, 69.952059, 77.498674, 87.090667, 77.509379, 70.380888, 87.040498, 78.046115, 69.009702, 77.994579, 87.02717, 69.957914, 77.463456, 88.506989, 70.54938, 76.559474, 86.800178, 78.604834, 66.440727, 88.619205, 80.202822, 69.144505, 78.016192, 88.735769, 71.846375, 75.633607, 82.051646, 74.518886, 75.644104, 86.852929, 82.718445, 70.264675, 74.674779, 90.283236, 82.240971, 65.887342, 86.303196, 77.407535, 68.316139, 84.177444, 78.491362, 73.542267, 75.386062, 90.144259, 69.986675, 74.047119, 91.232429, 65.509469, 84.607585, 84.427894, 84.171126, 60.071806, 85.574824, 82.416011, 66.528389, 83.365699, 87.55659, 70.177088, 76.926973, 87.223748, 74.934745, 73.373012, 79.009709, 86.320805, 72.431661, 76.8605, 87.374213, 79.646449, 68.268089, 85.003205, 79.758125, 69.482651, 83.404447, 79.169366, 71.022144, 84.103585, 80.007081, 69.285213, 78.422305, 84.252803, 68.362345, 81.539108, 85.758868, 70.838267, 78.769382, 87.677628, 77.499465, 70.050678, 79.049622, 85.359496]"
+native,"10,000-note library observed Ctrl+Q to exit",rust,ms,3,32.072512,31.231105,36.643679,"[36.643679, 32.072512, 31.231105]"
+native resource,"10,000-note library RSS",rust,MiB,1,200.27734375,200.27734375,200.27734375,[200.27734375]
+native resource,"10,000-note library PSS",rust,MiB,1,130.9423828125,130.9423828125,130.9423828125,[130.9423828125]
+native resource,"10,000-note library private",rust,MiB,1,127.015625,127.015625,127.015625,[127.015625]
+native resource,"10,000-note library threads",rust,count,1,40,40,40,[40]
+native resource,"10,000-note library file descriptors",rust,count,1,51,51,51,[51]
+native resource,"10,000-note library idle CPU",rust,percent of one core,1,1.5495713012599024,1.5495713012599024,1.5495713012599024,[1.5495713012599024]
+native,Large ↔ ordinary note launch,csharp,ms,3,1139.442222,1134.894194,1178.905196,"[1134.894194, 1178.905196, 1139.442222]"
+native,Large ↔ ordinary note CLI switch raster,csharp,ms,100,105.6554115,77.645267,188.622564,"[117.014329, 188.622564, 96.494101, 164.592032, 109.842395, 184.624689, 106.130696, 175.975061, 103.042376, 160.620394, 94.375185, 156.173062, 107.148648, 152.772554, 104.411402, 149.760595, 100.59419, 142.321759, 85.531543, 122.484175, 87.383235, 145.224451, 97.152734, 132.392433, 82.080538, 128.689506, 80.181562, 129.782748, 79.091894, 116.47783, 94.327107, 118.899472, 88.517615, 141.910193, 93.197309, 122.970285, 93.222704, 132.104382, 90.289813, 133.747304, 94.023145, 116.662659, 81.364673, 126.714266, 79.927448, 124.09016, 81.94166, 130.213066, 93.133026, 113.937472, 89.201531, 107.438552, 101.682668, 148.364868, 96.693974, 97.984089, 99.608014, 96.761465, 77.645267, 123.388961, 98.041596, 121.27897, 99.174139, 136.571789, 94.873747, 130.573548, 93.295383, 133.445265, 92.495173, 97.942388, 97.370019, 125.953441, 82.282908, 118.598542, 83.051797, 128.239104, 84.189715, 121.098574, 85.398441, 112.049811, 84.51335, 108.291655, 103.836042, 129.324285, 85.6266, 122.821067, 80.734346, 131.369292, 85.84577, 123.968461, 83.833932, 115.417276, 104.143708, 147.95722, 91.149226, 131.537984, 101.249115, 120.149035, 90.815484, 105.180127]"
+native,Large ↔ ordinary note observed Ctrl+Q to exit,csharp,ms,3,47.582121,42.139721,52.27545,"[52.27545, 47.582121, 42.139721]"
+native resource,Large ↔ ordinary note RSS,csharp,MiB,1,331.08203125,331.08203125,331.08203125,[331.08203125]
+native resource,Large ↔ ordinary note PSS,csharp,MiB,1,260.306640625,260.306640625,260.306640625,[260.306640625]
+native resource,Large ↔ ordinary note private,csharp,MiB,1,248.85546875,248.85546875,248.85546875,[248.85546875]
+native resource,Large ↔ ordinary note threads,csharp,count,1,22,22,22,[22]
+native resource,Large ↔ ordinary note file descriptors,csharp,count,1,153,153,153,[153]
+native resource,Large ↔ ordinary note idle CPU,csharp,percent of one core,1,0.2998511839172209,0.2998511839172209,0.2998511839172209,[0.2998511839172209]
+native,Large ↔ ordinary note launch,rust,ms,3,857.145758,843.689253,858.327151,"[858.327151, 857.145758, 843.689253]"
+native,Large ↔ ordinary note CLI switch raster,rust,ms,100,119.537424,100.406419,2269.571641,"[2269.571641, 162.011064, 109.313374, 120.189708, 114.093034, 124.725204, 110.613832, 133.999519, 109.269785, 116.627076, 120.996644, 115.366669, 121.08934, 134.294318, 109.977963, 120.621918, 118.070455, 134.034856, 112.07108, 116.745246, 120.750399, 133.365704, 111.696035, 118.431902, 118.197881, 116.419835, 119.48605, 132.802691, 100.406419, 129.038132, 120.25456, 116.213762, 118.311387, 136.976449, 115.279826, 124.566403, 101.510108, 132.907946, 109.474563, 123.459742, 122.898634, 116.256857, 119.588798, 132.006999, 103.221059, 124.830216, 122.909146, 125.230059, 111.012182, 123.122834, 121.678951, 135.063975, 104.374439, 122.125681, 123.35186, 117.283659, 118.603618, 134.414709, 101.739154, 123.178351, 123.268263, 114.337298, 113.892859, 140.069064, 102.158665, 122.735521, 126.327242, 128.859775, 117.14926, 115.570338, 112.029838, 133.990339, 108.418027, 124.306313, 107.345869, 115.344254, 122.957781, 109.667168, 121.209805, 132.946674, 111.095253, 115.932901, 121.567828, 119.306082, 112.845208, 133.270166, 115.915611, 115.316831, 121.6457, 116.472514, 118.693943, 124.691099, 108.875989, 124.580781, 122.179475, 116.163765, 120.280479, 117.134108, 110.146467, 143.113127]"
+native,Large ↔ ordinary note observed Ctrl+Q to exit,rust,ms,3,124.867712,124.286022,131.952885,"[131.952885, 124.867712, 124.286022]"
+native resource,Large ↔ ordinary note RSS,rust,MiB,1,329.15234375,329.15234375,329.15234375,[329.15234375]
+native resource,Large ↔ ordinary note PSS,rust,MiB,1,259.7236328125,259.7236328125,259.7236328125,[259.7236328125]
+native resource,Large ↔ ordinary note private,rust,MiB,1,255.77734375,255.77734375,255.77734375,[255.77734375]
+native resource,Large ↔ ordinary note threads,rust,count,1,40,40,40,[40]
+native resource,Large ↔ ordinary note file descriptors,rust,count,1,51,51,51,[51]
+native resource,Large ↔ ordinary note idle CPU,rust,percent of one core,1,3.7490710122568283,3.7490710122568283,3.7490710122568283,[3.7490710122568283]
+standalone CLI,capture,rust,ms,10,20.7178815,19.266428,35.241611,"[35.241611, 19.266428, 20.709446, 20.726317, 20.966388, 20.401721, 20.265714, 20.35411, 20.933353, 20.824362]"
+standalone CLI,capture,csharp,ms,10,96.3847325,94.484612,105.517863,"[94.774589, 98.617712, 95.062261, 105.517863, 95.351486, 94.484612, 97.753419, 99.250041, 96.085649, 96.683816]"
+standalone CLI,receipt,rust,ms,10,6.523334999999999,6.081399,6.976268,"[6.090165, 6.446637, 6.612094, 6.211674, 6.600033, 6.976268, 6.081399, 6.909452, 6.271545, 6.74246]"
+standalone CLI,receipt,csharp,ms,10,36.466621,35.560356,38.387704,"[36.389234, 37.265671, 36.171602, 36.516146, 36.596603, 36.106747, 35.560356, 36.532315, 38.387704, 36.417096]"

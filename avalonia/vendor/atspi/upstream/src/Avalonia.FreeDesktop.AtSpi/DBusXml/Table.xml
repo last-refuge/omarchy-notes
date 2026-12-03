@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<node xmlns:av="http://avaloniaui.net/dbus/1.0">
+<av:ImportTypes>Types.xml</av:ImportTypes>
+<interface name="org.a11y.atspi.Table">
+<property name="version" type="u" access="read"/>
+<property name="NRows" type="i" access="read"/>
+<property name="NColumns" type="i" access="read"/>
+<property name="Caption" type="(so)" access="read"><av:TypeDefinition><av:Struct Type="AtSpiObjectReference"/></av:TypeDefinition></property>
+<property name="Summary" type="(so)" access="read"><av:TypeDefinition><av:Struct Type="AtSpiObjectReference"/></av:TypeDefinition></property>
+<property name="NSelectedRows" type="i" access="read"/>
+<property name="NSelectedColumns" type="i" access="read"/>
+<method name="GetAccessibleAt">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg0_1" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="(so)"><av:TypeDefinition><av:Struct Type="AtSpiObjectReference"/></av:TypeDefinition></arg>
+</method>
+<method name="GetIndexAt">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg0_1" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="i"></arg>
+</method>
+<method name="GetRowAtIndex">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="i"></arg>
+</method>
+<method name="GetColumnAtIndex">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="i"></arg>
+</method>
+<method name="GetRowDescription">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="s"></arg>
+</method>
+<method name="GetColumnDescription">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="s"></arg>
+</method>
+<method name="GetRowExtentAt">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg0_1" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="i"></arg>
+</method>
+<method name="GetColumnExtentAt">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg0_1" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="i"></arg>
+</method>
+<method name="GetRowHeader">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="(so)"><av:TypeDefinition><av:Struct Type="AtSpiObjectReference"/></av:TypeDefinition></arg>
+</method>
+<method name="GetColumnHeader">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="(so)"><av:TypeDefinition><av:Struct Type="AtSpiObjectReference"/></av:TypeDefinition></arg>
+</method>
+<method name="GetSelectedRows">
+<arg name="arg1_0" direction="out" type="ai"></arg>
+</method>
+<method name="GetSelectedColumns">
+<arg name="arg1_0" direction="out" type="ai"></arg>
+</method>
+<method name="IsRowSelected">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="b"></arg>
+</method>
+<method name="IsColumnSelected">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="b"></arg>
+</method>
+<method name="IsSelected">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg0_1" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="b"></arg>
+</method>
+<method name="AddRowSelection">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="b"></arg>
+</method>
+<method name="AddColumnSelection">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="b"></arg>
+</method>
+<method name="RemoveRowSelection">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="b"></arg>
+</method>
+<method name="RemoveColumnSelection">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="arg1_0" direction="out" type="b"></arg>
+</method>
+<method name="GetRowColumnExtentsAtIndex">
+<arg name="arg0_0" direction="in" type="i"></arg>
+<arg name="success" direction="out" type="b"></arg>
+<arg name="row" direction="out" type="i"></arg>
+<arg name="column" direction="out" type="i"></arg>
+<arg name="rowSpan" direction="out" type="i"></arg>
+<arg name="columnSpan" direction="out" type="i"></arg>
+<arg name="selected" direction="out" type="b"></arg>
+</method>
+</interface>
+</node>

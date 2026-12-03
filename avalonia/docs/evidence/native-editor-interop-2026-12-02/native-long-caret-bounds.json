@@ -1,0 +1,47 @@
+{
+  "status": "passed_native_queries_and_requested_actions",
+  "app_pid": 1168286,
+  "app_starttime": "18358637",
+  "accessibility_bus_peer_pid": 854130,
+  "text_sha256": "9d99c47b7569031521f36f3b98316a4370009eb58aa618714932035edb61fe58",
+  "text_scalar_count": 17577,
+  "wire_character_count": 17577,
+  "caret": 17577,
+  "selection_count": 0,
+  "selections": [],
+  "tables": [],
+  "actions": [],
+  "scope": "Actual private AT-SPI methods; no GUI key/pointer injection, services or audio. Human screen-reader acceptance is separate.",
+  "caret_visibility": {
+    "caret_offset": 17577,
+    "character_count": 17577,
+    "at_document_end": true,
+    "caret_rect": {
+      "x": 832,
+      "y": 891,
+      "width": 1,
+      "height": 26
+    },
+    "coordinate_type": "AT-SPI SCREEN",
+    "read_only": true,
+    "require_visible": true,
+    "expect_end": true,
+    "viewport_selection": "First owned ScrollPane in BFS below Rich note document; nearest outer scroll viewer, not largest rectangle",
+    "rounding_allowance": {
+      "wire_units": 1,
+      "reason": "Independent floor/ceil rounding of integer SCREEN rectangle edges; no larger tolerance"
+    },
+    "viewport_rect": {
+      "x": 634,
+      "y": 181,
+      "width": 782,
+      "height": 737
+    },
+    "viewport_bfs_depth": 3,
+    "viewport_nodes_examined": 4,
+    "valid_rectangles": true,
+    "horizontally_contained": true,
+    "vertically_contained": true,
+    "contained": true
+  }
+}

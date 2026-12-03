@@ -3,6 +3,8 @@ using global::Avalonia.Controls;
 using global::Avalonia.Input;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
+using global::Avalonia.Threading;
+using global::Avalonia.VisualTree;
 using OmarchyNotes.Core;
 
 namespace OmarchyNotes.Avalonia;
@@ -47,23 +49,31 @@ public sealed partial class MainWindow
     }
     private async Task SelectScope(string selectedScope, string? selectedFolder = null)
     {
-        if (!await SaveAll()) return;
+        var intent = ++scopeVersion;
+        if (!await SaveAll() || intent != scopeVersion) return;
         if (selectedScope == "trash") await Task.Run(() => store.PurgeExpired());
-        scope = selectedScope; folder = selectedFolder; pageSize = 200;
+        if (intent != scopeVersion) return;
+        ++queryVersion; scope = selectedScope; folder = selectedFolder; pageSize = 200;
         await RefreshNotes();
     }
     private async Task RefreshFolders()
     {
         if (quick) return;
-        var all = await Task.Run(store.ListFolders); foldersById = all.ToDictionary(f => f.Id);
-        folders.Children.Clear();
+        var version = ++folderVersion;
+        var restoreFocus = folders.IsKeyboardFocusWithin || restoreFolderFocus; var focusKey = focusedFolderKey; restoreFolderFocus = false;
+        var all = await Task.Run(store.ListFolders);
+        if (version != folderVersion) return;
+        if (folders.IsKeyboardFocusWithin) focusKey = focusedFolderKey;
+        else if (FocusManager?.GetFocusedElement() is Control current && current != this && current.IsAttachedToVisualTree()) restoreFocus = false;
+        foldersById = all.ToDictionary(f => f.Id);
+        folders.Children.Clear(); folderNavigation.Clear();
         folders.Children.Add(Label("LIBRARY", 11));
-        folders.Children.Add(Button("▤  All notes", () => Run(() => SelectScope("all")), "all-notes"));
-        folders.Children.Add(Button("☆  Favorites", () => Run(() => SelectScope("favorites")), "favorites"));
-        folders.Children.Add(Button("▧  Recently Deleted", () => Run(() => SelectScope("trash")), "recently-deleted"));
+        folders.Children.Add(FolderButton("▤  All notes", "all", null, () => SelectScope("all"), "all-notes"));
+        folders.Children.Add(FolderButton("☆  Favorites", "favorites", null, () => SelectScope("favorites"), "favorites"));
+        folders.Children.Add(FolderButton("▧  Recently Deleted", "trash", null, () => SelectScope("trash"), "recently-deleted"));
         folders.Children.Add(new Separator { Margin = new(4, 16) });
         var row = Row(); row.Children.Add(Label("FOLDERS", 11)); row.Children.Add(Button("+", () => Run(FolderDialog), "new-folder")); folders.Children.Add(row);
-        folders.Children.Add(Button("▱  Notes", () => Run(() => SelectScope("folder")), "unfiled-notes"));
+        folders.Children.Add(FolderButton("▱  Notes", "unfiled", null, () => SelectScope("folder"), "unfiled-notes"));
         var visited = new HashSet<string>();
         void Add(string? parent, int depth)
         {
@@ -73,12 +83,18 @@ public sealed partial class MainWindow
                 var hasChildren = all.Any(f => f.ParentId == item.Id);
                 var collapsed = preferences.CollapsedFolders.Contains(item.Id);
                 var itemRow = Row(); itemRow.Margin = new(depth * 13, 0, 0, 0);
-                if (hasChildren) itemRow.Children.Add(Button(collapsed ? "›" : "⌄", () =>
+                if (hasChildren)
                 {
-                    if (!preferences.CollapsedFolders.Add(item.Id)) preferences.CollapsedFolders.Remove(item.Id);
-                    SavePreferences(); Run(RefreshFolders);
-                }, "collapse-folder-" + item.Id));
-                var open = Button("▱  " + item.Name, () => Run(() => SelectScope("folder", item.Id)), "folder-" + item.Id);
+                    var disclosure = Button(collapsed ? "›" : "⌄", () =>
+                    {
+                        focusedFolderKey = "folder:" + item.Id;
+                        folderNavigation.FirstOrDefault(v => v.Key == focusedFolderKey)?.Button.Focus();
+                        if (!preferences.CollapsedFolders.Add(item.Id)) preferences.CollapsedFolders.Remove(item.Id);
+                        SavePreferences(); Run(RefreshFolders);
+                    }, "collapse-folder-" + item.Id);
+                    disclosure.Focusable = false; itemRow.Children.Add(disclosure);
+                }
+                var open = FolderButton("▱  " + item.Name, "folder:" + item.Id, item.ParentId == null ? "unfiled" : "folder:" + item.ParentId, () => SelectScope("folder", item.Id), "folder-" + item.Id, hasChildren);
                 var menu = new ContextMenu();
                 var rename = new MenuItem { Header = "Rename folder…" }; rename.Click += (_, _) => Run(() => RenameFolder(item));
                 var move = new MenuItem { Header = "Move folder…" }; move.Click += (_, _) => Run(() => MoveFolderDialog(item));
@@ -89,6 +105,7 @@ public sealed partial class MainWindow
             }
         }
         Add(null, 0);
+        if (restoreFocus && focusKey != null) Dispatcher.UIThread.Post(() => folderNavigation.FirstOrDefault(v => v.Key == focusKey)?.Button.Focus(), DispatcherPriority.Loaded);
     }
     private Task FolderDialog() => CreateSubfolder(folder);
     private async Task CreateSubfolder(string? parent)
@@ -112,11 +129,13 @@ public sealed partial class MainWindow
     }
     private async Task MoveNoteDialog()
     {
-        if (active?.Note is not { } note || !await SaveAll()) return;
+        var session = active;
+        if (session?.Note == null || !await SaveAll()) return;
+        var note = session.Note;
         var destination = await ChooseFolder("Move note to folder");
         if (destination.cancelled) return;
         await Task.Run(() => store.MoveNote(note.Id, destination.id));
-        active.Note = await Task.Run(() => store.GetNote(note.Id)); await RefreshFolders(); await RefreshNotes();
+        session.Note = await Task.Run(() => store.GetNote(note.Id)); await RefreshFolders(); await RefreshNotes();
     }
     private async Task DeleteFolderDialog(Folder item)
     {

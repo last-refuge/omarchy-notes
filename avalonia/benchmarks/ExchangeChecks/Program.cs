@@ -88,6 +88,8 @@ Console.WriteLine("Generating media PDF"); DocumentExchange.ExportNote(store, me
 DocumentExchange.ExportNote(store, media, Path.Combine(output, "media-letter.pdf"), "pdf", "letter");
 Check(Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(output, "unicode-a4.pdf")), 0, 5) == "%PDF-", "PDF header");
 Console.WriteLine("Checking next exchange workflow"); completed.Add("In-process Unicode shaped PDF, page flow, table grid and stored image");
+PdfParityChecks.WriteAndCheck(output);
+completed.Add("PDF inline/cell image order, attachment cards, whole-cell pagination and explicit nested/wide rejection");
 var preserved = Path.Combine(output, "preserved.txt"); File.WriteAllText(preserved, "keep existing output");
 var cancelledFile = Path.Combine(output, "cancelled.txt"); var callbackRan = false;
 using (var cancelled = new CancellationTokenSource())

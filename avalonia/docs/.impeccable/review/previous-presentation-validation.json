@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "report_sha256": "e8388aa968c821d4587cbeb6ac14f4a516b8a46cfbf77e025ce3f2f27c942436",
+  "local_links_verified": 25,
+  "missing_links": [],
+  "tables": 8,
+  "runtime_operation_groups": 39,
+  "interactive_scenarios": "5 interactive workload scenarios passed",
+  "csv_measurement_rows": 519,
+  "unexpanded_placeholders": false
+}

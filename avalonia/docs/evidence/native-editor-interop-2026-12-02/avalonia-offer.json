@@ -1,0 +1,39 @@
+{
+  "status": "native_offer_attested",
+  "source_pid": 860420,
+  "source_starttime": "18196081",
+  "active_address": "0x55e441fc1880",
+  "mime": "application/x-omarchy-notes-fragment+json",
+  "offered_types": [
+    "MULTIPLE",
+    "UTF16_STRING",
+    "text/plain;charset=utf-8",
+    "text/plain",
+    "text/plain;charset=utf-8",
+    "STRING",
+    "application/x-omarchy-notes-fragment+json",
+    "text/html"
+  ],
+  "bytes": 27492,
+  "sha256": "812db49c9d8ffe61034804c49a1d1f93364f1e42a8a78309695eaa9c09453c9f",
+  "assets": {
+    "bdec1de53e3c856d6973c7324a5d719d6f6169e01a6f75ae3b4453f419d625e2": {
+      "hash": "bdec1de53e3c856d6973c7324a5d719d6f6169e01a6f75ae3b4453f419d625e2",
+      "bytes": 8328
+    },
+    "d7449961543b028f75a5778a6cbcfb8d3b7ea2dfe66da1efc60d9747f4fc4803": {
+      "hash": "d7449961543b028f75a5778a6cbcfb8d3b7ea2dfe66da1efc60d9747f4fc4803",
+      "bytes": 9600
+    }
+  },
+  "attachments": {
+    "38f6d2f5-f68a-44ae-933c-2deb5e79b280": {
+      "hash": "d7449961543b028f75a5778a6cbcfb8d3b7ea2dfe66da1efc60d9747f4fc4803",
+      "name": "Q3 roadmap draft.pdf",
+      "mime": "application/pdf",
+      "size": 9600
+    }
+  },
+  "fragment": "avalonia/artifacts/native-parity/large-editor-final/clipboard-860420-182161188775314/fragment.json",
+  "private_root": "/tmp/nava-0zruy7tu"
+}

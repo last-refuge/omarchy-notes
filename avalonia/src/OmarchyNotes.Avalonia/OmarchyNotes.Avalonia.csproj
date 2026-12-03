@@ -15,4 +15,7 @@
     <ProjectReference Include="../OmarchyNotes.Exchange/OmarchyNotes.Exchange.csproj" />
     <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../vendor/atspi/AtSpi.csproj" />
+  </ItemGroup>
 </Project>

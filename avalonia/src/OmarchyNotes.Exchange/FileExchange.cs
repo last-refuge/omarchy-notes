@@ -191,11 +191,11 @@ public static partial class DocumentExchange
                 var notes = new List<Note>();
                 for (var offset = 0; ; offset += 200) { OperationCancellation.Check(); var page = store.ListNotes(limit: 200, offset: offset); notes.AddRange(page); if (page.Count < 200) break; }
                 var names = notes.ToDictionary(n => { OperationCancellation.Check(); return n.Id; }, n => FileStem(n.Title) + "-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(n.Id)))[..16] + ".md", StringComparer.Ordinal);
-                var manifest = new JsonArray();
+                var manifest = new JsonArray(); var assetNames = new Dictionary<string, string>(StringComparer.Ordinal);
                 foreach (var note in notes)
                 {
                     OperationCancellation.Check();
-                    var document = PortableDocument(store, note.Body, staging, "assets", names);
+                    var document = PortableDocument(store, note.Body, staging, "assets", names, assetNames);
                     File.WriteAllText(System.IO.Path.Combine(staging, names[note.Id]), ToMarkdown(document), new UTF8Encoding(false));
                     manifest.Add(new JsonObject { ["id"] = note.Id, ["file"] = names[note.Id], ["folderId"] = note.FolderId, ["revision"] = note.Revision, ["createdAt"] = note.CreatedAt, ["updatedAt"] = note.UpdatedAt, ["pinned"] = note.Pinned, ["body"] = note.Body.DeepClone() });
                 }
@@ -212,7 +212,7 @@ public static partial class DocumentExchange
     {
         OperationCancellation.Check();
         format = format.TrimStart('.').ToLowerInvariant(); RichDocument.Validate(note.Body);
-        if (format == "pdf") { PublishFile(path, temporary => PdfWriter.Write(note.Body, temporary, note.Title, paper, span => span["image"] is not null ? store.AssetPath(S(span, "image")) : null)); return; }
+        if (format == "pdf") { PublishFile(path, temporary => PdfWriter.Write(note.Body, temporary, note.Title, paper, span => span["image"] is not null ? store.AssetPath(S(span, "image")) : null, span => span["attachment"] is not null ? store.AttachmentInfo(S(span, "attachment")) : null)); return; }
         if (format is not ("md" or "markdown" or "html" or "htm" or "txt" or "text")) throw new ArgumentException("Choose Markdown, HTML, text or PDF.", nameof(format));
         if (format is "txt" or "text") { PublishFile(path, temporary => File.WriteAllText(temporary, RichDocument.PlainText(note.Body), new UTF8Encoding(false))); return; }
         var destination = System.IO.Path.GetFullPath(path); var assetsName = FileStem(System.IO.Path.GetFileNameWithoutExtension(path)) + ".assets"; var finalAssets = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(destination)!, assetsName);
@@ -228,18 +228,26 @@ public static partial class DocumentExchange
         }
         finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
     }
-    static JsonObject PortableDocument(LibraryStore store, JsonObject source, string root, string assetsName, IReadOnlyDictionary<string, string>? links)
+    static JsonObject PortableDocument(LibraryStore store, JsonObject source, string root, string assetsName, IReadOnlyDictionary<string, string>? links, Dictionary<string, string>? assetNames = null)
     {
-        var document = (JsonObject)source.DeepClone();
+        var document = (JsonObject)source.DeepClone(); assetNames ??= new(StringComparer.Ordinal);
         foreach (var span in Spans(document))
         {
             OperationCancellation.Check();
-            string? path = null; if (span["image"] is not null) path = store.AssetPath(S(span, "image")); else if (span["attachment"] is not null) path = store.AttachmentPath(S(span, "attachment"));
-            if (path is not null)
+            string? hash = span["image"] is not null ? S(span, "image") : span["attachment"] is not null ? store.AttachmentInfo(S(span, "attachment"))["hash"]!.GetValue<string>() : null;
+            if (hash is not null)
             {
-                var bytes = Snapshot(path, int.MaxValue); var hash = Convert.ToHexStringLower(SHA256.HashData(bytes)); var name = hash + (span["image"] is not null ? ImageExtension(bytes) : SafeExtension(S(span, "name", "file.bin")));
-                var directory = System.IO.Path.Combine(root, assetsName); Directory.CreateDirectory(directory); var target = System.IO.Path.Combine(directory, name);
-                if (!File.Exists(target)) { using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None); for (var offset = 0; offset < bytes.Length; offset += 65536) { OperationCancellation.Check(); output.Write(bytes.AsSpan(offset, Math.Min(65536, bytes.Length - offset))); } }
+                if (!assetNames.TryGetValue(hash, out var name))
+                {
+                    var path = span["image"] is not null ? store.AssetPath(hash) : store.AttachmentPath(S(span, "attachment"));
+                    var bytes = Snapshot(path, int.MaxValue);
+                    if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != hash) throw new IOException("An export asset changed while reading it. No export was published.");
+                    var extension = ImageExtension(bytes); if (extension == ".image") extension = SafeExtension(S(span, "name", "file.bin"));
+                    name = hash + extension;
+                    var directory = System.IO.Path.Combine(root, assetsName); Directory.CreateDirectory(directory); var target = System.IO.Path.Combine(directory, name);
+                    using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None)) for (var offset = 0; offset < bytes.Length; offset += 65536) { OperationCancellation.Check(); output.Write(bytes.AsSpan(offset, Math.Min(65536, bytes.Length - offset))); }
+                    assetNames.Add(hash, name);
+                }
                 span["portablePath"] = Uri.EscapeDataString(assetsName) + "/" + Uri.EscapeDataString(name);
             }
             var href = S(span, "href"); if (links is not null && href.StartsWith("note://", StringComparison.Ordinal) && links.TryGetValue(href[7..].TrimEnd('/'), out var file)) span["portableHref"] = Uri.EscapeDataString(file);
@@ -248,5 +256,14 @@ public static partial class DocumentExchange
     }
     static string ImageExtension(byte[] bytes) => bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71 }) ? ".png" : bytes.AsSpan().StartsWith(new byte[] { 255, 216, 255 }) ? ".jpg" : bytes.AsSpan().StartsWith("GIF"u8) ? ".gif" : bytes.AsSpan().StartsWith("RIFF"u8) ? ".webp" : ".image";
     static string SafeExtension(string value) { var ext = System.IO.Path.GetExtension(value).ToLowerInvariant(); return ext.Length is > 1 and <= 12 && ext.Skip(1).All(char.IsAsciiLetterOrDigit) ? ext : ".bin"; }
-    static string FileStem(string value) { var result = string.Concat(value.EnumerateRunes().Take(70).Select(r => r.IsAscii && !char.IsLetterOrDigit((char)r.Value) && r.Value is not '-' and not '_' ? "-" : r.ToString())).Trim('-', '.', ' '); return result.Length == 0 ? "Note" : result; }
+    static string FileStem(string value)
+    {
+        var result = new StringBuilder(); int bytes = 0;
+        foreach (var rune in value.EnumerateRunes())
+        {
+            var part = rune.IsAscii && !char.IsLetterOrDigit((char)rune.Value) && rune.Value is not '-' and not '_' ? "-" : rune.ToString();
+            int count = Encoding.UTF8.GetByteCount(part); if (bytes + count > 160) break; result.Append(part); bytes += count;
+        }
+        var name = result.ToString().Trim('-', '.', ' '); return name.Length == 0 ? "Note" : name;
+    }
 }

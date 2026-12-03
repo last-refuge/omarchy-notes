@@ -227,7 +227,7 @@ public sealed class EditorTests
         Press(window, PhysicalKey.H, RawInputModifiers.Control | RawInputModifiers.Shift); Assert.Equal(2, Number(editor.Model.CurrentBlock, "level"));
         Press(window, PhysicalKey.Q, RawInputModifiers.Control | RawInputModifiers.Shift); Assert.Equal("quote", String(editor.Model.CurrentBlock, "type"));
         Press(window, PhysicalKey.A, RawInputModifiers.Control); window.KeyTextInput("Replacement"); await Task.Delay(30);
-        Assert.Equal("Replacement", editor.Model.Text); Assert.Single(editor.Model.LeafBlocks); editor.Undo(); Assert.Equal("Title\nBody", editor.Model.Text); window.Close();
+        Assert.Null(editor.Error); Assert.Equal("Replacement", editor.Model.Text); Assert.Single(editor.Model.LeafBlocks); editor.Undo(); Assert.Equal("Title\nBody", editor.Model.Text); window.Close();
     }
     [AvaloniaFact]
     public void EvictedEditorViewRestoresExplicitCaretTypingAndStableSelectionWithoutHistory()

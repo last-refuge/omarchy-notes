@@ -1,0 +1,14 @@
+{
+  "current_helper_sha256": {
+    "run.py": "45ef7032b4cdc7051f029f590eb20e37728b09eea31f9af5ac6a59f3145bd6bc",
+    "rust.rs": "5941a9bccb49c2c5e2a315502d4f975df32d7be8b4e017dd2baa593afd2138ab",
+    "csharp.cs": "0e7ea34eb4348cb3784df35901f928ee8c01dc31c49e94faccb964dfac770e6a",
+    "README.md": "8209dc6e8fdbfd6c6c7e82145236cb5a0069ab893ca0c84d2834968538aef86f",
+    "summarize.py": "4c45168856c6751b5eb7dd4aa73652d2ba4cb60c123560cec9537844eb3f5caa"
+  },
+  "compiled_probe_sources_still_match": {
+    "rust.rs": true,
+    "csharp.cs": true
+  },
+  "note": "Binaries receipt retains build-time helper hashes. Summary script later received explanatory caveats only and was rerun over unchanged raw data. This receipt identifies the final helper/doc text separately."
+}

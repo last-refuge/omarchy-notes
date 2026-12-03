@@ -77,8 +77,10 @@ public static class EditorDocument
     }
     public static void Normalize(JsonObject document)
     {
-        foreach (var block in Leaves(document))
-        {
+        foreach (var block in Leaves(document)) NormalizeLeaf(block);
+    }
+    internal static void NormalizeLeaf(JsonObject block)
+    {
             var source = block["spans"] as JsonArray;
             static bool SameStyle(JsonObject a, JsonObject b) => a.Count == b.Count && a.All(p => p.Key == "text" || b.TryGetPropertyValue(p.Key, out var value) && JsonNode.DeepEquals(p.Value, value));
             var previousInput = (JsonObject?)null;
@@ -90,7 +92,7 @@ public static class EditorDocument
                 previousInput = input;
             }
             // Preserve unchanged span identities so unrelated native text layouts stay valid.
-            if (!needsNormalization && source is not null) continue;
+            if (!needsNormalization && source is not null) return;
             var spans = new JsonArray();
             foreach (var input in (source ?? []).OfType<JsonObject>())
             {
@@ -103,11 +105,11 @@ public static class EditorDocument
                 spans.Add(span);
             }
             block["spans"] = spans;
-        }
     }
-    public static void Validate(JsonObject document)
+    public static void Validate(JsonObject document) => Validate(document, Encoding.UTF8.GetByteCount(document.ToJsonString()));
+    internal static void Validate(JsonObject document, long serializedBytes)
     {
-        if (Encoding.UTF8.GetByteCount(document.ToJsonString()) > MaxDocumentBytes) throw new InvalidDataException("This document exceeds the 32 MiB editing limit.");
+        if (serializedBytes > MaxDocumentBytes) throw new InvalidDataException("This document exceeds the 32 MiB editing limit.");
         var schema = Number(document, "schema");
         if (schema is < 1 or > 2) throw new InvalidDataException("Unsupported document schema. The original is retained.");
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -135,16 +137,20 @@ public static class EditorDocument
                         Visit(cell["blocks"] as JsonArray ?? throw new InvalidDataException("A cell needs blocks."), depth + 1);
                     }
                 }
-                foreach (var span in (block["spans"] as JsonArray ?? []).OfType<JsonObject>())
-                {
-                    if (new[] { "text", "image", "attachment" }.Count(span.ContainsKey) != 1) throw new InvalidDataException("Unsupported span content.");
-                    if (span.ContainsKey("text") && (span["text"] is not JsonValue value || !value.TryGetValue<string>(out _))) throw new InvalidDataException("Invalid text span.");
-                    if (span.ContainsKey("image") && (String(span, "image") is not { Length: 64 } hash || hash.Any(c => !char.IsAsciiDigit(c) && c is not (>= 'a' and <= 'f')))) throw new InvalidDataException("Invalid image reference.");
-                    if (span.ContainsKey("attachment") && !Guid.TryParse(String(span, "attachment"), out _)) throw new InvalidDataException("Invalid attachment reference.");
-                    foreach (var mark in (span["marks"] as JsonArray ?? [])) if (!Marks.Contains(mark?.GetValue<string>())) throw new InvalidDataException("Unsupported text mark.");
-                }
+                ValidateLeafSpans(block);
             }
         }
         Visit(Blocks(document), 0);
+    }
+    internal static void ValidateLeafSpans(JsonObject block)
+    {
+        foreach (var span in (block["spans"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if (new[] { "text", "image", "attachment" }.Count(span.ContainsKey) != 1) throw new InvalidDataException("Unsupported span content.");
+            if (span.ContainsKey("text") && (span["text"] is not JsonValue value || !value.TryGetValue<string>(out _))) throw new InvalidDataException("Invalid text span.");
+            if (span.ContainsKey("image") && (String(span, "image") is not { Length: 64 } hash || hash.Any(c => !char.IsAsciiDigit(c) && c is not (>= 'a' and <= 'f')))) throw new InvalidDataException("Invalid image reference.");
+            if (span.ContainsKey("attachment") && !Guid.TryParse(String(span, "attachment"), out _)) throw new InvalidDataException("Invalid attachment reference.");
+            foreach (var mark in (span["marks"] as JsonArray ?? [])) if (!Marks.Contains(mark?.GetValue<string>())) throw new InvalidDataException("Unsupported text mark.");
+        }
     }
 }

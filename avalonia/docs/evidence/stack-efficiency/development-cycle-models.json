@@ -1,0 +1,1212 @@
+{
+  "schema_version": 1,
+  "source_report": "/home/jason/coding/omarchy-notes/avalonia/docs/evidence/stack-efficiency/builds-report.json",
+  "source_report_sha256": "077df88d8cbcc63ec485c85c3579d9f46ea5178e9784a947a1298f2741793d0b",
+  "status": "complete",
+  "scope": "Build-wait arithmetic under assumed daily invocation frequencies. Not observed LLM active time, tokens, total project time, or runtime performance. Positive savings favors C#.",
+  "formula": "sum(count[phase]*(rust_median_seconds[phase]-csharp_median_seconds[phase]))",
+  "component_scope": {
+    "cli": "Compiled executable diagnostic-string edit: Rust thin main/CLI shim; C# application assembly. This is not the Rust UI implementation edit.",
+    "ui": "Compiled UI implementation edit in notes-ui versus C# GUI app, measured separately in same frozen sources."
+  },
+  "profiles": {
+    "release-cli": {
+      "configuration": "release",
+      "component": "cli",
+      "compiler_server": "disabled",
+      "measurements": {
+        "rust": {
+          "clean": {
+            "phase": "release_clean_build",
+            "n": 3,
+            "values": [
+              237.06521315898863,
+              248.40201841498492,
+              231.04655103298137
+            ],
+            "median_seconds": 237.06521315898863
+          },
+          "app": {
+            "phase": "release_app_edit",
+            "n": 5,
+            "values": [
+              0.9973002689948771,
+              1.0354983900033403,
+              1.1335725609969813,
+              1.1321940060006455,
+              1.2277345710026566
+            ],
+            "median_seconds": 1.1321940060006455
+          },
+          "core": {
+            "phase": "release_core_edit",
+            "n": 5,
+            "values": [
+              21.861186832014937,
+              22.35529696199228,
+              21.637129706999986,
+              23.16131988700363,
+              22.214691383007448
+            ],
+            "median_seconds": 22.214691383007448
+          },
+          "noop": {
+            "phase": "release_noop",
+            "n": 5,
+            "values": [
+              0.3835654589929618,
+              0.26722983398940414,
+              0.25354239900480025,
+              0.2606269340030849,
+              0.2592631099978462
+            ],
+            "median_seconds": 0.2606269340030849
+          }
+        },
+        "csharp": {
+          "clean": {
+            "phase": "release_clean_build",
+            "n": 3,
+            "values": [
+              6.776421198010212,
+              6.677254228998208,
+              6.797787874995265
+            ],
+            "median_seconds": 6.776421198010212
+          },
+          "app": {
+            "phase": "release_app_edit",
+            "n": 5,
+            "values": [
+              2.3489657820027787,
+              2.4136511289980263,
+              2.544365039007971,
+              2.6481847430113703,
+              2.446639428992057
+            ],
+            "median_seconds": 2.446639428992057
+          },
+          "core": {
+            "phase": "release_core_edit",
+            "n": 5,
+            "values": [
+              2.000603176013101,
+              2.013109669002006,
+              2.002449207007885,
+              2.002124865015503,
+              1.951903125998797
+            ],
+            "median_seconds": 2.002124865015503
+          },
+          "noop": {
+            "phase": "release_noop",
+            "n": 5,
+            "values": [
+              0.9255718950007576,
+              0.9143624590069521,
+              0.8631640639796387,
+              0.9141443650005385,
+              0.8842193869932089
+            ],
+            "median_seconds": 0.9141443650005385
+          }
+        }
+      },
+      "timings_seconds": {
+        "rust": {
+          "clean": 237.06521315898863,
+          "app": 1.1321940060006455,
+          "core": 22.214691383007448,
+          "noop": 0.2606269340030849
+        },
+        "csharp": {
+          "clean": 6.776421198010212,
+          "app": 2.446639428992057,
+          "core": 2.002124865015503,
+          "noop": 0.9141443650005385
+        }
+      },
+      "scenarios": {
+        "mixed_day_with_clean": {
+          "counts_per_day": {
+            "clean": 1,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 507.1061565691198,
+          "csharp_build_wait_seconds_per_day": 133.80469065785292,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 230.28879196097841,
+            "app": -1.3144454229914118,
+            "core": 20.212566517991945,
+            "noop": -0.6535174309974536
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 230.28879196097841,
+            "app": -52.57781691965647,
+            "core": 202.12566517991945,
+            "noop": -6.535174309974536
+          },
+          "synchronous_saved_seconds_per_day": 373.30146591126686,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 186.65073295563343,
+          "synchronous_saved_minutes_over_20_workdays": 124.43382197042229,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        },
+        "mixed_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 270.04094341013115,
+          "csharp_build_wait_seconds_per_day": 127.0282694598427,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 230.28879196097841,
+            "app": -1.3144454229914118,
+            "core": 20.212566517991945,
+            "noop": -0.6535174309974536
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -52.57781691965647,
+            "core": 202.12566517991945,
+            "noop": -6.535174309974536
+          },
+          "synchronous_saved_seconds_per_day": 143.01267395028844,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 71.50633697514422,
+          "synchronous_saved_minutes_over_20_workdays": 47.67089131676281,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        },
+        "leaf_only_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 0,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 47.89402958005667,
+          "csharp_build_wait_seconds_per_day": 107.00702080968767,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 230.28879196097841,
+            "app": -1.3144454229914118,
+            "core": 20.212566517991945,
+            "noop": -0.6535174309974536
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -52.57781691965647,
+            "core": 0.0,
+            "noop": -6.535174309974536
+          },
+          "synchronous_saved_seconds_per_day": -59.11299122963101,
+          "critical_path_saved_seconds_per_day_at_half_overlap": -29.556495614815503,
+          "synchronous_saved_minutes_over_20_workdays": -19.704330409877002,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.2566907000825619
+        }
+      }
+    },
+    "release-ui": {
+      "configuration": "release",
+      "component": "ui",
+      "compiler_server": "disabled",
+      "measurements": {
+        "rust": {
+          "clean": {
+            "phase": "release_clean_build",
+            "n": 3,
+            "values": [
+              237.06521315898863,
+              248.40201841498492,
+              231.04655103298137
+            ],
+            "median_seconds": 237.06521315898863
+          },
+          "app": {
+            "phase": "release_ui_edit",
+            "n": 3,
+            "values": [
+              9.275618663028581,
+              9.689561609993689,
+              10.749267507984769
+            ],
+            "median_seconds": 9.689561609993689
+          },
+          "core": {
+            "phase": "release_core_edit",
+            "n": 5,
+            "values": [
+              21.861186832014937,
+              22.35529696199228,
+              21.637129706999986,
+              23.16131988700363,
+              22.214691383007448
+            ],
+            "median_seconds": 22.214691383007448
+          },
+          "noop": {
+            "phase": "release_noop",
+            "n": 5,
+            "values": [
+              0.3835654589929618,
+              0.26722983398940414,
+              0.25354239900480025,
+              0.2606269340030849,
+              0.2592631099978462
+            ],
+            "median_seconds": 0.2606269340030849
+          }
+        },
+        "csharp": {
+          "clean": {
+            "phase": "release_clean_build",
+            "n": 3,
+            "values": [
+              6.776421198010212,
+              6.677254228998208,
+              6.797787874995265
+            ],
+            "median_seconds": 6.776421198010212
+          },
+          "app": {
+            "phase": "release_ui_edit",
+            "n": 3,
+            "values": [
+              2.5135165299871005,
+              2.4710195190273225,
+              2.4357616099878214
+            ],
+            "median_seconds": 2.4710195190273225
+          },
+          "core": {
+            "phase": "release_core_edit",
+            "n": 5,
+            "values": [
+              2.000603176013101,
+              2.013109669002006,
+              2.002449207007885,
+              2.002124865015503,
+              1.951903125998797
+            ],
+            "median_seconds": 2.002124865015503
+          },
+          "noop": {
+            "phase": "release_noop",
+            "n": 5,
+            "values": [
+              0.9255718950007576,
+              0.9143624590069521,
+              0.8631640639796387,
+              0.9141443650005385,
+              0.8842193869932089
+            ],
+            "median_seconds": 0.9141443650005385
+          }
+        }
+      },
+      "timings_seconds": {
+        "rust": {
+          "clean": 237.06521315898863,
+          "app": 9.689561609993689,
+          "core": 22.214691383007448,
+          "noop": 0.2606269340030849
+        },
+        "csharp": {
+          "clean": 6.776421198010212,
+          "app": 2.4710195190273225,
+          "core": 2.002124865015503,
+          "noop": 0.9141443650005385
+        }
+      },
+      "scenarios": {
+        "mixed_day_with_clean": {
+          "counts_per_day": {
+            "clean": 1,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 849.4008607288415,
+          "csharp_build_wait_seconds_per_day": 134.77989425926353,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 230.28879196097841,
+            "app": 7.218542090966366,
+            "core": 20.212566517991945,
+            "noop": -0.6535174309974536
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 230.28879196097841,
+            "app": 288.74168363865465,
+            "core": 202.12566517991945,
+            "noop": -6.535174309974536
+          },
+          "synchronous_saved_seconds_per_day": 714.620966469578,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 357.310483234789,
+          "synchronous_saved_minutes_over_20_workdays": 238.20698882319266,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        },
+        "mixed_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 612.3356475698529,
+          "csharp_build_wait_seconds_per_day": 128.00347306125332,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 230.28879196097841,
+            "app": 7.218542090966366,
+            "core": 20.212566517991945,
+            "noop": -0.6535174309974536
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": 288.74168363865465,
+            "core": 202.12566517991945,
+            "noop": -6.535174309974536
+          },
+          "synchronous_saved_seconds_per_day": 484.33217450859956,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 242.16608725429978,
+          "synchronous_saved_minutes_over_20_workdays": 161.44405816953318,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        },
+        "leaf_only_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 0,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 390.1887337397784,
+          "csharp_build_wait_seconds_per_day": 107.98222441109829,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 230.28879196097841,
+            "app": 7.218542090966366,
+            "core": 20.212566517991945,
+            "noop": -0.6535174309974536
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": 288.74168363865465,
+            "core": 0.0,
+            "noop": -6.535174309974536
+          },
+          "synchronous_saved_seconds_per_day": 282.2065093286801,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 141.10325466434006,
+          "synchronous_saved_minutes_over_20_workdays": 94.06883644289337,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        }
+      }
+    },
+    "debug-cli": {
+      "configuration": "debug",
+      "component": "cli",
+      "compiler_server": "disabled",
+      "measurements": {
+        "rust": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              72.29296352999518
+            ],
+            "median_seconds": 72.29296352999518
+          },
+          "app": {
+            "phase": "debug_app_edit",
+            "n": 5,
+            "values": [
+              1.2342898809874896,
+              1.2404668950184714,
+              1.2611904299992602,
+              1.3945739550108556,
+              1.3670426520111505
+            ],
+            "median_seconds": 1.2611904299992602
+          },
+          "core": {
+            "phase": "debug_core_edit",
+            "n": 5,
+            "values": [
+              2.5570325320004486,
+              2.486909758998081,
+              2.534714918001555,
+              2.5614980399841443,
+              2.530625051993411
+            ],
+            "median_seconds": 2.534714918001555
+          },
+          "noop": {
+            "phase": "debug_noop",
+            "n": 5,
+            "values": [
+              0.25950142298825085,
+              0.24704318499425426,
+              0.23988177799037658,
+              0.23250025699962862,
+              0.23467055699438788
+            ],
+            "median_seconds": 0.23988177799037658
+          }
+        },
+        "csharp": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              6.756606604001718
+            ],
+            "median_seconds": 6.756606604001718
+          },
+          "app": {
+            "phase": "debug_app_edit",
+            "n": 5,
+            "values": [
+              2.3785010039864574,
+              2.4094880990160163,
+              2.4424591040005907,
+              2.469643197982805,
+              2.58250384600251
+            ],
+            "median_seconds": 2.4424591040005907
+          },
+          "core": {
+            "phase": "debug_core_edit",
+            "n": 5,
+            "values": [
+              1.9589296560152434,
+              1.934137656004168,
+              1.8975235020043328,
+              1.909445355006028,
+              1.916396907006856
+            ],
+            "median_seconds": 1.916396907006856
+          },
+          "noop": {
+            "phase": "debug_noop",
+            "n": 5,
+            "values": [
+              0.9428392400150187,
+              0.8803812289843336,
+              0.8865366870013531,
+              0.9175191780086607,
+              0.9055267890216783
+            ],
+            "median_seconds": 0.9055267890216783
+          }
+        }
+      },
+      "timings_seconds": {
+        "rust": {
+          "clean": 72.29296352999518,
+          "app": 1.2611904299992602,
+          "core": 2.534714918001555,
+          "noop": 0.23988177799037658
+        },
+        "csharp": {
+          "clean": 6.756606604001718,
+          "app": 2.4424591040005907,
+          "core": 1.916396907006856,
+          "noop": 0.9055267890216783
+        }
+      },
+      "scenarios": {
+        "mixed_day_with_clean": {
+          "counts_per_day": {
+            "clean": 1,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 150.4865476898849,
+          "csharp_build_wait_seconds_per_day": 132.6742077243107,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -1.1812686740013305,
+            "core": 0.6183180109946989,
+            "noop": -0.6656450110313017
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 65.53635692599346,
+            "app": -47.25074696005322,
+            "core": 6.1831801099469885,
+            "noop": -6.656450110313017
+          },
+          "synchronous_saved_seconds_per_day": 17.81233996557421,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 8.906169982787105,
+          "synchronous_saved_minutes_over_20_workdays": 5.937446655191404,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.7282067420120912
+        },
+        "mixed_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 78.19358415988972,
+          "csharp_build_wait_seconds_per_day": 125.91760112030897,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -1.1812686740013305,
+            "core": 0.6183180109946989,
+            "noop": -0.6656450110313017
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -47.25074696005322,
+            "core": 6.1831801099469885,
+            "noop": -6.656450110313017
+          },
+          "synchronous_saved_seconds_per_day": -47.72401696041925,
+          "critical_path_saved_seconds_per_day_at_half_overlap": -23.862008480209624,
+          "synchronous_saved_minutes_over_20_workdays": -15.908005653473083,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.7282067420120912
+        },
+        "leaf_only_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 0,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 52.846434979874175,
+          "csharp_build_wait_seconds_per_day": 106.75363205024041,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -1.1812686740013305,
+            "core": 0.6183180109946989,
+            "noop": -0.6656450110313017
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -47.25074696005322,
+            "core": 0.0,
+            "noop": -6.656450110313017
+          },
+          "synchronous_saved_seconds_per_day": -53.90719707036624,
+          "critical_path_saved_seconds_per_day_at_half_overlap": -26.95359853518312,
+          "synchronous_saved_minutes_over_20_workdays": -17.96906569012208,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.8225540692052904
+        }
+      }
+    },
+    "debug-ui": {
+      "configuration": "debug",
+      "component": "ui",
+      "compiler_server": "disabled",
+      "measurements": {
+        "rust": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              72.29296352999518
+            ],
+            "median_seconds": 72.29296352999518
+          },
+          "app": {
+            "phase": "debug_ui_edit",
+            "n": 3,
+            "values": [
+              2.2981453580141533,
+              2.2191180879890453,
+              2.267779359011911
+            ],
+            "median_seconds": 2.267779359011911
+          },
+          "core": {
+            "phase": "debug_core_edit",
+            "n": 5,
+            "values": [
+              2.5570325320004486,
+              2.486909758998081,
+              2.534714918001555,
+              2.5614980399841443,
+              2.530625051993411
+            ],
+            "median_seconds": 2.534714918001555
+          },
+          "noop": {
+            "phase": "debug_noop",
+            "n": 5,
+            "values": [
+              0.25950142298825085,
+              0.24704318499425426,
+              0.23988177799037658,
+              0.23250025699962862,
+              0.23467055699438788
+            ],
+            "median_seconds": 0.23988177799037658
+          }
+        },
+        "csharp": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              6.756606604001718
+            ],
+            "median_seconds": 6.756606604001718
+          },
+          "app": {
+            "phase": "debug_ui_edit",
+            "n": 3,
+            "values": [
+              2.4310000460245647,
+              2.4916357530164532,
+              2.534492916020099
+            ],
+            "median_seconds": 2.4916357530164532
+          },
+          "core": {
+            "phase": "debug_core_edit",
+            "n": 5,
+            "values": [
+              1.9589296560152434,
+              1.934137656004168,
+              1.8975235020043328,
+              1.909445355006028,
+              1.916396907006856
+            ],
+            "median_seconds": 1.916396907006856
+          },
+          "noop": {
+            "phase": "debug_noop",
+            "n": 5,
+            "values": [
+              0.9428392400150187,
+              0.8803812289843336,
+              0.8865366870013531,
+              0.9175191780086607,
+              0.9055267890216783
+            ],
+            "median_seconds": 0.9055267890216783
+          }
+        }
+      },
+      "timings_seconds": {
+        "rust": {
+          "clean": 72.29296352999518,
+          "app": 2.267779359011911,
+          "core": 2.534714918001555,
+          "noop": 0.23988177799037658
+        },
+        "csharp": {
+          "clean": 6.756606604001718,
+          "app": 2.4916357530164532,
+          "core": 1.916396907006856,
+          "noop": 0.9055267890216783
+        }
+      },
+      "scenarios": {
+        "mixed_day_with_clean": {
+          "counts_per_day": {
+            "clean": 1,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 190.75010485039093,
+          "csharp_build_wait_seconds_per_day": 134.6412736849452,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -0.22385639400454238,
+            "core": 0.6183180109946989,
+            "noop": -0.6656450110313017
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 65.53635692599346,
+            "app": -8.954255760181695,
+            "core": 6.1831801099469885,
+            "noop": -6.656450110313017
+          },
+          "synchronous_saved_seconds_per_day": 56.108831165445736,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 28.054415582722868,
+          "synchronous_saved_minutes_over_20_workdays": 18.702943721815245,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.14385184350716504
+        },
+        "mixed_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 118.45714132039575,
+          "csharp_build_wait_seconds_per_day": 127.88466708094347,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -0.22385639400454238,
+            "core": 0.6183180109946989,
+            "noop": -0.6656450110313017
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -8.954255760181695,
+            "core": 6.1831801099469885,
+            "noop": -6.656450110313017
+          },
+          "synchronous_saved_seconds_per_day": -9.427525760547724,
+          "critical_path_saved_seconds_per_day_at_half_overlap": -4.713762880273862,
+          "synchronous_saved_minutes_over_20_workdays": -3.142508586849241,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.14385184350716504
+        },
+        "leaf_only_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 0,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 93.1099921403802,
+          "csharp_build_wait_seconds_per_day": 108.72069801087491,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -0.22385639400454238,
+            "core": 0.6183180109946989,
+            "noop": -0.6656450110313017
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -8.954255760181695,
+            "core": 0.0,
+            "noop": -6.656450110313017
+          },
+          "synchronous_saved_seconds_per_day": -15.610705870494712,
+          "critical_path_saved_seconds_per_day_at_half_overlap": -7.805352935247356,
+          "synchronous_saved_minutes_over_20_workdays": -5.203568623498238,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.2381991707003642
+        }
+      }
+    },
+    "debug-cli-roslyn-server": {
+      "configuration": "debug",
+      "component": "cli",
+      "compiler_server": "C# warm persistent Roslyn compiler; Rust normal baseline",
+      "clean_caveat": "Clean phase reuses baseline disabled-server clean sample; no claim of measured persistent-server clean timing. Prefer zero-clean examples for server variant. Server warmup/setup is excluded and recorded separately in source report.",
+      "measurements": {
+        "rust": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              72.29296352999518
+            ],
+            "median_seconds": 72.29296352999518
+          },
+          "app": {
+            "phase": "debug_app_edit",
+            "n": 5,
+            "values": [
+              1.2342898809874896,
+              1.2404668950184714,
+              1.2611904299992602,
+              1.3945739550108556,
+              1.3670426520111505
+            ],
+            "median_seconds": 1.2611904299992602
+          },
+          "core": {
+            "phase": "debug_core_edit",
+            "n": 5,
+            "values": [
+              2.5570325320004486,
+              2.486909758998081,
+              2.534714918001555,
+              2.5614980399841443,
+              2.530625051993411
+            ],
+            "median_seconds": 2.534714918001555
+          },
+          "noop": {
+            "phase": "debug_noop",
+            "n": 5,
+            "values": [
+              0.25950142298825085,
+              0.24704318499425426,
+              0.23988177799037658,
+              0.23250025699962862,
+              0.23467055699438788
+            ],
+            "median_seconds": 0.23988177799037658
+          }
+        },
+        "csharp": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              6.756606604001718
+            ],
+            "median_seconds": 6.756606604001718
+          },
+          "app": {
+            "phase": "roslyn_server_app_edit",
+            "n": 5,
+            "values": [
+              1.7737322479952127,
+              1.8581301149970386,
+              2.0007773629913572,
+              2.194504501996562,
+              2.9481618580175564
+            ],
+            "median_seconds": 2.0007773629913572
+          },
+          "core": {
+            "phase": "roslyn_server_core_edit",
+            "n": 5,
+            "values": [
+              1.288482529023895,
+              1.2200864990008995,
+              1.273645072011277,
+              1.1652812040119898,
+              1.2165879560052417
+            ],
+            "median_seconds": 1.2200864990008995
+          },
+          "noop": {
+            "phase": "roslyn_server_noop",
+            "n": 5,
+            "values": [
+              0.8951463109988254,
+              0.9076228860067204,
+              0.8839203169918619,
+              0.8778791840013582,
+              0.8731054499803577
+            ],
+            "median_seconds": 0.8839203169918619
+          }
+        }
+      },
+      "timings_seconds": {
+        "rust": {
+          "clean": 72.29296352999518,
+          "app": 1.2611904299992602,
+          "core": 2.534714918001555,
+          "noop": 0.23988177799037658
+        },
+        "csharp": {
+          "clean": 6.756606604001718,
+          "app": 2.0007773629913572,
+          "core": 1.2200864990008995,
+          "noop": 0.8839203169918619
+        }
+      },
+      "scenarios": {
+        "mixed_day_with_clean": {
+          "counts_per_day": {
+            "clean": 1,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 150.4865476898849,
+          "csharp_build_wait_seconds_per_day": 107.82776928358362,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -0.739586932992097,
+            "core": 1.3146284190006554,
+            "noop": -0.6440385390014853
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 65.53635692599346,
+            "app": -29.58347731968388,
+            "core": 13.146284190006554,
+            "noop": -6.440385390014853
+          },
+          "synchronous_saved_seconds_per_day": 42.65877840630128,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 21.32938920315064,
+          "synchronous_saved_minutes_over_20_workdays": 14.219592802100427,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.34908224370064617
+        },
+        "mixed_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 78.19358415988972,
+          "csharp_build_wait_seconds_per_day": 101.0711626795819,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -0.739586932992097,
+            "core": 1.3146284190006554,
+            "noop": -0.6440385390014853
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -29.58347731968388,
+            "core": 13.146284190006554,
+            "noop": -6.440385390014853
+          },
+          "synchronous_saved_seconds_per_day": -22.87757851969218,
+          "critical_path_saved_seconds_per_day_at_half_overlap": -11.43878925984609,
+          "synchronous_saved_minutes_over_20_workdays": -7.625859506564059,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.34908224370064617
+        },
+        "leaf_only_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 0,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 52.846434979874175,
+          "csharp_build_wait_seconds_per_day": 88.87029768957291,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": -0.739586932992097,
+            "core": 1.3146284190006554,
+            "noop": -0.6440385390014853
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": -29.58347731968388,
+            "core": 0.0,
+            "noop": -6.440385390014853
+          },
+          "synchronous_saved_seconds_per_day": -36.02386270969873,
+          "critical_path_saved_seconds_per_day_at_half_overlap": -18.011931354849366,
+          "synchronous_saved_minutes_over_20_workdays": -12.007954236566244,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0.5496775286178703
+        }
+      }
+    },
+    "debug-ui-roslyn-server": {
+      "configuration": "debug",
+      "component": "ui",
+      "compiler_server": "C# warm persistent Roslyn compiler; Rust normal baseline",
+      "clean_caveat": "Clean phase reuses baseline disabled-server clean sample; no claim of measured persistent-server clean timing. Prefer zero-clean examples for server variant. Server warmup/setup is excluded and recorded separately in source report.",
+      "measurements": {
+        "rust": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              72.29296352999518
+            ],
+            "median_seconds": 72.29296352999518
+          },
+          "app": {
+            "phase": "debug_ui_edit",
+            "n": 3,
+            "values": [
+              2.2981453580141533,
+              2.2191180879890453,
+              2.267779359011911
+            ],
+            "median_seconds": 2.267779359011911
+          },
+          "core": {
+            "phase": "debug_core_edit",
+            "n": 5,
+            "values": [
+              2.5570325320004486,
+              2.486909758998081,
+              2.534714918001555,
+              2.5614980399841443,
+              2.530625051993411
+            ],
+            "median_seconds": 2.534714918001555
+          },
+          "noop": {
+            "phase": "debug_noop",
+            "n": 5,
+            "values": [
+              0.25950142298825085,
+              0.24704318499425426,
+              0.23988177799037658,
+              0.23250025699962862,
+              0.23467055699438788
+            ],
+            "median_seconds": 0.23988177799037658
+          }
+        },
+        "csharp": {
+          "clean": {
+            "phase": "debug_clean_build",
+            "n": 1,
+            "values": [
+              6.756606604001718
+            ],
+            "median_seconds": 6.756606604001718
+          },
+          "app": {
+            "phase": "roslyn_server_ui_edit",
+            "n": 3,
+            "values": [
+              1.5722291500132997,
+              1.6499577600043267,
+              1.542626502981875
+            ],
+            "median_seconds": 1.5722291500132997
+          },
+          "core": {
+            "phase": "roslyn_server_core_edit",
+            "n": 5,
+            "values": [
+              1.288482529023895,
+              1.2200864990008995,
+              1.273645072011277,
+              1.1652812040119898,
+              1.2165879560052417
+            ],
+            "median_seconds": 1.2200864990008995
+          },
+          "noop": {
+            "phase": "roslyn_server_noop",
+            "n": 5,
+            "values": [
+              0.8951463109988254,
+              0.9076228860067204,
+              0.8839203169918619,
+              0.8778791840013582,
+              0.8731054499803577
+            ],
+            "median_seconds": 0.8839203169918619
+          }
+        }
+      },
+      "timings_seconds": {
+        "rust": {
+          "clean": 72.29296352999518,
+          "app": 2.267779359011911,
+          "core": 2.534714918001555,
+          "noop": 0.23988177799037658
+        },
+        "csharp": {
+          "clean": 6.756606604001718,
+          "app": 1.5722291500132997,
+          "core": 1.2200864990008995,
+          "noop": 0.8839203169918619
+        }
+      },
+      "scenarios": {
+        "mixed_day_with_clean": {
+          "counts_per_day": {
+            "clean": 1,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 190.75010485039093,
+          "csharp_build_wait_seconds_per_day": 90.68584076446132,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": 0.6955502089986112,
+            "core": 1.3146284190006554,
+            "noop": -0.6440385390014853
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 65.53635692599346,
+            "app": 27.822008359944448,
+            "core": 13.146284190006554,
+            "noop": -6.440385390014853
+          },
+          "synchronous_saved_seconds_per_day": 100.06426408592961,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 50.032132042964804,
+          "synchronous_saved_minutes_over_20_workdays": 33.35475469530987,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        },
+        "mixed_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 10,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 118.45714132039575,
+          "csharp_build_wait_seconds_per_day": 83.9292341604596,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": 0.6955502089986112,
+            "core": 1.3146284190006554,
+            "noop": -0.6440385390014853
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": 27.822008359944448,
+            "core": 13.146284190006554,
+            "noop": -6.440385390014853
+          },
+          "synchronous_saved_seconds_per_day": 34.52790715993615,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 17.263953579968074,
+          "synchronous_saved_minutes_over_20_workdays": 11.509302386645382,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        },
+        "leaf_only_day_without_clean": {
+          "counts_per_day": {
+            "clean": 0,
+            "app": 40,
+            "core": 0,
+            "noop": 10
+          },
+          "rust_build_wait_seconds_per_day": 93.1099921403802,
+          "csharp_build_wait_seconds_per_day": 71.7283691704506,
+          "rust_minus_csharp_seconds_per_invocation": {
+            "clean": 65.53635692599346,
+            "app": 0.6955502089986112,
+            "core": 1.3146284190006554,
+            "noop": -0.6440385390014853
+          },
+          "rust_minus_csharp_seconds_per_day_by_phase": {
+            "clean": 0.0,
+            "app": 27.822008359944448,
+            "core": 0.0,
+            "noop": -6.440385390014853
+          },
+          "synchronous_saved_seconds_per_day": 21.381622969929595,
+          "critical_path_saved_seconds_per_day_at_half_overlap": 10.690811484964797,
+          "synchronous_saved_minutes_over_20_workdays": 7.127207656643198,
+          "clean_builds_per_day_to_break_even_at_other_fixed_counts": 0
+        }
+      }
+    }
+  },
+  "focused_core_test_only": {
+    "measurements": {
+      "rust": {
+        "phase": "core_edit_test_loop",
+        "n": 5,
+        "values": [
+          0.48440827798913233,
+          0.4846441409899853,
+          0.47504777199355885,
+          0.46315139599028043,
+          0.4808130279998295
+        ],
+        "median_seconds": 0.4808130279998295
+      },
+      "csharp": {
+        "phase": "core_edit_test_loop",
+        "n": 5,
+        "values": [
+          2.020751497009769,
+          2.0868987489957362,
+          2.1299689869920257,
+          2.034173088002717,
+          2.1070980730000883
+        ],
+        "median_seconds": 2.0868987489957362
+      }
+    },
+    "scope": "Focused core edit followed by that core test only; full GUI executable is not rebuilt. C# compiler servers disabled. Do not add this edit count to full core rebuild counts unless both commands are actually executed.",
+    "counts_and_synchronous_csharp_saved_seconds": {
+      "10": -16.060857209959067,
+      "40": -64.24342883983627,
+      "100": -160.60857209959067
+    }
+  },
+  "release_clean_sampler_sensitivity": {
+    "main_model_uses_all_successful_samples": true,
+    "all_rust_clean_median_seconds": 237.06521315898863,
+    "lighter_sampler_rust_clean_n": 2,
+    "lighter_sampler_rust_clean_median_seconds": 239.72428472398315,
+    "all_csharp_clean_median_seconds": 6.776421198010212,
+    "scope": "First Rust clean sample used higher-overhead 50ms process-group sampling; subsequent samples use lighter sampling. This is an explicit sensitivity, not an interchangeable identical-method third trial or causal overhead correction."
+  }
+}

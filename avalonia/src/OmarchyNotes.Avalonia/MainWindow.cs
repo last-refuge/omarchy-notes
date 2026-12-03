@@ -10,6 +10,7 @@ using global::Avalonia.Interactivity;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
 using global::Avalonia.Threading;
+using global::Avalonia.VisualTree;
 using System.Text.Json.Nodes;
 using OmarchyNotes.Core;
 using OmarchyNotes.Avalonia.Editor;
@@ -42,6 +43,8 @@ public sealed partial class MainWindow : Window
     private string scope = "all";
     private string? folder;
     private bool refreshing, allowClose;
+    private readonly SemaphoreSlim queryGate = new(1, 1);
+    private Button? moreResults;
     private readonly SemaphoreSlim saveGate = new(1, 1);
     private readonly TaskCompletionSource<bool> initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public Task Ready => initialized.Task;
@@ -68,8 +71,8 @@ public sealed partial class MainWindow : Window
         FontFamily = new FontFamily("avares://omarchy-notes-avalonia/Assets/Fonts#Noto Sans");
         FontSize = 14;
         RenderShell();
-        saveTimer.Tick += async (_, _) => { saveTimer.Stop(); if (await SaveAll()) await RefreshNotes(); };
-        searchTimer.Tick += async (_, _) => { searchTimer.Stop(); await RefreshNotes(); };
+        saveTimer.Tick += (_, _) => { saveTimer.Stop(); Run(async () => { if (await SaveAll()) await RefreshNotes(); }); };
+        searchTimer.Tick += (_, _) => { searchTimer.Stop(); Run(RefreshNotes); };
         KeyDown += OnWindowKey;
         Closing += OnClosing;
         Closed += (_, _) => { saveTimer.Stop(); searchTimer.Stop(); foreach (var session in sessions.Values.Append(active).Where(s => s != null).Distinct()) session!.Editor.ReleaseResources(); };
@@ -88,9 +91,8 @@ public sealed partial class MainWindow : Window
     private void RenderShell()
     {
         editorHost.Content = null;
-        palette = Palette.Load(appearanceOverride ?? preferences.Appearance);
         Background = palette.Editor; Foreground = palette.Text;
-        RequestedThemeVariant = (appearanceOverride ?? preferences.Appearance) == "light" ? global::Avalonia.Styling.ThemeVariant.Light : global::Avalonia.Styling.ThemeVariant.Dark;
+        RequestedThemeVariant = palette.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
         var root = new Grid { RowDefinitions = new("54,*,36") };
         var title = new Grid { ColumnDefinitions = new(quick ? "*,Auto" : "248,*,Auto"), Background = palette.Navigation };
         var heading = Label(quick ? "▤  Quick Note" : "▤  Notes", quick ? 25 : 22, true);
@@ -106,7 +108,7 @@ public sealed partial class MainWindow : Window
         {
             search = new TextBox { PlaceholderText = "Search notes                   Ctrl K", Name = "SearchNotes", MaxWidth = 560, Height = 36, Margin = new(12, 8), VerticalContentAlignment = VerticalAlignment.Center };
             AutomationProperties.SetAutomationId(search, "search-notes"); AutomationProperties.SetName(search, "Search notes");
-            search.TextChanged += (_, _) => { pageSize = 200; searchTimer.Stop(); searchTimer.Start(); };
+            search.TextChanged += (_, _) => { if (refreshing) return; ++queryVersion; pageSize = 200; searchTimer.Stop(); searchTimer.Start(); };
             Grid.SetColumn(search, 1); title.Children.Add(search);
         }
         root.Children.Add(title);
@@ -137,6 +139,7 @@ public sealed partial class MainWindow : Window
         if (!quick)
         {
             var noteBar = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new(14, 8) };
+            backFromLink = Button("← Back", () => Run(BackFromLinkedNote), "back-from-link"); backFromLink.IsVisible = linkedViews.Count > 0; noteBar.Children.Add(backFromLink);
             noteBar.Children.Add(Button("PDF", () => Run(() => ExportSelected("pdf")), "export-pdf"));
             noteBar.Children.Add(Button("Move", () => Run(MoveNoteDialog), "move-note"));
             noteBar.Children.Add(Button("Pin", () => Run(TogglePin), "pin-note"));
@@ -164,14 +167,16 @@ public sealed partial class MainWindow : Window
             listHead.Children.Add(listTitle); listHead.Children.Add(count);
             var actions = Row();
             actions.Children.Add(Button("+ New", () => Run(NewNote), "new-note"));
-            actions.Children.Add(Button("Sort: " + preferences.Sort, () => { preferences.Sort = preferences.Sort switch { "edited" => "created", "created" => "title", _ => "edited" }; SavePreferences(); Run(RefreshNotes); }, "sort-notes"));
+            var sortButton = Button("Sort: " + preferences.Sort, () => { }, "sort-notes");
+            sortButton.Click += (_, _) => { preferences.Sort = preferences.Sort switch { "edited" => "created", "created" => "title", _ => "edited" }; sortButton.Content = "Sort: " + preferences.Sort; AutomationProperties.SetName(sortButton, (string)sortButton.Content); ++queryVersion; SavePreferences(); Run(RefreshNotes); };
+            actions.Children.Add(sortButton);
             listHead.Children.Add(actions);
             DockPanel.SetDock(listHead, Dock.Top); listDock.Children.Add(listHead);
-            var more = Button("Show more", () => { pageSize += 200; Run(RefreshNotes); }, "more-results");
+            var more = Button("Show more", () => { pageSize = checked(pageSize + 200); Run(RefreshNotes); }, "more-results"); moreResults = more;
             DockPanel.SetDock(more, Dock.Bottom); listDock.Children.Add(more);
             notes = new ListBox { Background = palette.List, BorderThickness = new(0), Margin = new(10, 0) };
             notes.Styles.Add(new Style(x => x.OfType<ListBoxItem>()) { Setters = { new Setter(AutomationProperties.NameProperty, new Binding("Title")) } });
-            notes.ItemTemplate = new FuncDataTemplate<Note>((note, _) =>
+            notes.ItemTemplate = new FuncDataTemplate<NoteSummary>((note, _) =>
             {
                 if (note == null) return new TextBlock();
                 var item = new StackPanel { Margin = new(12, 14), Spacing = 9 };
@@ -179,8 +184,8 @@ public sealed partial class MainWindow : Window
                 var snippet = Label(note.Snippet, 12); snippet.Foreground = palette.Muted; snippet.TextTrimming = TextTrimming.CharacterEllipsis; item.Children.Add(snippet);
                 return item;
             });
-            notes.SelectionChanged += async (_, _) => { if (!refreshing && notes.SelectedItem is Note n) await OpenNote(n.Id); };
-            notes.KeyDown += async (_, e) => { if (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Control) && HasDeletionUndo) { e.Handled = true; Run(UndoLastDeletion); return; } if (e.Key == Key.Delete && notes.SelectedItem is Note n) { e.Handled = true; await DeleteNote(n); } };
+            notes.SelectionChanged += (_, _) => { if (!refreshing && notes.SelectedItem is NoteSummary n) Run(() => OpenNote(n.Id)); };
+            notes.KeyDown += async (_, e) => { if (e.Key == Key.Z && e.KeyModifiers.HasFlag(KeyModifiers.Control) && HasDeletionUndo) { e.Handled = true; Run(UndoLastDeletion); return; } if (e.Key == Key.Delete && notes.SelectedItem is NoteSummary n) { e.Handled = true; var selected = await Task.Run(() => store.GetNote(n.Id)); if (selected != null) await DeleteNote(selected); } };
             listDock.Children.Add(notes); listPane = new Border { Background = palette.List, Child = listDock }; Grid.SetColumn(listPane, 2); workspace.Children.Add(listPane);
             var divider2 = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Background = palette.Border }; Grid.SetColumn(divider2, 3); workspace.Children.Add(divider2);
             divider2.AddHandler(PointerReleasedEvent, (_, _) => { preferences.ListWidth = (int)Math.Clamp(workspace.ColumnDefinitions[2].ActualWidth, 300, 440); SavePreferences(); }, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -193,14 +198,37 @@ public sealed partial class MainWindow : Window
     public void RefreshAppearance(Palette? next = null)
     {
         next ??= Palette.Load(appearanceOverride ?? preferences.Appearance); if (next == palette) return;
-        var query = quick ? "" : search.Text; palette = next;
+        var query = quick ? "" : search.Text;
+        var focused = FocusManager?.GetFocusedElement() as Control;
+        var focusId = focused == null ? null : AutomationProperties.GetAutomationId(focused);
+        restoreFolderFocus = !quick && folders.IsKeyboardFocusWithin;
+        var writingFocused = active?.Editor.IsKeyboardFocusWithin == true;
+        var rows = quick ? null : notes.ItemsSource;
+        var selectedId = quick ? null : (notes.SelectedItem as NoteSummary)?.Id;
+        var anchor = quick ? null : CaptureListAnchor();
+        palette = next;
         foreach (var session in sessions.Values.Append(active).Where(s => s != null).Distinct())
         {
             session!.Editor.Foreground = palette.Text; session.Editor.Background = palette.Editor;
             session.Editor.WritingFontSize = preferences.NoteSize;
         }
         RenderShell();
-        if (!quick) { search.Text = query; Run(RefreshFolders); Run(RefreshNotes); }
+        if (!quick)
+        {
+            refreshing = true; notes.ItemsSource = rows; notes.SelectedItem = (rows as IEnumerable<NoteSummary>)?.FirstOrDefault(n => n.Id == selectedId); search.Text = query; refreshing = false;
+            RestoreListAnchor(anchor); Run(RefreshFolders); Run(RefreshNotes);
+        }
+        if (writingFocused) active?.Editor.FocusWriting();
+        else if (focusId != null) this.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => AutomationProperties.GetAutomationId(c) == focusId)?.Focus();
+    }
+    internal void ApplyPresentation()
+    {
+        foreach (var session in sessions.Values.Append(active).OfType<Session>().Distinct())
+        {
+            session.Editor.WritingFontSize = preferences.NoteSize;
+            session.Editor.WritingFontFamily = new FontFamily(preferences.NoteFont switch { "sans" => "avares://omarchy-notes-avalonia/Assets/Fonts#Noto Sans", "mono" => "monospace", _ => "avares://omarchy-notes-avalonia/Assets/Fonts#Noto Serif" });
+        }
+        RefreshAppearance(); ApplyResponsive();
     }
     private void ApplyResponsive()
     {
@@ -242,7 +270,7 @@ public sealed partial class MainWindow : Window
             if (imported.CreatedNote != null) { session.Note = imported.CreatedNote; owner.sessions[imported.CreatedNote.Id] = session; }
             return imported.Document;
         };
-        editor.QuoteUpgradeRequested += () => Owner().Run(async () => { var owner = Owner(); if (await owner.EnableQuotations(owner) && owner.active?.Editor == editor) editor.SetBlockKind("quote"); });
+        editor.QuoteUpgradeRequested += () => Owner().Run(async () => { var owner = Owner(); var intent = owner.CaptureEditorIntent(); if (intent.Session.Editor != editor) return; if (await owner.EnableQuotations(owner)) { owner.ValidateEditorIntent(intent); editor.SetBlockKind("quote"); } });
         editor.TableToolsRequested += () => Owner().Run(Owner().TableTools);
         editor.LinkAddressRequested += () => Owner().Run(Owner().LinkDialog);
         editor.LinkRequested += () => Owner().Run(Owner().NoteLinkDialog);
@@ -291,16 +319,34 @@ public sealed partial class MainWindow : Window
     private async Task RefreshNotesCore()
     {
         if (quick) return;
-        var version = ++queryVersion; var text = search.Text ?? ""; var selected = active?.Note?.Id;
+        var version = ++queryVersion; var text = search.Text ?? "";
         count.Text = "Searching…";
         var selectedFolder = folder; var pinned = scope == "favorites"; var deleted = scope == "trash"; var unfiled = scope == "folder" && folder == null; var sorting = preferences.Sort; var limit = pageSize;
-        var result = await Task.Run(() => store.ListNotes(text, selectedFolder, pinned, deleted, sorting, limit, unfiledOnly: unfiled));
-        if (version != queryVersion) return;
+        List<NoteSummary> result = []; bool more = false;
+        await queryGate.WaitAsync();
+        try
+        {
+            if (version != queryVersion) return;
+            for (var offset = 0; offset < limit; offset += 200)
+            {
+                var pageOffset = offset;
+                var page = await Task.Run(() => store.QueryNotes(text, selectedFolder, pinned, deleted, sorting, Math.Min(200, limit - pageOffset), pageOffset, unfiled));
+                if (version != queryVersion) return;
+                result.AddRange(page.Rows); more = page.HasMore;
+                if (!more) break;
+            }
+        }
+        finally { queryGate.Release(); }
+        if (version != queryVersion || text != (search.Text ?? "") || selectedFolder != folder || pinned != (scope == "favorites") || deleted != (scope == "trash") || unfiled != (scope == "folder" && folder == null) || sorting != preferences.Sort || limit != pageSize) return;
+        var anchor = CaptureListAnchor();
+        var selected = active?.Note?.Id;
         refreshing = true;
         notes.ItemsSource = result; notes.SelectedItem = result.FirstOrDefault(n => n.Id == selected);
-        count.Text = result.Count + (result.Count == 1 ? " note" : " notes");
+        count.Text = result.Count + (result.Count == 1 ? " note" : " notes") + (more ? " shown" : "");
+        if (moreResults != null) moreResults.IsVisible = more;
         listTitle.Text = scope switch { "favorites" => "Favorites", "trash" => "Recently Deleted", "folder" => foldersById.GetValueOrDefault(folder ?? "")?.Name ?? "Notes", _ => "All notes" };
         refreshing = false;
+        RestoreListAnchor(anchor);
         if (active == null && result.FirstOrDefault() is { } first) await OpenNoteCore(first.Id);
         else if (active == null) ShowEmpty();
     }
@@ -328,7 +374,7 @@ public sealed partial class MainWindow : Window
             if (dormantViews.Remove(id, out var view)) session.Editor.RestoreViewState(view);
         }
         SetActive(session);
-        if (!quick) { refreshing = true; notes.SelectedItem = (notes.ItemsSource as IEnumerable<Note>)?.FirstOrDefault(n => n.Id == id); refreshing = false; }
+        if (!quick) { refreshing = true; notes.SelectedItem = (notes.ItemsSource as IEnumerable<NoteSummary>)?.FirstOrDefault(n => n.Id == id); refreshing = false; }
     }
     public async Task NewNote()
     {
@@ -358,7 +404,7 @@ public sealed partial class MainWindow : Window
             status.Text = session.Dirty ? "Unsaved changes" : "Saved on this device";
             return !session.Dirty;
         }
-        catch (Exception e) { session.Error = e.Message; status.Text = "Save failed — " + e.Message + ". Use Ctrl S to retry or Settings → Export draft."; return false; }
+        catch (Exception e) { session.Error = e.Message; status.Text = "Save failed — " + e.Message + ". Use Ctrl S to retry, or Settings → Save draft as a new note / Export draft."; return false; }
         finally { session.Saving = false; }
     }
     public async Task<bool> SaveAll()
@@ -379,18 +425,30 @@ public sealed partial class MainWindow : Window
         if (allowClose) return;
         if (currentOperation != null) { e.Cancel = true; currentOperation.Cancel(); status.Text = "Cancelling the current operation before closing. Close again when it finishes."; return; }
         if (sessions.Values.Append(active).Any(s => s?.Editor.IsComposing == true)) { e.Cancel = true; status.Text = "Finish or cancel text composition before closing."; return; }
+        var writingPreferences = preferences.FlushPendingWrites();
+        if (!writingPreferences.IsCompleted)
+        {
+            e.Cancel = true;
+            try { await writingPreferences; } catch (Exception error) { status.Text = "Preferences could not be saved: " + error.Message; }
+            Close(); return;
+        }
         var dirty = sessions.Values.Append(active).Any(s => s is { Dirty: true } or { Saving: true });
         if (!dirty) return;
         e.Cancel = true;
         if (await SaveAll()) { allowClose = true; Close(); return; }
-        var choice = await Choice("Your writing has not been saved", "Retry saving, export a recovery copy, or deliberately discard this window’s unsaved draft.", ["Keep writing", "Retry save", "Export draft", "Discard and close"]);
+        var choices = new List<string> { "Keep writing", "Retry save", "Save a copy", "Export draft" };
+        if (CanCloseWithRecovery) choices.Add("Close with recovery saved");
+        choices.Add("Discard and close");
+        var choice = await Choice("Your writing has not been saved", "Retry saving, save a new note, export a recovery bundle with files, or deliberately discard this window’s unsaved draft.", choices.ToArray());
         if (choice == "Retry save" && await SaveAll()) { allowClose = true; Close(); }
         if (choice == "Export draft") await ExportDraft();
+        if (choice == "Save a copy") await SaveDraftCopy();
+        if (choice == "Close with recovery saved" && CanCloseWithRecovery) { allowClose = true; Close(); }
         if (choice == "Discard and close") { allowClose = true; Close(); }
     }
     private async void OnWindowKey(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.F2 && folder != null && foldersById.TryGetValue(folder, out var selectedFolder)) { e.Handled = true; Run(() => RenameFolder(selectedFolder)); return; }
+        if (e.Key == Key.F2 && FocusedFolderId is { } focusedFolder && foldersById.TryGetValue(focusedFolder, out var selectedFolder)) { e.Handled = true; Run(() => RenameFolder(selectedFolder)); return; }
         if (!e.KeyModifiers.HasFlag(KeyModifiers.Control)) return;
         try
         {
@@ -421,9 +479,11 @@ public sealed partial class MainWindow : Window
     }
     private async Task TogglePin()
     {
-        if (active?.Note is not { } note || !await SaveAll()) return;
+        var session = active;
+        if (session?.Note == null || !await SaveAll()) return;
+        var note = session.Note;
         await Task.Run(() => store.SetPinned(note.Id, !note.Pinned));
-        active.Note = await Task.Run(() => store.GetNote(note.Id)); await RefreshNotes();
+        session.Note = await Task.Run(() => store.GetNote(note.Id)); await RefreshNotes();
     }
     private async Task Duplicate()
     {
@@ -432,7 +492,7 @@ public sealed partial class MainWindow : Window
     }
     private async void SavePreferences()
     {
-        try { var copy = preferences.Copy(); await Task.Run(() => { copy.Save(); copy.SaveLibraryView(store.Root); }); }
+        try { await preferences.SaveQueued(store.Root); }
         catch (Exception e) { status.Text = "Preferences could not be saved: " + e.Message; }
     }
     private async void Run(Func<Task> operation)

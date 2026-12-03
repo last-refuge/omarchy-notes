@@ -1,0 +1,20 @@
+  OmarchyNotes.Core -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Core/bin/Release/net10.0/OmarchyNotes.Core.dll
+  OmarchyNotes.Exchange -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Exchange/bin/Release/net10.0/OmarchyNotes.Exchange.dll
+  Generator -> /home/jason/coding/omarchy-notes/avalonia/vendor/atspi/Generator/bin/Release/net10.0/OmarchyNotes.DBus.Generator.dll
+  AtSpi -> /home/jason/coding/omarchy-notes/avalonia/vendor/atspi/bin/Release/net10.0/Avalonia.FreeDesktop.AtSpi.dll
+  OmarchyNotes.Avalonia -> /home/jason/coding/omarchy-notes/avalonia/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll
+  OmarchyNotes.Editor.Tests -> /home/jason/coding/omarchy-notes/avalonia/tests/OmarchyNotes.Editor.Tests/bin/Release/net10.0/OmarchyNotes.Editor.Tests.dll
+Test run for /home/jason/coding/omarchy-notes/avalonia/tests/OmarchyNotes.Editor.Tests/bin/Release/net10.0/OmarchyNotes.Editor.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.86]     OmarchyNotes.Editor.Tests.EditorPointerParityTests.NativeShiftArrowsRetainForwardAndReverseSingleLeafSelections [FAIL]
+  Failed OmarchyNotes.Editor.Tests.EditorPointerParityTests.NativeShiftArrowsRetainForwardAndReverseSingleLeafSelections [375 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Stack Trace:
+     at OmarchyNotes.Editor.Tests.EditorPointerParityTests.NativeShiftArrowsRetainForwardAndReverseSingleLeafSelections() in /home/jason/coding/omarchy-notes/avalonia/tests/OmarchyNotes.Editor.Tests/EditorPointerParityTests.cs:line 59
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 385 ms - OmarchyNotes.Editor.Tests.dll (net10.0)

@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "html_sha256": "19c867f462b53d7bb8ab59fc443bd8435736f96cb5961bb28a426397a4d48ee8",
+  "static_page": {
+    "ids": 60,
+    "navigation_destinations": 10,
+    "local_links": 31,
+    "missing_links": [],
+    "remote_rendering_resources": [],
+    "operation_rows": 39
+  },
+  "frozen_evidence": {
+    "successful_build_commands": 132,
+    "expected_compiler_failures": 10,
+    "runtime_operation_groups": 39,
+    "measured_native_launches": 22,
+    "native_transitions": 600,
+    "frozen_source_inputs": 333,
+    "paired_build_phase_groups": 45
+  },
+  "calculator": {
+    "profiles": 5,
+    "reference_cases": 16,
+    "chart_state_reference_pairs": 21,
+    "blocking_unit": "0\u2013100 percent"
+  },
+  "python_unit_tests": {
+    "command": "python3 -m unittest discover -s avalonia/benchmarks/StackReview -p 'test_*.py' -v",
+    "passed": 11,
+    "failed": 0,
+    "runs_this_final_pass": 1
+  },
+  "scope": "Static page/data checks and existing Python helper tests. Browser interaction/visual observations are recorded separately by the root controller.",
+  "final_recheck_after_svg_disclosure_fix": "passed; chart unit descriptions also verified"
+}

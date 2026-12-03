@@ -1,0 +1,28 @@
+{
+  "status": "completed_editor_workload_diagnostics_off",
+  "source_files": 267,
+  "cpu_regions": {
+    "enabled": false,
+    "diagnostic_switch_before_framework_init": false,
+    "raw_jsonl": null,
+    "method": "CPU diagnostics disabled by default; existing full-frame workload/timing scopes run without MeterListener recording. Pass --cpu-regions for a separately labelled attribution run."
+  },
+  "cpu_raw_file_exists": false,
+  "full_frame_gates": {
+    "typical_p95_16ms": "passed",
+    "typical_p99_50ms": "passed",
+    "large_p95_33ms": "failed",
+    "large_max_100ms": "passed",
+    "first_viewport_500ms": "passed",
+    "scroll_p95_8ms": "failed"
+  },
+  "application_sha256": "23d6d335d07c6a0a126f77e9218be881b3c4dc1478c2b61821309cfdcd660fe8",
+  "runtime_check_sha256": "4bcfe588181427e44f53252973772eb459119fff549f0f24c202a066db6b9122",
+  "report_sha256": "11bc195334736f93e729efe2658194d4da270d1312d3b64d3b6c481d8ca527fb",
+  "source_sha256": "557da13bbcff604c78d9ac143f3b6ff61c8dba80fdf559eb6b7716fdcf5bfa1e",
+  "scope": "Exactly1000ordinary/100large/100distinctscroll; current readonly-key/preedit-caret/palette product source before any later presenter-template experiment. No CPU diagnostics, native GPU/display or SQL/switch rerun. Raw historical/instrumented files untouched.",
+  "logs": [
+    "/tmp/avalonia-parity-editor-final-uninstrumented-build.log",
+    "/tmp/avalonia-parity-editor-final-uninstrumented.log"
+  ]
+}

@@ -3,7 +3,7 @@
 import argparse,hashlib,json,os,shutil,signal,socket,struct,subprocess,tempfile,time
 from pathlib import Path
 
-p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args();a.output=a.output.resolve();a.output.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--dual-drivers',action='store_true',help='Track separate private Wayland and X11 driver processes for cross-stack workflows');a=p.parse_args();a.output=a.output.resolve();a.output.mkdir(parents=True,exist_ok=True)
 if not __debug__: raise RuntimeError('Ownership assertions required')
 children=[];logs=[];done=False
 signal.signal(signal.SIGTERM,lambda *_: globals().__setitem__('done',True));signal.signal(signal.SIGINT,lambda *_: globals().__setitem__('done',True))
@@ -63,8 +63,13 @@ hl.config({xwayland={enabled=true},animations={enabled=false},general={gaps_in=0
         subprocess.run(['gdbus','call','--session','--dest','org.a11y.Bus','--object-path','/org/a11y/bus','--method','org.freedesktop.DBus.Properties.Set','org.a11y.Status','IsEnabled','<true>'],env=env,check=True,capture_output=True)
         registry=start('private-atspi-registry',['/usr/lib/at-spi2-registryd'],env)
         driver_path=root/'cua.sock';driver_env=dict(env,CUA_DRIVER_RS_ENABLE_WAYLAND='1')
-        driver=start('private-cua-driver',['cua-driver','serve','--socket',str(driver_path)],driver_env)
+        driver=start('private-cua-driver',['cua-driver','serve','--no-overlay','--socket',str(driver_path)],driver_env)
+        wayland_driver=driver;wayland_driver_path=driver_path
+        if a.dual_drivers:
+            x11_env=dict(env,CUA_DRIVER_RS_ENABLE_WAYLAND='0');x11_env.pop('WAYLAND_DISPLAY',None)
+            driver_path=root/'cua-x11.sock';driver=start('private-cua-x11-driver',['cua-driver','serve','--no-overlay','--socket',str(driver_path)],x11_env)
         ready={'root':str(root),'environment':{k:v for k,v in env.items() if k in {'PATH','HOME','USER','LOGNAME','LANG','LANGUAGE','DISPLAY','WAYLAND_DISPLAY','DBUS_SESSION_BUS_ADDRESS','HYPRLAND_INSTANCE_SIGNATURE','NO_AT_BRIDGE','GSETTINGS_BACKEND','XMODIFIERS','QT_IM_MODULE','GTK_IM_MODULE','GBM_BACKEND','__GLX_VENDOR_LIBRARY_NAME','DRI_PRIME'} or k.startswith('XDG_')},'nested_pid':nest.pid,'bus_pid':bus.pid,'driver_pid':driver.pid,'driver_socket':str(driver_path),'private_socket':str(private),'private_peer_pid':pid,'private_peer_uid':uid,'host_socket':str(host_socket),'host_display':host_env.get('DISPLAY'),'private_display':display,'config_sha256':hashlib.sha256(lua.read_bytes()).hexdigest(),'packages':subprocess.run(['pacman','-Q','hyprland','aquamarine','seatd','xorg-xwayland','fcitx5','orca'],capture_output=True,text=True).stdout.splitlines()}
+        ready.update(wayland_driver_pid=wayland_driver.pid,wayland_driver_socket=str(wayland_driver_path),dual_drivers=a.dual_drivers,driver_overlays=False)
         (a.output/'session.json').write_text(json.dumps(ready,indent=2)+'\n');(a.output/'session.json').chmod(0o600);print('READY '+str(a.output/'session.json'),flush=True)
         while not done and not (a.output/'STOP').exists():
             assert nest.poll() is None and bus.poll() is None,'Owned session exited'

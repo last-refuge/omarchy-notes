@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<node xmlns:av="http://avaloniaui.net/dbus/1.0">
+<av:ImportTypes>Types.xml</av:ImportTypes>
+<interface name="org.a11y.atspi.TableCell">
+<property name="version" type="u" access="read"/>
+<property name="ColumnSpan" type="i" access="read"/>
+<property name="RowSpan" type="i" access="read"/>
+<property name="Position" type="(ii)" access="read"><av:TypeDefinition><av:Struct Type="AtSpiCellPosition"/></av:TypeDefinition></property>
+<property name="Table" type="(so)" access="read"><av:TypeDefinition><av:Struct Type="AtSpiObjectReference"/></av:TypeDefinition></property>
+<method name="GetRowColumnSpan">
+<arg name="success" direction="out" type="b"></arg>
+<arg name="row" direction="out" type="i"></arg>
+<arg name="column" direction="out" type="i"></arg>
+<arg name="rowSpan" direction="out" type="i"></arg>
+<arg name="columnSpan" direction="out" type="i"></arg>
+</method>
+<method name="GetRowHeaderCells">
+<arg name="arg1_0" direction="out" type="a(so)"><av:TypeDefinition><av:List><av:Struct Type="AtSpiObjectReference"/></av:List></av:TypeDefinition></arg>
+</method>
+<method name="GetColumnHeaderCells">
+<arg name="arg1_0" direction="out" type="a(so)"><av:TypeDefinition><av:List><av:Struct Type="AtSpiObjectReference"/></av:List></av:TypeDefinition></arg>
+</method>
+</interface>
+</node>

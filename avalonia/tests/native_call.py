@@ -10,6 +10,10 @@ with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as s:
     s.connect(info['private_socket']);pid,uid,_=struct.unpack('3i',s.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
 assert pid==info['nested_pid'] and uid==os.getuid()
 assert Path('/proc/'+str(info['driver_pid'])).exists()
+driver_socket=Path(info['driver_socket']);assert driver_socket.resolve().is_relative_to(root.resolve())
+with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as s:
+    s.connect(str(driver_socket));driver_pid,driver_uid,_=struct.unpack('3i',s.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
+assert driver_pid==info['driver_pid'] and driver_uid==os.getuid()
 args=json.loads(a.arguments);args.setdefault('session','avalonia-parity')
 if a.tool=='get_window_state':args.setdefault('screenshot_out_file',str(a.session_file.parent/(a.name+'.png')))
 r=subprocess.run(['cua-driver','call',a.tool,json.dumps(args),'--socket',info['driver_socket']],env=env,capture_output=True,text=True,timeout=100)

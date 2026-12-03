@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net10.0</TargetFramework><AssemblyName>Avalonia.FreeDesktop.AtSpi</AssemblyName><PackageId>Avalonia.FreeDesktop.AtSpi</PackageId><RootNamespace>Avalonia.FreeDesktop.AtSpi</RootNamespace><AssemblyVersion>12.2.1.0</AssemblyVersion><FileVersion>12.2.1.0</FileVersion><Version>12.2.1</Version><DefineConstants>$(DefineConstants);AVDBUS_INTERNAL</DefineConstants><AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableNETAnalyzers>false</EnableNETAnalyzers><EnableDefaultCompileItems>false</EnableDefaultCompileItems><SignAssembly>true</SignAssembly><AssemblyOriginatorKeyFile>upstream/build/avalonia.snk</AssemblyOriginatorKeyFile><AvDBusInternal>true</AvDBusInternal><NuGetAudit>false</NuGetAudit></PropertyGroup>
+ <ItemGroup><PackageReference Include="Avalonia" Version="12.2.1" PrivateAssets="all" /><ProjectReference Include="Generator/Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" /><Compile Include="upstream/src/Avalonia.FreeDesktop.AtSpi/**/*.cs" /><Compile Include="dbus/src/Avalonia.DBus/**/*.cs" /><Compile Include="Notes/**/*.cs" /><CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="DBusGeneratorMode" /><CompilerVisibleProperty Include="AvDBusInternal" /><CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="DBusNamespace" /></ItemGroup>
+ <ItemGroup><AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute"><_Parameter1>Avalonia.X11, PublicKey=0024000004800000940000000602000000240000525341310004000001000100c1bba1142285fe0419326fb25866ba62c47e6c2b5c1ab0c95b46413fad375471232cb81706932e1cef38781b9ebd39d5100401bacb651c6c5bbf59e571e81b3bc08d2a622004e08b1a6ece82a7e0b9857525c86d2b95fab4bc3dce148558d7f3ae61aa3a234086902aeface87d9dfdd32b9d2fe3c6dd4055b5ab4b104998bd87</_Parameter1></AssemblyAttribute></ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Status.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Proxy" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/org.a11y.Bus.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Proxy" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Socket.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Proxy" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Accessible.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Application.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Component.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Action.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Value.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Event.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Cache.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Image.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Selection.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Text.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/EditableText.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Collection.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/DeviceEventController.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Proxy" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Registry.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Proxy" />
+    <AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Types.xml" />
+  </ItemGroup>
+
+<ItemGroup><AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/Table.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" /><AdditionalFiles Include="upstream/src/Avalonia.FreeDesktop.AtSpi/DBusXml/TableCell.xml" DBusNamespace="Avalonia.FreeDesktop.AtSpi.DBusXml" DBusGeneratorMode="Handler" /></ItemGroup></Project>

@@ -1,0 +1,28 @@
+{
+  "orca_pid": 1631254,
+  "app_pid": 1627781,
+  "engine_activated": true,
+  "object_events": 13,
+  "owned_object_events": 12,
+  "presentation_calls": 2,
+  "owned_presentations": 1,
+  "filtered_presentations": 1,
+  "generated_object_calls": 0,
+  "utterances_recorded": 1,
+  "audio_transport": "disabled",
+  "keyboard_events": 0,
+  "owned_keyboard_events": 0,
+  "filtered_keyboard_events": 0,
+  "diagnostic_rows": 12,
+  "diagnostic_rows_dropped": 0,
+  "diagnostic_errors": 0,
+  "focus_pid": 1627781,
+  "atspi_device_type": null,
+  "keyboard_watcher_ids": [
+    0,
+    0
+  ],
+  "monotonic_ns": 186148035812684,
+  "last_owned_event_type": "object:text-caret-moved",
+  "engine_stopped": true
+}

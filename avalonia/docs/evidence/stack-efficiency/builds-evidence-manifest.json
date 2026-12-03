@@ -1,0 +1,22 @@
+{
+  "builds-summary.json": {
+    "bytes": 182528,
+    "sha256": "1d7da77ff19a4581f38ebd6463f5dfbe5aca460298a562ad6bbe0467e6bafa54"
+  },
+  "builds-summary.md": {
+    "bytes": 3837,
+    "sha256": "f4cc7fa3a093a7601370dca463e6e741888f48f3143f87719c09b9e7b031f40c"
+  },
+  "builds-report.json": {
+    "bytes": 461968,
+    "sha256": "077df88d8cbcc63ec485c85c3579d9f46ea5178e9784a947a1298f2741793d0b"
+  },
+  "builds-raw-logs.tar.gz": {
+    "bytes": 110847,
+    "sha256": "f5dad8d08173cbd0ecd296f39dc4bad8d6af0ec7bf97902ee76fbf295061b40f"
+  },
+  "builds-reproduction-harness.tar.gz": {
+    "bytes": 25591,
+    "sha256": "56c754d9ac20775eb4a5999749660b67054eb1f403b53c020a3fda4d035d924c"
+  }
+}

@@ -15,8 +15,32 @@ namespace OmarchyNotes.Avalonia;
 
 public sealed partial class MainWindow
 {
+    private sealed record EditorIntent(Session Session, long Generation, OmarchyNotes.Avalonia.Editor.EditorSelection Selection);
+    private EditorIntent CaptureEditorIntent()
+    {
+        var session = active ?? throw new InvalidOperationException("Choose a note first.");
+        RequireCommittedComposition(session);
+        return new(session, session.Generation, session.Editor.Model.Selection);
+    }
+    private void ValidateEditorIntent(EditorIntent intent)
+    {
+        RequireCommittedComposition(intent.Session);
+        if (active != intent.Session || intent.Session.Editor.Tag != this || intent.Generation != intent.Session.Generation || intent.Selection != intent.Session.Editor.Model.Selection)
+            throw new InvalidOperationException("The note or selection changed while this dialog was open. Try again in the intended note.");
+    }
+    private static void RequireCommittedComposition(Session session)
+    {
+        if (session.Editor.IsComposing) throw new InvalidOperationException("Finish or cancel text composition before exporting or inserting files.");
+    }
+    internal void RefreshQuotationAvailability()
+    {
+        foreach (var session in sessions.Values.Append(active).OfType<Session>().Distinct()) session.Editor.QuotesEnabled = store.Schema >= 3;
+    }
     private async Task SettingsPage()
     {
+        var previousFocus = FocusManager?.GetFocusedElement() as Control;
+        var previousFocusId = previousFocus == null ? null : AutomationProperties.GetAutomationId(previousFocus);
+        var returnToWriting = active?.Editor.IsKeyboardFocusWithin == true;
         var window = MakeDialog("Settings — Omarchy Notes (Avalonia)"); window.Width = 880; window.Height = 740; window.SizeToContent = SizeToContent.Manual;
         var panel = new StackPanel { Margin = new(28), Spacing = 16 };
         panel.Children.Add(Label("Settings", 30, true));
@@ -33,12 +57,7 @@ public sealed partial class MainWindow
             preferences.Appearance = new[] { "omarchy", "reference", "light" }[Math.Max(appearance.SelectedIndex, 0)];
             preferences.NoteFont = new[] { "serif", "sans", "mono" }[Math.Max(font.SelectedIndex, 0)];
             preferences.NoteSize = (int)(size.Value ?? 19); preferences.SidebarWidth = (int)(sideWidth.Value ?? 248); preferences.ListWidth = (int)(listWidth.Value ?? 352);
-            foreach (var s in sessions.Values.Append(active).Where(s => s != null).Distinct())
-            {
-                s!.Editor.WritingFontSize = preferences.NoteSize;
-                s.Editor.WritingFontFamily = new FontFamily(preferences.NoteFont switch { "sans" => "avares://omarchy-notes-avalonia/Assets/Fonts#Noto Sans", "mono" => "monospace", _ => "avares://omarchy-notes-avalonia/Assets/Fonts#Noto Serif" });
-            }
-            SavePreferences(); RefreshAppearance(); ApplyResponsive();
+            SavePreferences(); ApplyPresentation(); App.CurrentNotes?.RefreshPresentation(this);
             window.Background = palette.Editor; window.Foreground = palette.Text; window.RequestedThemeVariant = RequestedThemeVariant;
             foreach (var label in window.GetVisualDescendants().OfType<TextBlock>()) label.Foreground = palette.Text;
             Run(RefreshFolders); Run(RefreshNotes);
@@ -59,78 +78,109 @@ public sealed partial class MainWindow
         data.Children.Add(Button("Open Library…", () => Run(() => OpenLibrary(window)), "open-library"));
         data.Children.Add(Button("Enable quotations…", () => Run(() => EnableQuotations(window)), "upgrade-quotations"));
         data.Children.Add(Button("Export draft…", () => Run(ExportDraft), "export-recovery"));
+        data.Children.Add(Button("Save draft as a new note", () => Run(SaveDraftCopy), "save-draft-copy"));
         panel.Children.Add(data);
         var path = Label("Library: " + store.Root + "\nConfiguration: " + Profiles.ConfigDirectory, 12); path.TextWrapping = TextWrapping.Wrap; panel.Children.Add(path);
         panel.Children.Add(Button("Done", window.Close));
         window.Content = new ScrollViewer { Content = panel }; await window.ShowDialog(this);
-        void Add(string text, Control control) { var row = new Grid { ColumnDefinitions = new("220,*") }; row.Children.Add(Label(text)); Grid.SetColumn(control, 1); row.Children.Add(control); panel.Children.Add(row); }
+        if (returnToWriting) active?.Editor.FocusWriting();
+        else if (previousFocusId != null) this.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => AutomationProperties.GetAutomationId(c) == previousFocusId)?.Focus();
+        else if (previousFocus?.IsAttachedToVisualTree() == true) previousFocus.Focus();
+        void Add(string text, Control control)
+        {
+            AutomationProperties.SetName(control, text); AutomationProperties.SetAutomationId(control, "setting-" + text.ToLowerInvariant().Replace(' ', '-'));
+            var row = new Grid { ColumnDefinitions = new("220,*") }; row.Children.Add(Label(text)); Grid.SetColumn(control, 1); row.Children.Add(control); panel.Children.Add(row);
+        }
     }
     private async Task<bool> EnableQuotations(Window owner)
     {
         if (store.Schema >= 3) { status.Text = "Quotations are already enabled."; return true; }
-        if (!await SaveAll()) return false;
+        if (!await SaveEveryWindow()) return false;
         var result = await Choice("Enable quotations?", "This upgrades the copied library to schema 3. First choose a new backup folder. The verified backup remains compatible with the previous schema and excludes any later edits.", ["Cancel", "Choose backup and upgrade"]);
         if (result != "Choose backup and upgrade") return false;
         var destination = await NewDirectory(owner, "Back up before enabling quotations"); if (destination == null) return false;
         await WithProgress(owner, "Enabling quotations", () => store.UpgradeForQuotes(destination));
-        foreach (var session in sessions.Values.Append(active).Where(s => s != null).Distinct()) session!.Editor.QuotesEnabled = true;
+        RefreshQuotationAvailability(); App.CurrentNotes?.RefreshQuotationAvailability(this);
         status.Text = "Quotations enabled. Pre-upgrade backup: " + destination; return true;
     }
     private async Task InsertAsset(bool image)
     {
-        if (active == null) return;
+        var session = active;
+        if (session == null) return;
+        var initialIntent = CaptureEditorIntent();
         var paths = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = image ? "Insert images" : "Attach files", AllowMultiple = true });
+        ValidateEditorIntent(initialIntent);
         foreach (var path in paths)
         {
             var local = path.TryGetLocalPath() ?? throw new IOException("Choose a local file.");
             // Commit an empty Quick Note only when the user has actually chosen content.
-            if (active.Note == null) { active.Dirty = true; if (!await SaveAll()) return; }
-            var note = active.Note!;
+            if (session.Note == null) { session.Dirty = true; if (!await SaveAll()) return; }
+            if (active != session) throw new InvalidOperationException("The selected note changed. Choose the files again in the intended note.");
+            var intent = CaptureEditorIntent(); var note = session.Note!;
             var span = await Task.Run(() => store.ImportAsset(note.Id, local, image));
-            active.Editor.InsertSpan(span);
+            ValidateEditorIntent(intent); session.Editor.InsertSpan(span);
         }
     }
     private async Task LinkDialog()
     {
         if (active == null) return;
-        var href = await Prompt("Insert link", "Use https://, http://, mailto: or note://NOTE-ID", active.Editor.SelectedLink ?? "https://");
+        var intent = CaptureEditorIntent();
+        var href = await Prompt("Insert link", "Use https://, http://, mailto: or note://NOTE-ID", intent.Session.Editor.SelectedLink ?? "https://");
         if (href == null) return;
-        ValidateLink(href); active.Editor.InsertLink(href); active.Editor.FocusWriting();
+        ValidateEditorIntent(intent); ValidateLink(href); intent.Session.Editor.InsertLink(href); intent.Session.Editor.FocusWriting();
     }
     private async Task TableTools()
     {
         if (active == null) return;
-        if (active.Editor.TableContext == null)
+        var intent = CaptureEditorIntent(); var editor = intent.Session.Editor;
+        if (editor.TableContext == null)
         {
             var window = MakeDialog("Insert table"); var panel = new StackPanel { Margin = new(24), Spacing = 14 };
             var rows = new NumericUpDown { Minimum = 1, Maximum = 1000, Value = 3 }; var columns = new NumericUpDown { Minimum = 1, Maximum = 64, Value = 3 };
             panel.Children.Add(Label("Insert table", 24, true)); panel.Children.Add(Label("Rows")); panel.Children.Add(rows); panel.Children.Add(Label("Columns")); panel.Children.Add(columns);
             var buttons = Row(); buttons.Children.Add(Button("Cancel", window.Close)); buttons.Children.Add(Button("Insert", () => window.Close(true))); panel.Children.Add(buttons); window.Content = panel;
-            if (await window.ShowDialog<bool>(this)) active.Editor.InsertTable((int)(rows.Value ?? 3), (int)(columns.Value ?? 3));
+            if (await window.ShowDialog<bool>(this)) { ValidateEditorIntent(intent); editor.InsertTable((int)(rows.Value ?? 3), (int)(columns.Value ?? 3)); }
             return;
         }
-        var chosen = await Choice("Table options", $"Row {active.Editor.TableContext.Row + 1}, column {active.Editor.TableContext.Column + 1}", ["Cancel", "Row below", "Column right", "Row above", "Column left", "Delete row", "Delete column", "Split merged cell", "Remove table"]);
+        var chosen = await Choice("Table options", $"Row {editor.TableContext.Row + 1}, column {editor.TableContext.Column + 1}", ["Cancel", "Row below", "Column right", "Row above", "Column left", "Delete row", "Delete column", "Split merged cell", "Remove table"]);
         var action = chosen switch { "Row below" => "row-after", "Column right" => "column-after", "Row above" => "row-before", "Column left" => "column-before", "Delete row" => "row-delete", "Delete column" => "column-delete", "Split merged cell" => "split-cell", "Remove table" => "remove", _ => null };
-        if (action != null) active.Editor.TableAction(action);
+        if (action != null) { ValidateEditorIntent(intent); editor.TableAction(action); }
     }
     private async Task NoteLinkDialog()
     {
         if (active == null) return;
+        var intent = CaptureEditorIntent();
         var window = MakeDialog("Link to a note"); window.Height = 520; window.SizeToContent = SizeToContent.Manual;
         var panel = new DockPanel { Margin = new(22) }; var field = new TextBox { PlaceholderText = "Search notes", Margin = new(0, 0, 0, 14) }; DockPanel.SetDock(field, Dock.Top); panel.Children.Add(field);
-        var list = new ListBox(); list.ItemTemplate = new global::Avalonia.Controls.Templates.FuncDataTemplate<Note>((n, _) => Label(n?.Title ?? "Untitled note"));
-        var actions = Row(); actions.Children.Add(Button("Cancel", window.Close)); actions.Children.Add(Button("Insert link", () => window.Close(list.SelectedItem as Note))); DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions); panel.Children.Add(list); window.Content = panel;
-        var version = 0;
+        var list = new ListBox(); list.ItemTemplate = new global::Avalonia.Controls.Templates.FuncDataTemplate<NoteSummary>((n, _) => Label(n?.Title ?? "Untitled note"));
+        var actions = Row(); actions.Children.Add(Button("Cancel", window.Close)); actions.Children.Add(Button("Insert link", () => window.Close(list.SelectedItem as NoteSummary))); DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions); panel.Children.Add(list); window.Content = panel;
+        var version = 0; int desired = 200; var queryGate = new SemaphoreSlim(1, 1);
+        Button more = null!; more = Button("Show more notes", () => { desired = checked(desired + 200); Run(Search); }, "more-note-links"); actions.Children.Add(more);
         async Task Search()
         {
-            var token = ++version; var query = field.Text ?? "";
-            var results = await Task.Run(() => store.ListNotes(query));
-            if (token == version) { list.ItemsSource = results.Where(n => n.Id != active.Note?.Id).ToArray(); list.SelectedIndex = 0; }
+            var token = ++version; var query = field.Text ?? ""; var limit = desired;
+            var selected = (list.SelectedItem as NoteSummary)?.Id;
+            var results = new List<NoteSummary>(); bool hasMore = false;
+            await queryGate.WaitAsync();
+            try
+            {
+                if (token != version) return;
+                for (int offset = 0; offset < limit; offset += 200)
+                {
+                    int pageOffset = offset; var page = await Task.Run(() => store.QueryLinkTargets(query, Math.Min(200, limit - pageOffset), pageOffset));
+                    if (token != version) return;
+                    results.AddRange(page.Rows.Where(n => n.Id != intent.Session.Note?.Id)); hasMore = page.HasMore;
+                    if (!hasMore) break;
+                }
+            }
+            finally { queryGate.Release(); }
+            if (token == version && query == (field.Text ?? "")) { list.ItemsSource = results; list.SelectedItem = results.FirstOrDefault(n => n.Id == selected) ?? results.FirstOrDefault(); more.IsVisible = hasMore; }
         }
-        field.TextChanged += async (_, _) => await Search();
-        window.Opened += async (_, _) => { field.Focus(); await Search(); };
-        list.DoubleTapped += (_, _) => window.Close(list.SelectedItem as Note);
-        var chosen = await window.ShowDialog<Note?>(this); if (chosen != null) active.Editor.InsertLink("note://" + chosen.Id, chosen.Title);
+        field.TextChanged += (_, _) => { desired = 200; Run(Search); };
+        window.Opened += (_, _) => { field.Focus(); Run(Search); };
+        window.Closed += (_, _) => ++version;
+        list.DoubleTapped += (_, _) => window.Close(list.SelectedItem as NoteSummary);
+        var chosen = await window.ShowDialog<NoteSummary?>(this); if (chosen != null) { ValidateEditorIntent(intent); intent.Session.Editor.InsertLink("note://" + chosen.Id, chosen.Title); }
     }
     private async Task SaveSelectedMedia()
     {
@@ -141,42 +191,59 @@ public sealed partial class MainWindow
         var window = MakeDialog("Save a copy of a file"); var panel = new StackPanel { Margin = new(24), Spacing = 14 }; panel.Children.Add(Label("Save a copy", 24, true)); panel.Children.Add(picker); panel.Children.Add(Button("Choose destination", () => window.Close(true))); window.Content = panel;
         if (!await window.ShowDialog<bool>(this)) return;
         var span = media[Math.Max(picker.SelectedIndex, 0)]; var hash = span["image"]?.GetValue<string>(); var id = span["attachment"]?.GetValue<string>();
-        var source = await Task.Run(() => hash != null ? store.AssetPath(hash) : store.AttachmentPath(id!));
         var name = hash != null ? "Image.png" : (await Task.Run(() => store.AttachmentInfo(id!)))["name"]!.GetValue<string>();
         var target = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Save a copy", SuggestedFileName = name });
         if (target?.TryGetLocalPath() is not { } path) return;
-        await Task.Run(() => { using var input = File.OpenRead(source); using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None); input.CopyTo(output); output.Flush(true); });
+        await WithProgress(this, "Saving a verified file copy", () =>
+        {
+            var source = hash != null ? store.AssetPath(hash) : store.AttachmentPath(id!);
+            var digest = hash ?? store.AttachmentInfo(id!)["hash"]!.GetValue<string>();
+            FilePublication.CopyNew(source, path, digest);
+        });
         status.Text = "Saved a copy: " + path;
     }
     private async Task FindDialog()
     {
         if (active == null) return;
-        var find = await Prompt("Find in note", "Text to find"); if (find != null) active.Editor.Find(find);
+        var intent = CaptureEditorIntent();
+        var find = await Prompt("Find in note", "Text to find"); if (find != null) { ValidateEditorIntent(intent); intent.Session.Editor.Find(find); }
     }
     private async Task EditorTools()
     {
         if (active == null) return;
+        var intent = CaptureEditorIntent(); var editor = intent.Session.Editor;
         var choice = await Choice("Writing tools", "Format the selection or current block.", ["Cancel", "Strikethrough", "Highlight", "Monospace", "Quotation", "Checklist", "Related notes", "Delete note"]);
-        if (choice == "Strikethrough") active.Editor.ToggleMark("strikethrough");
-        if (choice == "Highlight") active.Editor.ToggleMark("highlight");
-        if (choice == "Monospace") active.Editor.ToggleMark("code");
-        if (choice == "Quotation") active.Editor.SetBlockKind("quote");
-        if (choice == "Checklist") active.Editor.SetBlockKind("check");
+        if (choice == null || choice == "Cancel") return;
+        ValidateEditorIntent(intent);
+        if (choice == "Strikethrough") editor.ToggleMark("strikethrough");
+        if (choice == "Highlight") editor.ToggleMark("highlight");
+        if (choice == "Monospace") editor.ToggleMark("code");
+        if (choice == "Quotation") editor.SetBlockKind("quote");
+        if (choice == "Checklist") editor.SetBlockKind("check");
         if (choice == "Related notes") await RelatedNotes();
-        if (choice == "Delete note" && active.Note != null) await DeleteNote(active.Note);
+        if (choice == "Delete note" && intent.Session.Note != null) await DeleteNote(intent.Session.Note);
     }
     private async Task RelatedNotes()
     {
         if (active == null) return;
-        var ids = RichDocument.Leaves(active.Editor.Document).SelectMany(b => (b["spans"] as JsonArray ?? []).OfType<JsonObject>()).Select(s => s["href"]?.GetValue<string>()).Where(h => h?.StartsWith("note://", StringComparison.Ordinal) == true).Select(h => h![7..]).Distinct().ToArray();
-        if (ids.Length == 0) { await Choice("Related notes", "This note has no explicit links to other notes.", ["Back"]); return; }
-        var window = MakeDialog("Related notes"); var panel = new StackPanel { Margin = new(24), Spacing = 8 }; panel.Children.Add(Label("Related notes", 25, true));
-        foreach (var id in ids)
+        var intent = CaptureEditorIntent();
+        var targets = RichDocument.Leaves(intent.Session.Editor.Document).SelectMany(b => (b["spans"] as JsonArray ?? []).OfType<JsonObject>())
+            .Where(s => s["text"] != null && s["href"]?.GetValue<string>() is { } href && href.StartsWith("note://", StringComparison.Ordinal))
+            .Select(s => (Id: s["href"]!.GetValue<string>()[7..], Label: s["text"]!.GetValue<string>())).Where(v => v.Id != intent.Session.Note?.Id).DistinctBy(v => v.Id).ToArray();
+        if (targets.Length == 0) { await NoteLinkDialog(); return; }
+        var window = MakeDialog("Related notes"); window.Height = 520; window.SizeToContent = SizeToContent.Manual;
+        var panel = new StackPanel { Margin = new(24), Spacing = 8 }; panel.Children.Add(Label("Related notes", 25, true));
+        foreach (var target in targets)
         {
-            var note = await Task.Run(() => store.GetNote(id));
-            panel.Children.Add(Button(note?.Title ?? "Unavailable note", () => { window.Close(); Run(() => OpenNote(id)); }));
+            var note = await Task.Run(() => store.GetNote(target.Id));
+            bool missing = note == null || note.DeletedAt != null;
+            var text = missing ? (string.IsNullOrWhiteSpace(target.Label) ? "Unavailable note" : target.Label) + " · Unavailable — edit link" : note!.Title;
+            panel.Children.Add(Button(text, () =>
+            {
+                window.Close(); Run(async () => { ValidateEditorIntent(intent); if (missing) await RepairRelatedLink(target.Id, intent); else await FollowNoteLink(target.Id); });
+            }, "related-note-" + target.Id));
         }
-        window.Content = panel; await window.ShowDialog(this);
+        ValidateEditorIntent(intent); window.Content = new ScrollViewer { Content = panel }; await window.ShowDialog(this);
     }
     public static Uri ValidateLink(string href)
     {
@@ -189,7 +256,7 @@ public sealed partial class MainWindow
     private Task ActivateLink(string href)
     {
         var uri = ValidateLink(href);
-        if (uri.Scheme == "note") return OpenNote(href[7..]);
+        if (uri.Scheme == "note") return FollowNoteLink(href[7..]);
         Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); return Task.CompletedTask;
     }
     private Task OpenExternalFile(string path)
@@ -199,9 +266,12 @@ public sealed partial class MainWindow
     }
     private async Task ExportSelected(string format, Window? owner = null)
     {
-        if (active == null) return;
+        var session = active;
+        if (session == null) return;
+        RequireCommittedComposition(session);
         owner ??= this;
-        var snapshot = RichDocument.Clone(active.Editor.Document);
+        var snapshot = RichDocument.Clone(session.Editor.Document);
+        var note = session.Note is { } existing ? existing with { Body = snapshot } : new Note(Guid.NewGuid().ToString(), null, snapshot, 0, 0, 0, false);
         var paper = "a4";
         if (format == "pdf")
         {
@@ -211,18 +281,16 @@ public sealed partial class MainWindow
         }
         var target = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Export note", SuggestedFileName = SafeFilename(RichDocument.Title(snapshot)) + "." + format, DefaultExtension = format, FileTypeChoices = [new FilePickerFileType(format.ToUpperInvariant()) { Patterns = ["*." + format] }] });
         var path = target?.TryGetLocalPath(); if (path == null) return;
-        var note = active.Note is { } existing ? existing with { Body = snapshot } : new Note(Guid.NewGuid().ToString(), null, snapshot, 0, 0, 0, false);
         await WithProgress(owner, "Exporting note", () => DocumentExchange.ExportNote(store, note, path, format, paper)); status.Text = "Exported note: " + path;
         if (format == "pdf" && await Choice("PDF exported", path, ["Done", "Open PDF"]) == "Open PDF") await OpenExternalFile(path);
     }
     private async Task ExportDraft()
     {
-        if (active == null) return;
-        var snapshot = RichDocument.Clone(active.Editor.Document);
-        var path = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Export recovery draft", SuggestedFileName = "Recovery-" + SafeFilename(RichDocument.Title(snapshot)) + ".json" });
-        if (path?.TryGetLocalPath() is not { } local) return;
-        await Task.Run(() => { using var file = new FileStream(local, FileMode.CreateNew, FileAccess.Write, FileShare.None); using var writer = new StreamWriter(file, leaveOpen: true); writer.Write(snapshot.ToJsonString()); writer.Flush(); file.Flush(true); });
-        status.Text = "Recovery draft exported. The save error is still visible until storage succeeds.";
+        var drafts = CaptureRecoveryDrafts(); if (drafts.Length == 0) return;
+        var destination = await NewDirectory(this, "Export recovery bundle"); if (destination == null) return;
+        await WithProgress(this, "Exporting recovery bodies and files", () => store.ExportRecovery(drafts.Select(d => d.Note), destination));
+        foreach (var draft in drafts) draft.Owner.recoveredDrafts[draft.Session] = draft.Generation;
+        status.Text = "Verified recovery bundle exported: " + destination + ". Newer changes still need saving or another export.";
     }
     private async Task ImportFiles(Window owner, bool directory)
     {
@@ -290,6 +358,8 @@ public sealed partial class MainWindow
         var selected = await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Open a separate library" });
         if (selected.FirstOrDefault()?.TryGetLocalPath() is not { } raw) return;
         var path = Profiles.SafeLibrary(raw);
+        if (path == store.Root) { status.Text = "This library is already open in this application."; return; }
+        await WithProgress(owner, "Validating existing library", () => LibraryStore.InspectLibrary(path));
         var executable = Environment.ProcessPath ?? throw new IOException("Could not locate app executable.");
         var info = new ProcessStartInfo(executable) { UseShellExecute = false };
         if (Path.GetFileNameWithoutExtension(executable) == "dotnet") info.ArgumentList.Add(typeof(Program).Assembly.Location);

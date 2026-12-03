@@ -1,0 +1,94 @@
+{
+  "status": "passed",
+  "all_listed_owned_pids_exited": [
+    854097,
+    854098,
+    854130,
+    854135,
+    854136,
+    854137,
+    860420,
+    863264,
+    863287,
+    863310,
+    900848,
+    943573,
+    945403,
+    958059,
+    958105,
+    1002744,
+    1024883,
+    1036442,
+    1163909,
+    1168286,
+    1176346
+  ],
+  "private_scratch_removed": true,
+  "synthetic_library_snapshots": [
+    {
+      "library": "avalonia-source",
+      "notes": 3,
+      "database_sha256": "f2aadffc573bd28ef37fd80eb338be26183a43085d9e8a0916ae19b25211d008"
+    },
+    {
+      "library": "avalonia-target",
+      "notes": 1,
+      "database_sha256": "c6ccedfffb7fe9590d07e3d79450779b668b0dac6b5417a6c467e30396e1d21e"
+    },
+    {
+      "library": "large-paragraph",
+      "notes": 1,
+      "database_sha256": "d434195ec52043307b29bce333732ca9f9ce5f8a5c69eed39bcfaf7b20b7976c"
+    },
+    {
+      "library": "rust-source",
+      "notes": 1,
+      "database_sha256": "2da5a8d9a2c615d1bd344e75547923219999eccc620814f7d2f853fef22cd83e"
+    },
+    {
+      "library": "rust-target",
+      "notes": 1,
+      "database_sha256": "b0222aa45e24bdb1c0e17f1bc30507846ac25d8d1196b595311607974e527adc"
+    },
+    {
+      "library": "rust-target-rich",
+      "notes": 1,
+      "database_sha256": "b68fef3e6c066ec8dd04212aaead89f180bbfccdb2b9d5b5687e64b46ddbf376"
+    }
+  ],
+  "installed_rust_sha256": "7ccc40b5786e58689562870b842c5ae418f0d50e6a2ddc4f0e7b8f6efa6c2c0a",
+  "rust_root_target_absent": true,
+  "tracked_changes_outside_avalonia": [],
+  "final_driver_cleanup": {
+    "pid": 1176346,
+    "exit_code": -15
+  },
+  "session_cleanup": [
+    {
+      "name": "private-dbus",
+      "pid": 854097,
+      "exit_code": 0
+    },
+    {
+      "name": "nested-hyprland",
+      "pid": 854098,
+      "exit_code": 0
+    },
+    {
+      "name": "private-atspi-registry",
+      "pid": 854135,
+      "exit_code": -15
+    },
+    {
+      "name": "private-cua-driver",
+      "pid": 854136,
+      "exit_code": -15
+    },
+    {
+      "name": "private-cua-x11-driver",
+      "pid": 854137,
+      "exit_code": -15
+    }
+  ],
+  "note": "No commit or push requested for this task; unrelated pre-existing mortgage course plan remains untouched."
+}

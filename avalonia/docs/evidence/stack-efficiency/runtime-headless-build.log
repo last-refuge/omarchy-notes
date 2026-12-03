@@ -1,0 +1,19 @@
+  Determining projects to restore...
+  Restored /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/src/OmarchyNotes.Core/OmarchyNotes.Core.csproj (in 74 ms).
+  Restored /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/vendor/atspi/Generator/Generator.csproj (in 74 ms).
+  Restored /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/vendor/atspi/AtSpi.csproj (in 119 ms).
+  Restored /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/src/OmarchyNotes.Exchange/OmarchyNotes.Exchange.csproj (in 121 ms).
+  Restored /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/src/OmarchyNotes.Avalonia/OmarchyNotes.Avalonia.csproj (in 121 ms).
+  Restored /home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/headless-project/RuntimeChecks.csproj (in 121 ms).
+  OmarchyNotes.Core -> /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/src/OmarchyNotes.Core/bin/Release/net10.0/OmarchyNotes.Core.dll
+  OmarchyNotes.Exchange -> /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/src/OmarchyNotes.Exchange/bin/Release/net10.0/OmarchyNotes.Exchange.dll
+  Generator -> /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/vendor/atspi/Generator/bin/Release/net10.0/OmarchyNotes.DBus.Generator.dll
+  AtSpi -> /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/vendor/atspi/bin/Release/net10.0/Avalonia.FreeDesktop.AtSpi.dll
+  OmarchyNotes.Avalonia -> /home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source/src/OmarchyNotes.Avalonia/bin/Release/net10.0/omarchy-notes-avalonia.dll
+  RuntimeChecks -> /home/jason/coding/omarchy-notes/avalonia/artifacts/stack-runtime-efficiency/headless-project/bin/Release/net10.0/RuntimeChecks.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.67

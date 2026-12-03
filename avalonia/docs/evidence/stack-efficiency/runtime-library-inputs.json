@@ -1,0 +1,28 @@
+{
+  "rust_source": "/home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/rust-source",
+  "csharp_source": "/home/jason/coding/omarchy-notes/avalonia/benchmarks/runs/20261203-current-efficiency/csharp-source",
+  "fixtures": {
+    "typical.json": {
+      "bytes": 3953,
+      "sha256": "6e1891b145ff457f01ae03561101b14bc534271503719fd8e8f80a0ce54f1c1e"
+    },
+    "medium.json": {
+      "bytes": 262023,
+      "sha256": "7c9cf0c48d329132310918b527fa2a68f15da6fe255fdc8cb49005cafdd44e7e"
+    },
+    "large.json": {
+      "bytes": 811983,
+      "sha256": "23eeade07a49f429d80a3950e0d0a186057c403be9c9605b1cbbd04c31fe2495"
+    },
+    "native-libraries.json": {
+      "bytes": 817,
+      "sha256": "df4ae0ef6c26dbcca98e0a3b657117f2e626f13421795b29cccebc10ed8f11d3"
+    }
+  },
+  "database": {
+    "sha256": "553c8728c0be231ddb2d2cbb31559be3de052cb2d89fc388ac2f5726bb96cd06",
+    "notes": 10000,
+    "sqlite_seed_version": "3.54.1"
+  },
+  "timing_scope": "Production APIs in an external probe, not GUI input/render or cold process launch. Wall Stopwatch/Instant per operation; store construction includes integrity/document validation. Sequential fresh processes, matched seeded SQLite bytes and documents. C# normal tiered JIT/runtime settings retained. Warmup operations are disclosed separately."
+}

@@ -4,6 +4,7 @@ using global::Avalonia;
 using global::Avalonia.Automation;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
+using global::Avalonia.Controls.Presenters;
 using global::Avalonia.Controls.Templates;
 using global::Avalonia.Input;
 using global::Avalonia.Input.Platform;
@@ -22,7 +23,7 @@ namespace OmarchyNotes.Avalonia.Editor;
 /// Rich block editor with native editable text peers in paragraphs and table cells.
 /// JSON remains structured; native committed text is spliced into formatting runs.
 /// </summary>
-public sealed class RichNoteEditor : UserControl, IDisposable
+public sealed partial class RichNoteEditor : UserControl, IDisposable
 {
     private const string ClipboardFormat = "application/x-omarchy-notes-fragment+json";
     private const string LegacyClipboardFormat = "application/x-omarchy-notes-document+json";
@@ -30,7 +31,53 @@ public sealed class RichNoteEditor : UserControl, IDisposable
     private static readonly DataFormat<byte[]> LegacyClipboardData = DataFormat.CreateBytesPlatformFormat(LegacyClipboardFormat);
     private static readonly DataFormat<byte[]> HtmlClipboardData = DataFormat.CreateBytesPlatformFormat("text/html");
     private sealed record BlockView(int Index, int Ordinal);
-    private readonly ItemsControl _blocks = new();
+    private sealed record ParagraphReuse(RichLeafTextBox Box, Action<JsonObject> Bind);
+    private static readonly Color LightSelectionColor = Color.Parse("#E8D7AA"), DarkSelectionColor = Color.Parse("#67593C"),
+        LightCaretColor = Color.Parse("#805F22"), DarkCaretColor = Color.Parse("#C7AC6F");
+    private sealed class BlockTemplate(RichNoteEditor editor) : IRecyclingDataTemplate
+    {
+        public bool Match(object? data) => data is BlockView;
+        public Control? Build(object? data) => Build(data, null);
+        public Control? Build(object? data, Control? existing)
+        {
+            if (data is not BlockView item || Blocks(editor.Model.CurrentDocument)[item.Index] is not JsonObject block) return null;
+            if (CanRecycleParagraph(block) && existing is Border { Child: StackPanel { Tag: ParagraphReuse reuse } } &&
+                !reuse.Box.AutomationPeerCreated && !reuse.Box.IsComposing && !ReferenceEquals(editor._compositionBox, reuse.Box) && !reuse.Box.IsKeyboardFocusWithin && reuse.Box.ContextMenu?.IsOpen != true)
+            { reuse.Bind(block); return existing; }
+            return new Border { Margin = new Thickness(0, 0, 0, 8), Child = String(block, "type") == "table" ? editor.BuildTable(block) : editor.BuildParagraph(block, item.Ordinal) };
+        }
+    }
+    private static bool CanRecycleParagraph(JsonObject block) => String(block, "type") == "paragraph" &&
+        (block["spans"] as JsonArray ?? []).OfType<JsonObject>().All(span => span.ContainsKey("text") && String(span, "href").Length == 0);
+    private sealed class BlockContainer : Decorator { }
+    private sealed class BlockItemsControl : ItemsControl
+    {
+        protected override Type StyleKeyOverride => typeof(ItemsControl);
+        protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
+        { recycleKey = typeof(BlockContainer); return true; }
+        protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new BlockContainer();
+        protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+        {
+            if (container is BlockContainer block && ItemTemplate is IRecyclingDataTemplate template)
+            {
+                block.Child = template.Build(item, block.Child);
+                block.DataContext = item;
+            }
+            else base.PrepareContainerForItemOverride(container, item, index);
+        }
+        protected override void ClearContainerForItemOverride(Control container)
+        {
+            // Keep the bounded pooled container's visual for the next binding.
+            if (container is not BlockContainer) base.ClearContainerForItemOverride(container);
+        }
+        protected override void OnGotFocus(FocusChangedEventArgs e)
+        {
+            base.OnGotFocus(e);
+            if (e.Source is Visual visual && visual.FindAncestorOfType<BlockContainer>() is { } container)
+                KeyboardNavigation.SetTabOnceActiveElement(this, container);
+        }
+    }
+    private readonly ItemsControl _blocks = new BlockItemsControl();
     private readonly Dictionary<string, int> _topLevelIndex = new(StringComparer.Ordinal);
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, Margin = new Thickness(4) };
     private readonly ScrollViewer _scroll;
@@ -101,11 +148,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         Focusable = false;
         AutomationProperties.SetName(this, "Rich note document");
         _blocks.ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel { CacheLength = .5 });
-        _blocks.ItemTemplate = new FuncDataTemplate<BlockView>((item, _) =>
-        {
-            if (item is null || Blocks(Model.CurrentDocument)[item.Index] is not JsonObject block) return null;
-            return new Border { Margin = new Thickness(0, 0, 0, 8), Child = String(block, "type") == "table" ? BuildTable(block) : BuildParagraph(block, item.Ordinal) };
-        });
+        _blocks.ItemTemplate = new BlockTemplate(this);
         _scroll = new ScrollViewer { Content = _blocks, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var layout = new DockPanel(); DockPanel.SetDock(_status, Dock.Bottom); layout.Children.Add(_status); layout.Children.Add(_scroll); Content = layout;
         Model.Changed += OnDocumentChanged;
@@ -176,7 +219,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
     private Control BuildTable(JsonObject table)
     {
         var rows = Number(table, "rows"); var columns = Number(table, "columns");
-        var grid = new Grid { Margin = new Thickness(0, 6), HorizontalAlignment = HorizontalAlignment.Stretch };
+        var grid = new EditorAutomationTable(rows, columns) { Margin = new Thickness(0, 6), HorizontalAlignment = HorizontalAlignment.Stretch };
         for (var y = 0; y < rows; y++) grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         for (var x = 0; x < columns; x++) grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
         AutomationProperties.SetName(grid, $"Table with {rows} rows and {columns} columns");
@@ -185,7 +228,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
             var body = new StackPanel { Spacing = 4 };
             foreach (var child in BuildBlocks(cell["blocks"] as JsonArray ?? [])) body.Children.Add(child);
             var row = Number(cell, "row"); var col = Number(cell, "col");
-            var border = new Border { BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Color.Parse("#716F68")), Padding = new Thickness(6), Child = body,
+            var border = new EditorAutomationCell(grid, row, col, Number(cell, "rowSpan", 1), Number(cell, "colSpan", 1), rowHeader: col < Number(table, "headerColumns"), columnHeader: row < Number(table, "headerRows")) { BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Color.Parse("#716F68")), Padding = new Thickness(6), Child = body,
                 Background = row < Number(table, "headerRows") || col < Number(table, "headerColumns") ? EditorPalette.Header(Foreground) : Brushes.Transparent };
             Grid.SetRow(border, row); Grid.SetColumn(border, col); Grid.SetRowSpan(border, Number(cell, "rowSpan", 1)); Grid.SetColumnSpan(border, Number(cell, "colSpan", 1));
             AutomationProperties.SetName(border, $"Row {row + 1}, column {col + 1}, spans {Number(cell, "rowSpan", 1)} rows and {Number(cell, "colSpan", 1)} columns");
@@ -205,11 +248,17 @@ public sealed class RichNoteEditor : UserControl, IDisposable
             SelectionBrush = new SolidColorBrush(Color.Parse(EditorPalette.DarkInk(Foreground) ? "#E8D7AA" : "#67593C")), CaretBrush = new SolidColorBrush(Color.Parse(EditorPalette.DarkInk(Foreground) ? "#805F22" : "#C7AC6F")),
         };
         _views[id] = box;
-        box.AttachedToVisualTree += (_, _) => { _views[id] = box; SynchronizeSelection(); };
+        box.AttachedToVisualTree += (_, _) => { _views[id] = box; SynchronizeSelection(box, id); };
         box.DetachedFromVisualTree += (_, _) => { if (_views.TryGetValue(id, out var existing) && ReferenceEquals(existing, box)) _views.Remove(id); };
         AutomationProperties.SetName(box, type switch { "heading" => $"Heading level {Number(block, "level")}", "quote" => "Quotation", "list" => list == "check" ? "Checklist item text" : "List item", _ => "Note paragraph" });
         AutomationProperties.SetAutomationId(box, "note-block-" + id);
-        box.GotFocus += (_, _) => { _focusedId = id; NativeSelection(box, id); };
+        box.GotFocus += (_, _) =>
+        {
+            _focusedId = id;
+            if (_topLevelIndex.TryGetValue(id, out var index) && _blocks.ContainerFromIndex(index) is { } container)
+                KeyboardNavigation.SetTabOnceActiveElement(_blocks, container);
+            NativeSelection(box, id);
+        };
         box.PropertyChanged += (_, change) =>
         {
             if (change.Property == TextBox.SelectionStartProperty || change.Property == TextBox.SelectionEndProperty || change.Property == TextBox.CaretIndexProperty) NativeSelection(box, id);
@@ -229,17 +278,46 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         {
             if (!e.GetCurrentPoint(box).Properties.IsLeftButtonPressed || box.IsComposing) return;
             _verticalGoalX = null;
+            _retainReadingUntilEdit = false;
             var at = box.RichPresenter is { } presenter ? presenter.TextLayout.HitTestPoint(e.GetPosition(presenter)).TextPosition : 0;
-            _pointerAnchor = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? Model.Selection.Anchor : new EditorPosition(id, RichEditorModel.Clip(box.Text ?? "", at));
+            var position = new EditorPosition(id, RichEditorModel.Clip(box.Text ?? "", at));
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                var offset = 0;
+                foreach (var span in (Model.Block(id)["spans"] as JsonArray ?? []).OfType<JsonObject>())
+                {
+                    var end = offset + SpanText(span).Length;
+                    // A pointer at a link's exclusive end hits the following
+                    // text; caret link-editing rules intentionally differ.
+                    if (span.ContainsKey("text") && position.Offset >= offset && position.Offset < end && String(span, "href") is { Length: > 0 } href)
+                    { _pointerAnchor = null; _pointerBlock = null; e.Handled = true; LinkActivated?.Invoke(href); return; }
+                    offset = end;
+                }
+            }
+            _pointerAnchor = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? Model.Selection.Anchor : position;
             _pointerBlock = id; _pointerCrossed = false;
+            if (e.ClickCount == 1 && e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                // The native leaf knows only its local selection. Preserve the
+                // document anchor when extending into a different paragraph.
+                e.Handled = true; _pointerCrossed = true; e.Pointer.Capture(box);
+                Model.Select(_pointerAnchor.Value, position); FocusSelection();
+            }
         }, RoutingStrategies.Tunnel);
         box.PastingFromClipboard += (_, e) => { e.Handled = true; _ = PasteAsync(); };
         box.CopyingToClipboard += (_, e) => { e.Handled = true; _ = CopyAsync(); };
         box.CuttingToClipboard += (_, e) => { e.Handled = true; _ = CutAsync(); };
-        var menu = new ContextMenu();
-        foreach (var (name, run) in new (string, Action)[] { ("Undo", Undo), ("Redo", Redo), ("Cut", () => _ = CutAsync()), ("Copy", () => _ = CopyAsync()), ("Paste", () => _ = PasteAsync()), ("Bold", () => ToggleMark("bold")), ("Italic", () => ToggleMark("italic")), ("Insert link…", () => LinkRequested?.Invoke()), ("Find…", () => FindRequested?.Invoke()) })
-        { var item = new MenuItem { Header = name }; item.Click += (_, _) => run(); menu.Items.Add(item); }
-        box.ContextMenu = menu;
+        // Menus are needed only when requested. Eager per-leaf menu creation
+        // otherwise adds hundreds of controls to each viewport realization.
+        box.ContextRequested += (_, request) =>
+        {
+            if (box.ContextMenu is { } existing) { existing.Open(box); request.Handled = true; return; }
+            var menu = new ContextMenu();
+            foreach (var (name, run) in new (string, Action)[] { ("Undo", Undo), ("Redo", Redo), ("Cut", () => _ = CutAsync()), ("Copy", () => _ = CopyAsync()), ("Paste", () => _ = PasteAsync()), ("Bold", () => ToggleMark("bold")), ("Italic", () => ToggleMark("italic")), ("Insert link…", () => LinkRequested?.Invoke()), ("Find…", () => FindRequested?.Invoke()) })
+            { var item = new MenuItem { Header = name }; item.Click += (_, _) => run(); menu.Items.Add(item); }
+            box.ContextMenu = menu;
+            menu.Open(box); request.Handled = true;
+        };
         var content = new StackPanel { Spacing = 3 }; content.Children.Add(box);
         foreach (var span in (block["spans"] as JsonArray ?? []).OfType<JsonObject>())
         {
@@ -250,6 +328,28 @@ public sealed class RichNoteEditor : UserControl, IDisposable
                 AutomationProperties.SetName(link, "Open link " + String(span, "text")); link.Click += (_, _) => LinkActivated?.Invoke(href); content.Children.Add(link);
             }
         }
+        if (CanRecycleParagraph(block)) content.Tag = new ParagraphReuse(box, fresh =>
+        {
+            var previousId = id;
+            if (_views.TryGetValue(previousId, out var previous) && ReferenceEquals(previous, box)) _views.Remove(previousId);
+            var synchronizing = _synchronizing; _synchronizing = true;
+            try
+            {
+                id = String(fresh, "id");
+                AutomationProperties.SetAutomationId(box, "note-block-" + id);
+                box.CaretIndex = 0; box.Text = EditorDocument.Text(fresh); box.AutomationRebound();
+                box.FontFamily = _writingFont; box.FontSize = _writingSize;
+                var foreground = Foreground ?? new SolidColorBrush(Color.Parse("#E7E4D9"));
+                if (!Equals(box.Foreground, foreground)) box.Foreground = foreground;
+                var darkInk = EditorPalette.DarkInk(foreground);
+                var selectionColor = darkInk ? LightSelectionColor : DarkSelectionColor;
+                var caretColor = darkInk ? LightCaretColor : DarkCaretColor;
+                if (box.SelectionBrush is not ISolidColorBrush selection || selection.Color != selectionColor) box.SelectionBrush = new SolidColorBrush(selectionColor);
+                if (box.CaretBrush is not ISolidColorBrush caret || caret.Color != caretColor) box.CaretBrush = new SolidColorBrush(caretColor);
+                _views[id] = box; box.RefreshRuns(); SynchronizeSelection(box, id);
+            }
+            finally { _synchronizing = synchronizing; }
+        });
         if (type == "quote") return new Border { BorderThickness = new Thickness(3, 0, 0, 0), BorderBrush = new SolidColorBrush(Color.Parse("#B8A16A")), Padding = new Thickness(14, 2), Margin = new Thickness(0, 5), Child = content };
         if (type != "list") return content;
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("32,*"), Margin = new Thickness(indent * 24, 0, 0, 0) };
@@ -299,6 +399,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         catch (Exception error) { _status.Text = error.Message; _synchronizing = true; box.Text = EditorDocument.Text(Model.Block(id)); _synchronizing = false; }
         finally { _nativeChanging = false; }
         box.RefreshRuns();
+        RevealCaret(box, id);
     }
     private void BeginComposition(RichLeafTextBox box)
     {
@@ -330,7 +431,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
             }
             catch (Exception error) { _status.Text = error.Message; }
             finally { _nativeChanging = false; _synchronizing = false; }
-            SynchronizeText(); FormattingChanged?.Invoke(this, EventArgs.Empty);
+            SynchronizeText(); if (committed) RevealCaret(box, id); FormattingChanged?.Invoke(this, EventArgs.Empty);
         });
     }
     private void SynchronizeText()
@@ -353,32 +454,65 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         _synchronizing = true;
         try
         {
-            var range = Model.Range; var offset = 0;
+            var range = Model.Range;
             var reversed = Model.Global(Model.Selection.Anchor) > Model.Global(Model.Selection.Head);
-            foreach (var block in Model.LeafBlocks)
-            {
-                var id = String(block, "id"); var length = EditorDocument.Text(block).Length;
-                if (_views.TryGetValue(id, out var box) && !box.IsComposing)
-                {
-                    if (range.Start == range.End && Model.Selection.Head.BlockId == id) { box.CaretIndex = Model.Selection.Head.Offset; box.SelectionStart = box.SelectionEnd = box.CaretIndex; }
-                    else if (range.Start < offset + length && range.End > offset)
-                    {
-                        var a = Math.Clamp(range.Start - offset, 0, length); var b = Math.Clamp(range.End - offset, 0, length);
-                        box.SelectionStart = reversed ? b : a; box.SelectionEnd = reversed ? a : b;
-                        if (Model.Selection.Head.BlockId == id) box.CaretIndex = Model.Selection.Head.Offset;
-                    }
-                    else box.SelectionStart = box.SelectionEnd = 0;
-                }
-                offset += length + 1;
-            }
+            // Only realized paragraphs have a native selection to synchronize.
+            // A viewport attachment must not walk every leaf of a long document.
+            foreach (var (id, box) in _views) SynchronizeSelection(box, id, range, reversed);
         }
         finally { _synchronizing = false; }
+    }
+    private void SynchronizeSelection(RichLeafTextBox box, string id)
+    {
+        if (box.IsComposing) return;
+        _synchronizing = true;
+        try { SynchronizeSelection(box, id, Model.Range, Model.Global(Model.Selection.Anchor) > Model.Global(Model.Selection.Head)); }
+        finally { _synchronizing = false; }
+    }
+    private void SynchronizeSelection(RichLeafTextBox box, string id, (int Start, int End) range, bool reversed)
+    {
+        // Selection notification precedes the structural visual replacement.
+        // Old realized controls may still belong to leaves removed by this edit.
+        if (box.IsComposing || !Model.HasBlock(id)) return;
+        var offset = Model.Global(new EditorPosition(id, 0));
+        var length = box.Text?.Length ?? 0;
+        if (range.Start == range.End && Model.Selection.Head.BlockId == id)
+        { box.CaretIndex = Model.Selection.Head.Offset; box.SelectionStart = box.SelectionEnd = box.CaretIndex; }
+        else if (range.Start < offset + length && range.End > offset)
+        {
+            var a = Math.Clamp(range.Start - offset, 0, length); var b = Math.Clamp(range.End - offset, 0, length);
+            // Avalonia's CaretIndex setter collapses its native selection.
+            // Set the caret first, then restore the directed document range.
+            if (Model.Selection.Head.BlockId == id) box.CaretIndex = Model.Selection.Head.Offset;
+            box.SelectionStart = reversed ? b : a; box.SelectionEnd = reversed ? a : b;
+        }
+        else box.SelectionStart = box.SelectionEnd = 0;
     }
     private void FocusSelection()
     {
         EnsureRealized(Model.Selection.Head.BlockId);
         if (_views.TryGetValue(Model.Selection.Head.BlockId, out var box))
-        { _focusedId = Model.Selection.Head.BlockId; _synchronizing = true; try { box.Focus(); } finally { _synchronizing = false; } SynchronizeSelection(); if (!_retainReadingUntilEdit) box.BringIntoView(); else Dispatcher.UIThread.Post(ApplyPendingScroll, DispatcherPriority.Loaded); }
+        {
+            _focusedId = Model.Selection.Head.BlockId; _synchronizing = true; try { box.Focus(); } finally { _synchronizing = false; } SynchronizeSelection();
+            if (!_retainReadingUntilEdit)
+                RevealCaret(box, Model.Selection.Head.BlockId);
+            else Dispatcher.UIThread.Post(ApplyPendingScroll, DispatcherPriority.Loaded);
+        }
+    }
+    private void RevealCaret(RichLeafTextBox box, string id)
+    {
+        void Reveal()
+        {
+            if (_retainReadingUntilEdit || !box.IsFocused || Model.Selection.Head.BlockId != id || !_views.TryGetValue(id, out var current) || !ReferenceEquals(current, box) || box.RichPresenter is not { } presenter) return;
+            var caret = presenter.CursorRectangle;
+            if (presenter.TranslatePoint(caret.Position, box) is { } point)
+                box.BringIntoView(new Rect(point, new Size(Math.Max(1, caret.Width), caret.Height)).Inflate(1));
+        }
+        // Whole-paragraph bounds can exceed the viewport. Reveal the caret
+        // with one DIP of breathing room so pixel rounding cannot clip it.
+        // Defer only pending layout; never force a document-wide layout here.
+        if (box.IsArrangeValid && box.RichPresenter?.IsMeasureValid == true) Reveal();
+        else Dispatcher.UIThread.Post(Reveal, DispatcherPriority.Loaded);
     }
     private void EnsureRealized(string id)
     {
@@ -504,8 +638,10 @@ public sealed class RichNoteEditor : UserControl, IDisposable
                 case Key.Enter: OpenSelectedMedia(); break;
                 case Key.OemOpenBrackets: Execute(() => Model.Indent(true)); break;
                 case Key.OemCloseBrackets: Execute(() => Model.Indent(false)); break;
+                case Key.Left: Model.MoveHorizontal(false, shift, word: true); FocusSelection(); break;
+                case Key.Right: Model.MoveHorizontal(true, shift, word: true); FocusSelection(); break;
                 case Key.Home: Model.Select(shift ? Model.Global(Model.Selection.Anchor) : 0, 0); FocusSelection(); break;
-                case Key.End: Model.Select(shift ? Model.Global(Model.Selection.Anchor) : Model.Text.Length, Model.Text.Length); FocusSelection(); break;
+                case Key.End: Model.Select(shift ? Model.Global(Model.Selection.Anchor) : Model.TextLength, Model.TextLength); FocusSelection(); break;
                 default: return;
             }
             e.Handled = true; return;
@@ -516,11 +652,14 @@ public sealed class RichNoteEditor : UserControl, IDisposable
             case Key.Back: Execute(() => Model.Delete()); e.Handled = true; break;
             case Key.Delete: Execute(() => Model.Delete(true)); e.Handled = true; break;
             case Key.Tab:
-                if (Model.TableContext is not null) { Execute(() => Model.MoveCell(shift)); e.Handled = true; }
+                if (Model.InTable) { Execute(() => Model.MoveCell(shift)); e.Handled = true; }
                 else if (String(Model.CurrentBlock, "type") == "list") { Execute(() => Model.Indent(shift)); e.Handled = true; }
                 break;
             case Key.Up: case Key.Down:
                 if (MoveAcrossParagraph(e.Key == Key.Down, shift)) e.Handled = true;
+                break;
+            case Key.Home: case Key.End:
+                if (MoveToLineEdge(e.Key == Key.End, shift)) e.Handled = true;
                 break;
             case Key.Left: case Key.Right:
                 if (Model.HasSelection && Model.Selection.Anchor.BlockId != Model.Selection.Head.BlockId)
@@ -535,7 +674,7 @@ public sealed class RichNoteEditor : UserControl, IDisposable
                     FocusSelection(); e.Handled = true;
                 }
                 else if (!Model.HasSelection && (e.Key == Key.Left && Model.Selection.Head.Offset == 0 || e.Key == Key.Right && Model.Selection.Head.Offset == EditorDocument.Text(Model.CurrentBlock).Length))
-                { var caret = Model.Global(Model.Selection.Head); var target = Math.Clamp(caret + (e.Key == Key.Left ? -1 : 1), 0, Model.Text.Length); Model.Select(shift ? Model.Global(Model.Selection.Anchor) : target, target); FocusSelection(); e.Handled = true; }
+                { var caret = Model.Global(Model.Selection.Head); var target = Math.Clamp(caret + (e.Key == Key.Left ? -1 : 1), 0, Model.TextLength); Model.Select(shift ? Model.Global(Model.Selection.Anchor) : target, target); FocusSelection(); e.Handled = true; }
                 break;
         }
     }
@@ -545,16 +684,69 @@ public sealed class RichNoteEditor : UserControl, IDisposable
         if (!_views.TryGetValue(id, out var current) || current.RichPresenter is not { } presenter) return false;
         var layout = presenter.TextLayout; var caret = Model.Selection.Head.Offset;
         var line = layout.GetLineIndexFromCharacterIndex(caret, false);
-        if (down ? line < layout.TextLines.Count - 1 : line > 0) return false;
+        var origin = presenter.TranslatePoint(default, _blocks) ?? default;
+        _verticalGoalX ??= origin.X + layout.TextLines[Math.Clamp(line, 0, layout.TextLines.Count - 1)].GetDistanceFromCharacterHit(new CharacterHit(caret));
+        if (down ? line < layout.TextLines.Count - 1 : line > 0)
+        {
+            var wrappedLine = layout.TextLines[line + (down ? 1 : -1)];
+            MoveToLine(current, id, wrappedLine, _verticalGoalX.Value - origin.X, extend); return true;
+        }
         var leaves = Model.LeafBlocks; var index = leaves.ToList().FindIndex(b => String(b, "id") == id) + (down ? 1 : -1);
-        if (index < 0 || index >= leaves.Count) return false;
-        var target = leaves[index]; var targetId = String(target, "id");
-        EnsureRealized(targetId);
-        if (!_views.TryGetValue(targetId, out var box) || box.RichPresenter is not { } next) return false;
-        _verticalGoalX ??= layout.TextLines[Math.Clamp(line, 0, layout.TextLines.Count - 1)].GetDistanceFromCharacterHit(new CharacterHit(caret));
-        var targetLine = down ? next.TextLayout.TextLines[0] : next.TextLayout.TextLines[^1];
-        var hit = targetLine.GetCharacterHitFromDistance(_verticalGoalX.Value); var position = new EditorPosition(targetId, RichEditorModel.Clip(EditorDocument.Text(target), hit.FirstCharacterIndex + hit.TrailingLength));
-        Model.Select(extend ? Model.Selection.Anchor : position, position); FocusSelection(); return true;
+        if (index >= 0 && index < leaves.Count) EnsureRealized(String(leaves[index], "id"));
+        var rowY = origin.Y + layout.TextLines.Take(line).Sum(l => l.Height);
+        var probeY = down ? rowY + layout.TextLines[line].Height + 4 : rowY - 4;
+        if (MoveToRenderedRow(rowY, probeY, down, extend)) return true;
+        // A table's next logical leaf can be beside the caret rather than below
+        // it. Realize the adjacent top-level block before treating it as an edge.
+        if (_topLevelIndex.TryGetValue(id, out var rootIndex))
+        {
+            var nextRoot = rootIndex + (down ? 1 : -1);
+            var adjacent = down ? leaves.FirstOrDefault(b => _topLevelIndex.GetValueOrDefault(String(b, "id"), -1) == nextRoot)
+                : leaves.LastOrDefault(b => _topLevelIndex.GetValueOrDefault(String(b, "id"), -1) == nextRoot);
+            if (adjacent is not null)
+            {
+                EnsureRealized(String(adjacent, "id"));
+                if (MoveToRenderedRow(rowY, probeY, down, extend)) return true;
+            }
+        }
+        var edge = Model.Position(down ? Model.TextLength : 0);
+        Model.Select(extend ? Model.Selection.Anchor : edge, edge); FocusSelection(); return true;
+    }
+    private bool MoveToRenderedRow(double currentY, double probeY, bool down, bool extend)
+    {
+        (RichLeafTextBox Box, string Id, TextLine Line, double X)? closest = null; var distance = double.PositiveInfinity;
+        foreach (var (id, box) in _views)
+        {
+            if (!Model.HasBlock(id) || box.RichPresenter is not { } presenter || presenter.TranslatePoint(default, _blocks) is not { } origin) continue;
+            var y = origin.Y;
+            foreach (var line in presenter.TextLayout.TextLines)
+            {
+                if (down ? y > currentY + .5 : y < currentY - .5)
+                {
+                    var dy = Math.Max(0, Math.Max(y - probeY, probeY - y - line.Height));
+                    var dx = Math.Max(0, Math.Max(origin.X - _verticalGoalX!.Value, _verticalGoalX.Value - origin.X - line.WidthIncludingTrailingWhitespace));
+                    var score = dy * 10000 + dx;
+                    if (score < distance) { distance = score; closest = (box, id, line, _verticalGoalX.Value - origin.X); }
+                }
+                y += line.Height;
+            }
+        }
+        if (closest is not { } target) return false;
+        MoveToLine(target.Box, target.Id, target.Line, target.X, extend); return true;
+    }
+    private void MoveToLine(RichLeafTextBox box, string id, TextLine line, double x, bool extend)
+    {
+        var hit = line.GetCharacterHitFromDistance(x);
+        var position = new EditorPosition(id, RichEditorModel.Clip(box.Text ?? "", hit.FirstCharacterIndex + hit.TrailingLength));
+        Model.Select(extend ? Model.Selection.Anchor : position, position); FocusSelection();
+    }
+    private bool MoveToLineEdge(bool end, bool extend)
+    {
+        var id = Model.Selection.Head.BlockId;
+        if (!_views.TryGetValue(id, out var box) || box.RichPresenter is not { } presenter) return false;
+        var layout = presenter.TextLayout; var index = layout.GetLineIndexFromCharacterIndex(Model.Selection.Head.Offset, false);
+        // Use visual hit testing, including bidi lines, as the Rust editor does.
+        MoveToLine(box, id, layout.TextLines[index], end ? 100000 : -100000, extend); return true;
     }
     private void LeaveTable()
     {

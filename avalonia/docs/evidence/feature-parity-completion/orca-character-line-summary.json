@@ -1,0 +1,26 @@
+{
+  "derivation": "Exact leading raw log rows through the seventh processed utterance; excludes later IME/shutdown work, not a rewritten raw status.",
+  "source": "orca-x11-narration.jsonl",
+  "prefix_sha256": "265ada929261876ded20e3703308bf659483fbc40d81657be48fa2d4a21ab9f7",
+  "rows": 29,
+  "owned_object_events": 14,
+  "owned_keyboard_events": 8,
+  "pressed_keysyms": [
+    65363,
+    65363,
+    65364,
+    65362
+  ],
+  "modifiers": [
+    0
+  ],
+  "utterances": [
+    "Alpha beta.",
+    "l",
+    "p",
+    "Alpha beta.",
+    "Second line.",
+    "Alpha beta.",
+    "Second line."
+  ]
+}

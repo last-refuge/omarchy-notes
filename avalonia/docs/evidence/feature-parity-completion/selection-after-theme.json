@@ -1,0 +1,15 @@
+{
+  "status": "passed_native_queries_and_requested_actions",
+  "app_pid": 1877759,
+  "app_starttime": "18724903",
+  "accessibility_bus_peer_pid": 1870032,
+  "text_sha256": "18a7f0a952b3ab5f5400a483fbc5f7c29fa395c7e998472b56afc799c12bdf33",
+  "text_scalar_count": 47,
+  "wire_character_count": 47,
+  "caret": 1,
+  "selection_count": 0,
+  "selections": [],
+  "tables": [],
+  "actions": [],
+  "scope": "Actual private AT-SPI methods; no GUI key/pointer injection, services or audio. Human screen-reader acceptance is separate."
+}
